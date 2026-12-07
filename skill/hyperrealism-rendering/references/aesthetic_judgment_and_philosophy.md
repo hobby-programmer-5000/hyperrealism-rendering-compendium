@@ -66,20 +66,25 @@ Before writing a shader or placing lights, answer five concise questions:
 | **Full-Spectrum Saturation** | Explicit dispersion or structural-color optics (prisms, bubbles, Bragg wings) | Narrative or architectural scenes needing cohesive Gamut Masking |
 | **Uniform Flat Fill Light** | Technical catalogs or functional diagrams requiring shadowless inspection | Mood-driven or volumetric scenes where dark fall-off creates depth |
 
-## 4. Deterministic Perceptual Audit (`hyperrealism_cli.py critique`)
+## 4. Deterministic Perceptual Audit (`hyperrealism_cli.py critique` v2.2)
 
 After rendering, run `hyperrealism_cli.py critique --image <png> --intent <mode> --output critique.json`
 alongside mandatory `read_file` inspection. Treat any `WARN` as a reflective prompt: confirm whether
 the deviation is an intentional artistic choice (e.g., high-key minimalism or spectral physics) or an
 unintended lighting/composition flaw before shipping.
 
-- **Squint Value Range (25 pts):** Downsamples to `64x36` luma; flags flat dynamic range
-  (`p95 - p05 < 0.35`), double-gamma washout on moody shots (`mean_luma > 0.62`), or white clipping (`> 5%`).
-- **70/30 Rest Area Ratio (25 pts):** Evaluates an `8x8` local gradient grid; flags "CG Soup"
-  (`rest_area_ratio < 0.35`) or empty flat renders (`> 0.94`).
+- **Squint Value Structure & Fleming Specular Cues (30 pts):** Downsamples to `64x36` luma; scores
+  continuous dynamic range (`p95 - p05`), flags muddy midtone traps (`> 88%` in `[0.25..0.75]`),
+  weak specular catchlight headroom (`p99 - p90 < 0.025`), moody over-exposure (`mean_luma > 0.58`),
+  or white highlight clipping (`> 6%`).
+- **70/30 Scale-Invariant Areas of Rest (25 pts):** Evaluates an `8x8` local gradient grid against
+  a scale-invariant rest threshold (`max(0.015, 0.42 * p90_tile_grad)`). Flags "CG Soup" noise
+  (`rest_area_ratio < 0.32`), empty renders (`> 0.94`), or truly sterile low-contrast silhouettes
+  (`p90_tile < 0.016`, or `< 0.028` when `value_range < 0.35`), without penalizing strong-contrast
+  atmospheric minimalism.
 - **Focal Salience Concentration (20 pts):** Checks whether the top 20% highest-energy tiles hold
-  `>= 36%` of total edge energy so gaze lands decisively on a focal zone.
+  `>= 35%` of total edge energy so gaze lands decisively on a focal zone.
 - **Gamut & Notorious-Six Restraint (15 pts):** Measures high-saturation coverage (`S > 0.65`) and
   clipped neon pixels (`V > 0.90` & `S > 0.75`, flagging `> 2.0%` unless `--intent spectral`).
-- **Interior vs Perimeter Discipline (15 pts):** Compares interior (`80%`) contrast against extreme
-  outer border (`10%`) contrast; flags distracting bright clutter trapped on frame edges (`ratio > 1.25`).
+- **Interior vs Perimeter Discipline (10 pts):** Compares interior (`76%`) contrast against extreme
+  outer border (`12%`) contrast; flags distracting bright clutter trapped on frame edges (`ratio > 1.35`).
