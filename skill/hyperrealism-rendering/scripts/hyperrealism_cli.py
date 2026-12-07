@@ -541,16 +541,23 @@ def cmd_critique(args: argparse.Namespace) -> None:
     im = Image.open(img_path).convert("RGB")
     orig_w, orig_h = im.size
 
+    def _pix_list(img_obj: Any) -> list[Any]:
+        fn = getattr(img_obj, "get_flattened_data", None)
+        return list(fn()) if callable(fn) else list(img_obj.getdata())
+
     # 1. Squint Test (Livingstone dorsal 'Where' stream & Gurney 3-value grouping): 64x36 grayscale
     sq_w, sq_h = 64, 36
-    sq_luma = [v / 255.0 for v in im.resize((sq_w, sq_h), Image.Resampling.BILINEAR).convert("L").getdata()]
+    sq_luma = [v / 255.0 for v in _pix_list(im.resize((sq_w, sq_h), Image.Resampling.BILINEAR).convert("L"))]
     sq_sorted = sorted(sq_luma)
     n_sq = len(sq_sorted)
     p05 = sq_sorted[int(0.05 * (n_sq - 1))]
     p50 = sq_sorted[int(0.50 * (n_sq - 1))]
+    p90 = sq_sorted[int(0.90 * (n_sq - 1))]
     p95 = sq_sorted[int(0.95 * (n_sq - 1))]
+    p99 = sq_sorted[int(0.99 * (n_sq - 1))]
     mean_luma = sum(sq_luma) / n_sq
     value_range = p95 - p05
+    specular_headroom = p99 - p90  # Fleming (2014) statistical highlight cue
     shadow_pct = sum(1 for v in sq_luma if v < 0.25) / n_sq
     mid_pct = sum(1 for v in sq_luma if 0.25 <= v <= 0.75) / n_sq
     high_pct = sum(1 for v in sq_luma if v > 0.75) / n_sq
@@ -559,7 +566,7 @@ def cmd_critique(args: argparse.Namespace) -> None:
     # 2 & 3 & 5. Working 320x180 luma grid for 70/30 Rest Area Ratio, Focal Salience, and Border vs Interior Edges
     aw, ah = 320, 180
     luma_im = im.resize((aw, ah), Image.Resampling.BILINEAR).convert("L")
-    l_pix = [v / 255.0 for v in luma_im.getdata()]
+    l_pix = [v / 255.0 for v in _pix_list(luma_im)]
 
     gx_tiles, gy_tiles = 8, 8
     tile_sum = [0.0] * (gx_tiles * gy_tiles)
@@ -567,8 +574,8 @@ def cmd_critique(args: argparse.Namespace) -> None:
     interior_sum, interior_cnt = 0.0, 0
     border_sum, border_cnt = 0.0, 0
 
-    bx0, bx1 = int(aw * 0.10), int(aw * 0.90)
-    by0, by1 = int(ah * 0.10), int(ah * 0.90)
+    bx0, bx1 = int(aw * 0.12), int(aw * 0.88)
+    by0, by1 = int(ah * 0.12), int(ah * 0.88)
 
     for y in range(ah - 1):
         row_off = y * aw
@@ -590,21 +597,26 @@ def cmd_critique(args: argparse.Namespace) -> None:
 
     tile_means = [tile_sum[i] / max(tile_cnt[i], 1) for i in range(gx_tiles * gy_tiles)]
     mean_grad = sum(tile_means) / len(tile_means)
-    rest_thresh = max(0.024, mean_grad * 0.65)
+    sorted_asc = sorted(tile_means)
+    med_tile = sorted_asc[len(sorted_asc) // 2]
+    p90_tile = sorted_asc[int(0.90 * (len(sorted_asc) - 1))]
+    # Scale-invariant Areas of Rest: quiet relative to the frame's own 90th-percentile hero detail peak!
+    rest_thresh = max(0.015, p90_tile * 0.42)
     rest_tiles = sum(1 for g in tile_means if g < rest_thresh)
     rest_area_ratio = rest_tiles / len(tile_means)
 
-    sorted_tiles = sorted(tile_means, reverse=True)
+    sorted_tiles = list(reversed(sorted_asc))
     top_k = max(1, int(round(len(sorted_tiles) * 0.20)))
     total_energy = sum(sorted_tiles) + 1e-9
     top20_energy_share = sum(sorted_tiles[:top_k]) / total_energy
+    peak_to_median = p90_tile / max(med_tile, 0.004)
 
     interior_grad = interior_sum / max(interior_cnt, 1)
     border_grad = border_sum / max(border_cnt, 1)
     border_to_interior_ratio = border_grad / max(interior_grad, 1e-6)
 
     # 4. Gamut Restraint & Sobotka 'Notorious Six' Neon Clip Audit (320x180 HSV)
-    hsv_pix = list(im.resize((aw, ah), Image.Resampling.BILINEAR).convert("HSV").getdata())
+    hsv_pix = _pix_list(im.resize((aw, ah), Image.Resampling.BILINEAR).convert("HSV"))
     n_hsv = len(hsv_pix)
     sats = [s / 255.0 for (_, s, _) in hsv_pix]
     sats_sorted = sorted(sats)
@@ -613,33 +625,41 @@ def cmd_critique(args: argparse.Namespace) -> None:
     high_sat_pct = sum(1 for s in sats if s > 0.65) / n_hsv
     neon_clip_pct = sum(1 for (_, s, v) in hsv_pix if (v / 255.0) > 0.90 and (s / 255.0) > 0.75) / n_hsv
 
-    # Score the 5 perceptual pillars (total 100 pts)
+    # Score the 5 calibrated perceptual pillars (total 100 pts)
     pillars: dict[str, dict[str, Any]] = {}
     recommendations: list[str] = []
 
-    # Pillar 1: Squint Value Range (25 pts)
-    p1_pts = 25
+    # Pillar 1: Squint Value Structure & Fleming Specular Cues (30 pts)
+    # Continuous tonal span scoring: 0.22 -> 8 pts, 0.55+ -> 22 pts, plus 8 pts for 3-zone balance & specular cues!
+    range_pts = int(round(max(0.0, min(1.0, (value_range - 0.14) / 0.44)) * 22.0))
+    balance_pts = 8
     p1_notes: list[str] = []
-    if value_range < 0.35:
-        p1_pts -= 12
-        p1_notes.append(f"Flat tonal range (p95-p05={value_range:.2f} < 0.35); deepen shadows or motivate one stronger key light (Deakins/Gurney).")
-    if intent == "moody" and mean_luma > 0.60:
-        p1_pts -= 10
-        p1_notes.append(f"Moody intent looks over-exposed or double-gamma washed (mean_luma={mean_luma:.2f} > 0.60); verify single-pass AgX and cut ambient fill.")
-    if clipped_white_pct > 0.05:
-        p1_pts -= 8
-        p1_notes.append(f"White highlight clipping ({clipped_white_pct*100:.1f}% >= 5%); use AgX highlight roll-off.")
-    p1_pts = max(0, p1_pts)
+    if value_range < 0.40:
+        p1_notes.append(f"Compressed tonal range (p95-p05={value_range:.2f} < 0.40); deepen shadows or motivate one stronger key light (Deakins/Gurney).")
+    if mid_pct > 0.88:
+        balance_pts -= 5
+        p1_notes.append(f"Muddy midtone trap ({mid_pct*100:.0f}% pixels stuck in 0.25-0.75); add shadow or highlight anchors (Gurney 3-value grouping).")
+    if specular_headroom < 0.025 and intent != "moody":
+        balance_pts -= 3
+        p1_notes.append(f"Weak specular highlight headroom (p99-p90={specular_headroom:.3f}); add motivated directional catchlight for material readability (Fleming 2014).")
+    if intent == "moody" and mean_luma > 0.58:
+        balance_pts -= 6
+        p1_notes.append(f"Moody intent looks over-exposed or double-gamma washed (mean_luma={mean_luma:.2f} > 0.58); check single-pass AgX and cut ambient fill.")
+    if clipped_white_pct > 0.06:
+        balance_pts -= 5
+        p1_notes.append(f"White highlight clipping ({clipped_white_pct*100:.1f}% > 6%); use AgX highlight roll-off.")
+    p1_pts = max(0, min(30, range_pts + max(0, balance_pts)))
     pillars["squint_value_structure"] = {
         "score": p1_pts,
-        "max_score": 25,
-        "status": "PASS" if p1_pts >= 20 else "WARN",
+        "max_score": 30,
+        "status": "PASS" if p1_pts >= 22 else "WARN",
         "metrics": {
             "mean_luma": round(mean_luma, 4),
             "p05": round(p05, 4),
             "p50": round(p50, 4),
             "p95": round(p95, 4),
             "value_range": round(value_range, 4),
+            "specular_headroom": round(specular_headroom, 4),
             "shadow_mid_high_pct": [round(shadow_pct, 3), round(mid_pct, 3), round(high_pct, 3)],
             "clipped_white_pct": round(clipped_white_pct, 4),
         },
@@ -647,22 +667,28 @@ def cmd_critique(args: argparse.Namespace) -> None:
     }
     recommendations.extend(p1_notes)
 
-    # Pillar 2: 70/30 Rest Area Ratio (25 pts)
+    # Pillar 2: 70/30 Scale-Invariant Areas of Rest & Anti-Sterile Articulation (25 pts)
     p2_pts = 25
     p2_notes: list[str] = []
-    if rest_area_ratio < 0.35:
-        p2_pts -= 14
-        p2_notes.append(f"Low visual rest ({rest_area_ratio*100:.1f}% < 35%, 'CG Soup'); quiet secondary textures/shadows to protect 70/30 Areas of Rest.")
+    # Minimalist atmospheric shots with strong value span (>=0.40) and focal peak are NOT sterile; only flag truly lifeless low-contrast frames!
+    if p90_tile < 0.016 or (p90_tile < 0.028 and value_range < 0.35):
+        p2_pts -= 13
+        p2_notes.append(f"Sterile / under-articulated frame (p90_tile_grad={p90_tile:.4f}, val_range={value_range:.2f}); hero lacks readable silhouette or material cues.")
+    elif rest_area_ratio < 0.32:
+        p2_pts -= 13
+        p2_notes.append(f"Low visual rest ({rest_area_ratio*100:.1f}% < 32%, 'CG Soup'); quiet secondary textures/walls to protect 70/30 Areas of Rest.")
     elif rest_area_ratio > 0.94:
         p2_pts -= 10
-        p2_notes.append(f"Overly empty/flat frame ({rest_area_ratio*100:.1f}% rest tiles); check focal silhouette readability.")
+        p2_notes.append(f"Overly empty frame ({rest_area_ratio*100:.1f}% quiet tiles); strengthen hero focal mass.")
+    p2_pts = max(0, p2_pts)
     pillars["visual_rest_70_30"] = {
         "score": p2_pts,
         "max_score": 25,
-        "status": "PASS" if p2_pts >= 20 else "WARN",
+        "status": "PASS" if p2_pts >= 19 else "WARN",
         "metrics": {
             "rest_area_ratio": round(rest_area_ratio, 4),
             "mean_tile_gradient": round(mean_grad, 5),
+            "p90_tile_gradient": round(p90_tile, 5),
         },
         "notes": p2_notes,
     }
@@ -671,15 +697,16 @@ def cmd_critique(args: argparse.Namespace) -> None:
     # Pillar 3: Focal Salience Concentration (20 pts)
     p3_pts = 20
     p3_notes: list[str] = []
-    if top20_energy_share < 0.36:
+    if top20_energy_share < 0.35:
         p3_pts -= 12
-        p3_notes.append(f"Diffuse salience (top-20% tiles hold {top20_energy_share*100:.1f}% < 36%); concentrate highest contrast on one primary focal point (Itti/Koch, Calahan).")
+        p3_notes.append(f"Diffuse salience (top-20% share={top20_energy_share*100:.1f}% < 35%, peak/med={peak_to_median:.2f}); concentrate contrast on one primary focal point (Itti/Koch, Calahan).")
     pillars["focal_salience_focus"] = {
         "score": p3_pts,
         "max_score": 20,
-        "status": "PASS" if p3_pts >= 16 else "WARN",
+        "status": "PASS" if p3_pts >= 15 else "WARN",
         "metrics": {
             "top20_energy_share": round(top20_energy_share, 4),
+            "peak_to_median_ratio": round(peak_to_median, 3),
         },
         "notes": p3_notes,
     }
@@ -691,14 +718,14 @@ def cmd_critique(args: argparse.Namespace) -> None:
     if neon_clip_pct > 0.02 and intent != "spectral":
         p4_pts -= 9
         p4_notes.append(f"High-luma saturated neon clipping ({neon_clip_pct*100:.2f}% > 2%); route highlights through AgX path-to-white desaturation (Sobotka).")
-    if high_sat_pct > 0.42 and intent != "spectral":
+    if high_sat_pct > 0.45 and intent != "spectral":
         p4_pts -= 6
         p4_notes.append(f"Broad unmasked saturation ({high_sat_pct*100:.1f}% pixels > 0.65 sat); apply Gurney Gamut Masking unless full-spectrum optics are intended.")
     p4_pts = max(0, p4_pts)
     pillars["gamut_and_agx_restraint"] = {
         "score": p4_pts,
         "max_score": 15,
-        "status": "PASS" if p4_pts >= 12 else "WARN",
+        "status": "PASS" if p4_pts >= 11 else "WARN",
         "metrics": {
             "mean_sat": round(mean_sat, 4),
             "p90_sat": round(p90_sat, 4),
@@ -709,16 +736,16 @@ def cmd_critique(args: argparse.Namespace) -> None:
     }
     recommendations.extend(p4_notes)
 
-    # Pillar 5: Interior vs Perimeter Edge Discipline (15 pts)
-    p5_pts = 15
+    # Pillar 5: Interior vs Perimeter Edge Discipline (10 pts)
+    p5_pts = 10
     p5_notes: list[str] = []
-    if border_to_interior_ratio > 1.25:
-        p5_pts -= 10
-        p5_notes.append(f"Perimeter edge clutter (border/interior gradient ratio={border_to_interior_ratio:.2f} > 1.25); soften outer boundaries into Lost Edges (Gurney).")
+    if border_to_interior_ratio > 1.35:
+        p5_pts -= 8
+        p5_notes.append(f"Perimeter edge clutter (border/interior gradient ratio={border_to_interior_ratio:.2f} > 1.35); soften outer boundaries into Lost Edges (Gurney).")
     pillars["interior_vs_edge_discipline"] = {
         "score": p5_pts,
-        "max_score": 15,
-        "status": "PASS" if p5_pts >= 12 else "WARN",
+        "max_score": 10,
+        "status": "PASS" if p5_pts >= 8 else "WARN",
         "metrics": {
             "interior_grad": round(interior_grad, 5),
             "border_grad": round(border_grad, 5),
