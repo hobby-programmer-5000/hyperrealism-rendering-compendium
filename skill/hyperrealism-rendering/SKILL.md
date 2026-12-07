@@ -1,0 +1,138 @@
+---
+name: hyperrealism-rendering
+description: >-
+  Guides physically based hyperrealism rendering, shader engineering, and scientific A/B visual
+  verification across real-time web (WebGL2, Three.js, WebGPU/TSL) and offline GPU engines
+  (Blender 4.2 Cycles OptiX, Taichi CUDA, Mitsuba 3). Use when building or debugging photorealistic
+  materials, optics (Fresnel, Sellmeier dispersion, thin-film interference, Beer-Lambert absorption,
+  Random-Walk SSS, caustics), volumetrics (Rayleigh-Mie atmosphere, multi-bounce clouds, blackbody
+  fire and smoke, aurora), micro-surface wear (micro-bevels, patina, wet porosity), camera and
+  sensor optics (CoC bokeh, halation, Poisson shot noise), or 2x2 A/B visual comparison plates.
+---
+
+# Hyperrealism Rendering
+
+Implements physically grounded rendering and multi-regime visual verification from `380 nm`
+thin-film optics to `100,000+ km` planetary scales. Every task follows conservation laws, engine
+routing, 4-regime A/B ablation, and mandatory pixel inspection before completion.
+
+## Dependencies
+
+| Skill | Requirement | Purpose |
+| :--- | :--- | :--- |
+| `uv` | Required | Verifies `uv` is installed before running `scripts/hyperrealism_cli.py`. |
+| `perf-debug-engineering` | Optional | Handles GPU Roofline profiling, shader occupancy tuning, or memory bandwidth debugging after visual verification passes. |
+
+## Quick Start
+
+1. Probe local engines and select the target stack:
+   ```bash
+   uv run "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" route --domain "glacial ice with trapped air bubbles" --scale mm --realtime no --output route.json
+   ```
+2. Query verified optical constants and derived values:
+   ```bash
+   uv run "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" physics --topic sellmeier --wavelength-nm 486.1 --output physics.json
+   ```
+3. Build a 4-regime A/B scene (Baseline, Mechanism 1, Full Physical Model, Stress/Variant View).
+4. Render or capture all 4 panels, compose a `2x2` plate, and inspect pixels with `read_file`:
+   ```bash
+   uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" compose-plate --inputs a.png,b.png,c.png,d.png --labels "A. Baseline,B. Mechanism,C. Full Physics,D. Variant" --title "Study Title" --output ab_comparison.png
+   ```
+
+## Engine Routing Table
+
+Read `route.json` from `hyperrealism_cli.py route` before writing scene code.
+
+| Physical Phenomenon | Primary Engine | Fallback Engine |
+| :--- | :--- | :--- |
+| Interactive browser macro/landscape/eye shaders | WebGL2 / Three.js / WebGPU TSL | Standalone HTML WebGL2 |
+| Multi-wavelength spectral dispersion & caustics | Mitsuba 3 (`cuda_ad_mono` 25-wl sweep) | Blender Cycles OptiX |
+| Geodesics, wave interference, photon caustics, MLS-MPM, orbital aurora | Taichi CUDA (`arch=ti.cuda`) | WebGL2 raymarcher (reduced res) |
+| Complex 3D meshes, Random-Walk SSS, 3D hair, 16-64 bounce volumes, cloth, patina | Blender 4.2 Cycles OptiX + OIDN + AgX | Blender CPU Cycles (reduced spp) |
+
+If an offline task requires CUDA, OptiX, or Mitsuba and the local machine lacks them, **stop and ask
+the user** to choose between (a) a local WebGL2 or CPU preview fallback, or (b) launching a remote
+GPU instance (such as RunPod). If using RunPod, never touch, stop, edit, or terminate any existing
+unrelated user Pod, and download every output to local disk immediately after each render.
+
+## Five-Step Verification Workflow
+
+1. **Ground the physics first.** Look up exact constants (`IOR`, `F0`, `Sellmeier`, `Planck`,
+   `Rayleigh/Mie`, `PROSPECT`, `Sabine`) via `hyperrealism_cli.py physics` and
+   [references/physics_laws_and_constants.md](./references/physics_laws_and_constants.md). Never
+   guess material refractive indices or ad-hoc color curves when measured equations exist.
+2. **Check engine pitfalls before coding.** Read the matching section in
+   [references/engine_pitfalls_and_fixes.md](./references/engine_pitfalls_and_fixes.md) for your
+   chosen engine (Windows Chrome D3D11 FXC, Blender 4.2 node sockets, Taichi LLVM atomics, MLS-MPM
+   stress sign, or Mitsuba 3 variants).
+3. **Design a 4-regime A/B ablation.** Structure every verification study into four panels:
+   - **Panel A (Naive/Sterile Baseline):** Flat shading, wrong IOR, zero bevels, or pinhole clamp.
+   - **Panel B (Single Mechanism):** Isolates one physical term (e.g., absorption, bevels, or DoF).
+   - **Panel C (Full Physical Model):** Combines geometry, material physics, lighting, and AgX.
+   - **Panel D (Stress Angle or Material Variant):** Grazing angle, backlit macro, or contrasting
+     physical regime (e.g., autumn senescence, copper flame, Leica brassing, planetary rings).
+4. **Capture or render to files.** For HTML/WebGL2 deliverables, run `capture-web`. For offline
+   renders, save individual panel PNGs and combine them with `compose-plate`. Keep stdout short.
+5. **Run mandatory visual self-audit (`v1 -> vN`).** Inspect the composed `2x2` plate and the hero
+   panel with `read_file`. Check for clipped highlights, cropped silhouettes, shader grid seams,
+   flat lighting, or unnatural procedural stripes. If defects appear, fix the underlying geometry
+   or equation, re-render, and re-inspect before declaring completion.
+
+## Utility Scripts
+
+All subcommands live in [scripts/hyperrealism_cli.py](./scripts/hyperrealism_cli.py). Every command
+writes structured data or images to `--output` and exits with code `1` on errors.
+
+### `physics`: Query Constants and Evaluate Equations
+
+```bash
+uv run "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" physics --topic all --output physics_all.json
+uv run "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" physics --topic fresnel --ior 1.376 --angle-deg 75 --output fresnel.json
+uv run "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" physics --topic blackbody --temp-k 2800 --output blackbody.json
+```
+
+Topics: `ior`, `sellmeier`, `blackbody`, `fresnel`, `snell`, `atmosphere`, `thinfilm`, `sabine`, `all`.
+
+### `route`: Probe Local Engines and Recommend Stack
+
+```bash
+uv run "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" route --domain "wet asphalt neon rain ripples" --scale m --realtime auto --output route.json
+```
+
+### `capture-web`: Headless Chrome D3D11 WebGL2 Capture
+
+```bash
+uv run "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" capture-web --html "study.html" --queries "hud=0&mode=0,hud=0&mode=1,hud=0&mode=2,hud=0&mode=3" --out-dir "./captures" --output capture_report.json
+```
+
+Uses direct `file:///` URLs, `--use-angle=d3d11`, `--ignore-gpu-blocklist`, and `DEVNULL` stdio
+redirection to prevent Windows `chrome_crashpad_handler` pipe deadlocks.
+
+### `compose-plate`: Build a 2x2 A/B Comparison Plate
+
+```bash
+uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" compose-plate --inputs "a.png,b.png,c.png,d.png" --labels "A. Naive,B. Partial,C. Full,D. Variant" --title "Study Comparison" --output "ab_plate.png"
+```
+
+## Reference Library (Load On Demand)
+
+- [references/physics_laws_and_constants.md](./references/physics_laws_and_constants.md): Verified
+  equations and tables across optics, fluids, acoustics, biology, atmosphere, and camera sensors.
+- [references/engine_pitfalls_and_fixes.md](./references/engine_pitfalls_and_fixes.md): Tested fixes
+  for D3D11 FXC, Blender 4.2 Cycles OptiX, Taichi 1.7 CUDA, Mitsuba 3, and Windows PowerShell 5.1.
+- [references/twenty_study_recipe_catalog.md](./references/twenty_study_recipe_catalog.md):
+  Compact lookup of all 20 empirical studies (`#01` to `#20`) with scale, engine, and 4-regime specs.
+
+## Common Mistakes
+
+1. **Declaring completion without pixel inspection.** Code compilation proves zero visual quality.
+   Always inspect the rendered PNG with `read_file` and iterate `v1 -> vN` when geometry, exposure,
+   or procedural patterns look synthetic.
+2. **Using plastic defaults (`IOR = 1.50`, `F0 = 0.04`) on water, ice, or soft tissue.** Water uses
+   `n = 1.333` (`F0 = 0.020`), glacial ice uses `n = 1.309` (`F0 = 0.018`), human cornea uses
+   `n = 1.376`, and soft biological tissue uses `n = 1.38-1.41`.
+3. **Treating Blender 4.2 `ShaderNodeMix` sockets by string name.** `inputs["A"]` and `inputs["B"]`
+   collide across float, vector, and color sockets. Index explicitly (`inputs[0]` Factor, `inputs[6]`
+   Color A, `inputs[7]` Color B, `outputs[2]` Color Result).
+4. **Inverting Cauchy stress sign in Taichi MLS-MPM.** Compressed fluid (`J < 1`) requires positive
+   diagonal stress to push grid velocities outward; a negative sign causes instant blow-up.

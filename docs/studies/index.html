@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>20-Study Verification Gallery &amp; CUDA MP4 Cinema — Hyperrealism Compendium</title>
+<style>
+  :root { --bg: #070a10; --surface: #0f1520; --surface-2: #162030; --border: #25334a; --ink: #eef3fa; --muted: #9eb0c8; --accent: #38bdf8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.55; }
+  a { color: var(--accent); text-decoration: none; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 22px 72px; }
+  nav.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; font-weight: 600; }
+  .nav-links a { color: var(--muted); }
+  .nav-links a.active, .nav-links a:hover { color: var(--ink); }
+  h1 { margin: 28px 0 8px; font-size: 32px; }
+  .lead { color: var(--muted); margin: 0 0 22px; max-width: 78ch; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .fbtn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .fbtn.active, .fbtn:hover { background: var(--accent); color: #04101a; border-color: var(--accent); }
+  h2 { margin: 34px 0 14px; font-size: 22px; }
+  .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 36px; }
+  .vcard { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .vcard video { width: 100%; display: block; background: #000; }
+  .vcard .meta { padding: 12px 14px; font-size: 13.5px; color: var(--muted); }
+  .vcard strong { color: var(--ink); display: block; margin-bottom: 2px; }
+  .plate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+  .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .pcard.hidden { display: none; }
+  .pcard img { width: 100%; display: block; cursor: zoom-in; }
+  .pcard .meta { padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .pcard h3 { margin: 0 0 4px; font-size: 16px; }
+  .pcard p { margin: 0; font-size: 13px; color: var(--muted); }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); color: var(--accent); white-space: nowrap; }
+  .modal { position: fixed; inset: 0; background: rgba(4, 7, 12, 0.92); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; cursor: zoom-out; }
+  .modal.open { display: flex; }
+  .modal img { max-width: 96vw; max-height: 92vh; border-radius: 8px; border: 1px solid var(--border); }
+  @media (max-width: 560px) { .plate-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <strong>Hyperrealism Rendering Compendium</strong>
+    <div class="nav-links">
+      <a href="../">Home</a>
+      <a href="../guide/">/guide/</a>
+      <a href="../webgl/">/webgl/</a>
+      <a class="active" href="./">/studies/</a>
+      <a href="../skill/">/skill/</a>
+    </div>
+  </nav>
+
+  <h1>20-Study Visual Verification Gallery &amp; CUDA Cinema</h1>
+  <p class="lead">
+    Every study isolates physical mechanisms across four side-by-side panels (A to D). Click any
+    plate to inspect full resolution, or filter by domain below.
+  </p>
+
+  <h2>CUDA Physics Animations (5 MP4 Films)</h2>
+  <div class="video-grid">
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study05_blackhole_flyby.mp4"></video><div class="meta"><strong>Study #05 — Schwarzschild Black Hole Flyby</strong>150-frame RK4 geodesic lensing &amp; g⁴ Doppler beaming (Taichi CUDA).</div></div>
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study09_thinfilm_bubbles.mp4"></video><div class="meta"><strong>Study #09 — 31-Wavelength Airy Soap Bubbles</strong>120-frame gravity thinning &amp; Marangoni iridescence (Taichi CUDA).</div></div>
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study12_underwater_caustics.mp4"></video><div class="meta"><strong>Study #12 — Underwater Dispersive Caustics</strong>120-frame 1.96M-photon caustics, god-rays &amp; Snell's Window (Taichi CUDA).</div></div>
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study15_neon_rain_asphalt.mp4"></video><div class="meta"><strong>Study #15 — Wet Porous Asphalt &amp; Rain Ripples</strong>120-frame Jensen porosity darkening &amp; capillary raindrop rings (Taichi CUDA).</div></div>
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study20_aurora_orbit.mp4"></video><div class="meta"><strong>Study #20 — Orbital Aurora &amp; Saturnian Rings</strong>120-frame 3D magnetospheric aurora curtains &amp; ring umbra (Taichi CUDA).</div></div>
+  </div>
+
+  <h2>All 20 A/B Comparison Plates</h2>
+  <div class="filters" id="filters">
+    <button class="fbtn active" data-cat="all">All 20 Studies</button>
+    <button class="fbtn" data-cat="optics">Optics &amp; Dispersion</button>
+    <button class="fbtn" data-cat="astro">Atmosphere &amp; Astrophysics</button>
+    <button class="fbtn" data-cat="materials">Fluids, Bio &amp; Materials</button>
+    <button class="fbtn" data-cat="camera">Camera &amp; Surface Entropy</button>
+  </div>
+
+  <div class="plate-grid" id="plateGrid"></div>
+</div>
+
+<div class="modal" id="modal"><img id="modalImg" src="" alt="Full resolution plate" /></div>
+
+<script>
+const studies = [
+  { id: "01", cat: "optics",    engine: "WebGL2",       title: "Water Droplets on Glass (mm)",               desc: "Contact angle, n=1.333 Fresnel, refraction & internal caustics." },
+  { id: "02", cat: "astro",     engine: "WebGL2",       title: "Grand Canyon & Ozone Atmosphere (km)",       desc: "Sedimentary strata + Hillaire Rayleigh/Mie/Ozone twilight." },
+  { id: "03", cat: "materials", engine: "WebGL2",       title: "Gullstrand Human Eye Macro (cm)",            desc: "Cornea dome n=1.376, iris caustics, wet tear meniscus & sclera SSS." },
+  { id: "04", cat: "optics",    engine: "Mitsuba 3",    title: "25-Wavelength Spectral Caustics (nm-cm)",    desc: "SF11 prism, tumbler & diamond Sellmeier dispersion via CIE 1931." },
+  { id: "05", cat: "astro",     engine: "Taichi CUDA",  title: "Schwarzschild Black Hole Geodesics (AU)",    desc: "RK4 gravitational lensing, photon sphere & g⁴ Doppler beaming." },
+  { id: "06", cat: "materials", engine: "Taichi+OptiX", title: "174K MLS-MPM Fluid Crater (cm)",             desc: "Clay, water, Beer-Lambert red wine & Random-Walk SSS milk splash." },
+  { id: "07", cat: "astro",     engine: "Cycles OptiX", title: "64-Bounce Volumetric Cumulonimbus (km)",     desc: "1 vs 8 vs 64 volumetric bounces, dual-lobe HG & silver lining." },
+  { id: "08", cat: "materials", engine: "Cycles OptiX", title: "True 3D Eye & 217 Chiang Eyelashes (cm)",    desc: "3D cornea dome, Random-Walk SSS lids & oblique profile." },
+  { id: "09", cat: "optics",    engine: "Taichi CUDA",  title: "31-Wavelength Airy Soap Bubbles (nm-cm)",    desc: "Gravity-driven film thinning & Marangoni interference swirls." },
+  { id: "10", cat: "materials", engine: "Cycles OptiX", title: "Velvet Sheen & Shot-Silk Drapery (cm-m)",    desc: "3D cloth simulation, microfiber sheen & dual-color anisotropic silk." },
+  { id: "11", cat: "camera",    engine: "Cycles OptiX", title: "Anisotropic Metal, Patina & Forge (mm-cm)",  desc: "Lathe-brushed titanium, AO verdigris bronze & 850-2250K blackbody steel." },
+  { id: "12", cat: "optics",    engine: "Taichi CUDA",  title: "Underwater Caustics & Snell Window (cm-m)",  desc: "1.96M-photon dispersive caustics, volumetric god-rays & 48.6° TIR." },
+  { id: "13", cat: "materials", engine: "Cycles OptiX", title: "PROSPECT Backlit Leaf & Dew (mm-cm)",        desc: "1024px reticulate veins, 18 refractive dew drops & autumn senescence." },
+  { id: "14", cat: "optics",    engine: "Cycles OptiX", title: "3D Voronoi Brittle Glass Fracture (cm)",     desc: "44 Voronoi shards, 125 micro-splinters & cobalt/amber art glass." },
+  { id: "15", cat: "camera",    engine: "Taichi CUDA",  title: "Wet Porous Asphalt & Rain Ripples (cm-m)",   desc: "Jensen(1999) porosity darkening, mirror puddles & 24cm Fresnel macro." },
+  { id: "16", cat: "optics",    engine: "Cycles OptiX", title: "Glacial Ice (140 Bubbles) & Jade (mm-cm)",   desc: "Warren & Brandt ice (IOR 1.309), 0.764 TIR air bubbles & imperial jade." },
+  { id: "17", cat: "astro",     engine: "Cycles OptiX", title: "3D Blackbody Fire & 16-Bounce Smoke (m)",    desc: "1050-3450K Planck soot incandescence, self-lit smoke & CuCl flame." },
+  { id: "18", cat: "camera",    engine: "Cycles OptiX", title: "Camera Optics, Bokeh & Sensor (cm-m)",       desc: "Pinhole vs 85mm f/1.2, 2x anamorphic CA, halation & Poisson shot noise." },
+  { id: "19", cat: "camera",    engine: "Cycles OptiX", title: "Surface Entropy & Leica Brassing (mm-cm)",   desc: "0mm CAD vs 1.6mm micro-bevels, fingerprints, upward dust & brass wear." },
+  { id: "20", cat: "astro",     engine: "Taichi CUDA",  title: "Orbital Limb, 3D Aurora & Rings (1000km)",   desc: "Rayleigh/Mie twilight, 557.7/630.0/427.8nm curtains & Cassini rings." },
+];
+
+const grid = document.getElementById("plateGrid");
+studies.forEach(s => {
+  const el = document.createElement("article");
+  el.className = "pcard";
+  el.id = "study-" + s.id;
+  el.dataset.cat = s.cat;
+  el.innerHTML = `
+    <img src="./plates/study${s.id}_ab_comparison.png" alt="Study ${s.id} ${s.title}" loading="lazy" />
+    <div class="meta">
+      <div><h3>Study #${s.id} — ${s.title}</h3><p>${s.desc}</p></div>
+      <span class="badge">${s.engine}</span>
+    </div>`;
+  el.querySelector("img").addEventListener("click", () => {
+    document.getElementById("modalImg").src = `./plates/study${s.id}_ab_comparison.png`;
+    document.getElementById("modal").classList.add("open");
+  });
+  grid.appendChild(el);
+});
+
+document.getElementById("modal").addEventListener("click", e => e.currentTarget.classList.remove("open"));
+document.getElementById("filters").addEventListener("click", e => {
+  if (!e.target.classList.contains("fbtn")) return;
+  document.querySelectorAll(".fbtn").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  const cat = e.target.dataset.cat;
+  document.querySelectorAll(".pcard").forEach(c => c.classList.toggle("hidden", cat !== "all" && c.dataset.cat !== cat));
+});
+</script>
+</body>
+</html>
