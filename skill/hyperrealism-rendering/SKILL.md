@@ -50,7 +50,7 @@ Read `route.json` from `hyperrealism_cli.py route` before writing scene code.
 | :--- | :--- | :--- |
 | Interactive browser macro/landscape/eye shaders | WebGL2 / Three.js / WebGPU TSL | Standalone HTML WebGL2 |
 | Multi-wavelength spectral dispersion & caustics | Mitsuba 3 (`cuda_ad_mono` 25-wl sweep) | Blender Cycles OptiX |
-| Geodesics, wave interference, photon caustics, MLS-MPM, orbital aurora | Taichi CUDA (`arch=ti.cuda`) | WebGL2 raymarcher (reduced res) |
+| Geodesics, wave interference, photon caustics, MLS-MPM, orbital aurora, fluid/TAA/atmosphere labs | Taichi CUDA (`arch=ti.cuda`) or PyTorch CUDA (`torch.cuda`) | WebGL2 raymarcher (reduced res) |
 | Complex 3D meshes, Random-Walk SSS, 3D hair, 16-64 bounce volumes, cloth, patina | Blender 4.2 Cycles OptiX + OIDN + AgX | Blender CPU Cycles (reduced spp) |
 
 If an offline task requires CUDA, OptiX, or Mitsuba and the local machine lacks them, **stop and ask
@@ -122,9 +122,11 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
 - [references/physics_laws_and_constants.md](./references/physics_laws_and_constants.md): Verified
   equations and tables across optics, fluids, acoustics, biology, atmosphere, and camera sensors.
 - [references/engine_pitfalls_and_fixes.md](./references/engine_pitfalls_and_fixes.md): Tested fixes
-  for D3D11 FXC, Blender 4.2 Cycles OptiX, Taichi 1.7 CUDA, Mitsuba 3, and Windows PowerShell 5.1.
+  for D3D11 FXC, WebGL/Three.js/WebGPU porting (`#21–#30`), Blender 4.2 Cycles OptiX, Taichi 1.7 CUDA,
+  PyTorch CUDA, Mitsuba 3, and Windows PowerShell 5.1.
 - [references/twenty_study_recipe_catalog.md](./references/twenty_study_recipe_catalog.md):
-  Compact lookup of all 20 empirical studies (`#01` to `#20`) with scale, engine, and 4-regime specs.
+  Compact lookup of all 30 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab)
+  with scale, engine, telemetry, and 4-regime specs.
 
 ## Common Mistakes
 
@@ -139,3 +141,8 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
    Color A, `inputs[7]` Color B, `outputs[2]` Color Result).
 4. **Inverting Cauchy stress sign in Taichi MLS-MPM.** Compressed fluid (`J < 1`) requires positive
    diagonal stress to push grid velocities outward; a negative sign causes instant blow-up.
+5. **Clamping HDR to 8-bit `UnsignedByteType` or dropping underwater relative `F0`.** Always keep
+   `EffectComposer` in `HalfFloatType` with `BlendFunction.ADD` bloom and `AgX` on the final pass;
+   submerged dielectrics use `F0 = ((n_obj - 1.333) / (n_obj + 1.333))^2` (`~0.0035`), never `0.04`.
+6. **Using PyTorch `torch.frac(x)` as a drop-in for GLSL `fract(x)`.** `torch.frac(-1.3) = -0.3`
+   breaks negative UV quadrants and tile hashes; always compute `x - torch.floor(x)`.

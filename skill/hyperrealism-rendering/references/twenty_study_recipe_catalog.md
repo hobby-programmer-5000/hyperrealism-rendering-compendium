@@ -1,7 +1,10 @@
-# Twenty-Study Empirical Recipe Catalog
+# Thirty-Study Empirical Recipe Catalog (`#01` to `#30`)
 
-Summary of all 20 verified hyperrealism studies (`#01` to `#20`) spanning `380 nm` to `100,000+ km`,
-with their target engine, 4-regime A/B structure, and key visual audit fixes (`v1 -> vN`).
+Summary of all 30 verified hyperrealism studies (`#01` to `#20` Core Physics Compendium spanning
+`380 nm` to `100,000+ km`, plus `#21` to `#30` Hyper3D Real-Time Porting-Pitfall Lab), with their
+target engine, 4-regime A/B structure, and key visual audit fixes (`v1 -> vN`).
+
+## Part 1: Core Multi-Scale Physics Compendium (`#01` to `#20`)
 
 | # | Scale | Topic | Engine | 4-Regime A/B Progression | Key Audit Fix (`v1 -> vN`) |
 | :---: | :---: | :--- | :--- | :--- | :--- |
@@ -25,3 +28,18 @@ with their target engine, 4-regime A/B structure, and key visual audit fixes (`v
 | `18` | `cm-m` | Camera Optics, Bokeh & Sensor | Blender OptiX | Pinhole sRGB clip -> 85mm f/1.2 7-blade -> Anamorphic 2x CA -> Halation + Poisson | Pure NumPy Gaussian halation & true Poisson shot noise (`v1`) |
 | `19` | `mm-cm` | Surface Entropy & Leica Brassing | Blender OptiX | 0mm sharp CAD -> 1.6mm micro-bevels -> Fingerprints/dust/AO -> Exposed brass edges | Added front glass element & 38-deg EdgeSplit (`v1->v2`) |
 | `20` | `1000km` | Orbital Limb, Aurora & Rings (+MP4) | Taichi CUDA | Vacuum horizon -> Rayleigh/Mie limb + cities -> 3D Aurora -> Saturnian rings + umbra | Lifted aurora to limb; aligned ring umbra basis (`v1->v3`) |
+
+## Part 2: Hyper3D Real-Time Porting-Pitfall Lab (`#21` to `#30`)
+
+| # | Target Module | Porting Pitfall Audited | Engine | Quantitative Proof / Telemetry | Key Audit Fix (`v1 -> vN`) |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| `21` | `postprocessing` / `caustic-volume` | 8-bit clamp, `SCREEN` bloom/noise, `Reinhard2` luma^2, `agxLook` pre-power `l` | Taichi CUDA | HDR peak `2386.18`; black-floor lift `+0.0299` removed; `MAE(A,C)=0.0796` | Replaced FP32 `sin()` hash with `hash12`; exact 16-stop EV ramp (`v1->v2`) |
+| `22` | `lygia` / `three-gpu-pathtracer` | WebGL Blinn-Phong downgrade, `pbrClearCoat` `NoV`, single-scatter GGX, underwater `F0=0.04` | Taichi CUDA | Rough gold (`r=0.95`) Turquin multi-scatter recovery `+20.0%`; underwater `F0=0.0035` | Energy-normalized studio IBL; metallic substrate Belcour Airy (`v1->v2`) |
+| `23` | `Shaders_Clouds1` / `WaterThreeJS` | Dead `g=0.85` (`0.3*c`), `(4+PI)` HG typo, low-res bilinear ridge halo (+MP4) | PyTorch CUDA | Joint Bilateral eliminates `0.6215` peak ridge halo (`MAE=0.00115`) | Switched to PyTorch CUDA 12.8; 96-step zero-slice clouds + 4x zoom inset (`v1->v2`) |
+| `24` | `threejs-caustics` / `WaterThreeJS` | Metallic `fresnelBias=0.1`, 10m grid aliasing, shore seam, Snell window (+MP4) | Taichi CUDA | RGB dispersive `[1.3310, 1.3340, 1.3380]` Jacobian caustics + 48.6-deg god-rays | Verified clean on `v1` |
+| `25` | `realistic-render` / `pathtracer` | LDR fill, wood `metalness=0.25`, muddy AO, `filterGlossy=1` / `clamp=10` bias | Blender OptiX | `384 spp` unbiased oracle (`blur_glossy=0, clamp=0`) restores MNEE glass caustics | Widened `82mm -> 48mm` framing to expose caustic landing zone & bokeh (`v1->v2`) |
+| `26` | `pathtracer` / `fractal-glass` | Fake sine glass, single-IOR caustic, Burley SSS, grazing bump terminator | Blender OptiX | 5-band Cauchy prism chroma `1.42x`; Random-Walk jade glow; clean terminator | Used Blender 4.2 `obj.cycles.shadow_terminator_geometry_offset` (`v1`) |
+| `27` | `Sky.js` / `lygia` / `SSRPass` | No-ozone muddy twilight, monochrome AO, mirror 8-bit SSR (+MP4) | PyTorch CUDA | Ozone zenith B/R ratio `+15.1%`; `gtaoMultiBounce` + roughness-cone SSR (`MAE=0.0814`) | Verified clean on `v1` |
+| `28` | `caustic-volume` / `PhysicalCamera` | Semi-Lagrangian ink diffusion, unclamped TAA ghosting, symmetric DoF (+MP4) | PyTorch CUDA | MacCormack+vorticity enstrophy `3.51x`; YCoCg TAA wake ghosting `-60.1%`; 7-blade 1.65x bokeh | Caught CFL blowup (`eps_vort=1.65`); bounded to `dt=0.58, eps_vort=0.42` (`v1->v2`) |
+| `29` | `caustic-volume` / `GeometryPainter` | 1-bounce laser line, 4-stop banded lava vs depth-6 Fresnel Tyndall + Planck $T^4$ (+MP4) | PyTorch CUDA | `1 -> 7 -> 20` dispersive RGB laser segments + `850-3250K` Planck $T^4$ fissures | Calibrated lava temp `6000K -> 3250K`; steepened prism entry for RGB fan (`v1->v2`) |
+| `30` | `pathtracer` / `lygia` / `RoomEnv` | Lambert diffuse, zero velvet sheen, periodic tiling, grey IBL | PyTorch CUDA | Charlie velvet sheen `+38.0%`; Fujii EON sandstone `+6.6%`; `untile` + wet porosity | Replaced `torch.frac` with GLSL `x - torch.floor(x)` for negative UV quadrants (`v1->v2`) |

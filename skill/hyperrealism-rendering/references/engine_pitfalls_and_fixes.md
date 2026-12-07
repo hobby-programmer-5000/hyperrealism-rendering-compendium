@@ -1,7 +1,8 @@
 # Engine Pitfalls and Verified Fixes
 
-Empirical bugs encountered and resolved across 20 hyperrealism studies (`#01` to `#20`). Check the
-matching engine section before writing code.
+Empirical bugs encountered and resolved across 30 hyperrealism studies (`#01` to `#30`, including
+the 10-study Hyper3D WebGL/Three.js/WebGPU Porting Lab `#21` to `#30`). Check the matching engine
+section before writing code.
 
 ## 1. Windows Headless Chrome WebGL2 and D3D11 FXC
 
@@ -100,3 +101,50 @@ matching engine section before writing code.
 - **RunPod Safety:** Never touch, edit, stop, or terminate unrelated user Pods. Download outputs
   after each study. If a stopped Pod's GPU slot is unavailable and you only need to retrieve files
   from `/workspace`, boot using **Start Pod using CPUs**, sync files, and terminate cleanly.
+
+## 6. Real-Time WebGL / Three.js / WebGPU Porting Traps (Studies `#21` to `#30`)
+
+### HDR Buffer Clamping & Tone-Mapper Bugs (`#21`)
+- **8-bit Early Clamp:** `postprocessing`'s `EffectComposer` defaults to `UnsignedByteType`, clamping
+  HDR peaks (`> 1.0`) before bloom and tone mapping. Always pass `frameBufferType: THREE.HalfFloatType`
+  with `renderer.toneMapping = THREE.NoToneMapping`, `BloomEffect({ blendFunction: BlendFunction.ADD })`,
+  and `ToneMappingMode.AGX` + `dithering = true` on the final pass.
+- **Reinhard2 & `agxLook` Bugs:** `Reinhard2` missing division by `luma` squares luminance and crushes
+  midtones; computing `agxLook` luma *before* `pow(v, 1.38)` skews chroma. Compute luma *after* the
+  power curve.
+- **FP32 `sin()` Hash Banding:** Passing pixel coordinates (`0..1280`) directly into
+  `fract(sin(dot(p, ...)) * 43758.5453)` creates diagonal precision stripes in FP32. Use multiplicative
+  `hash12` or Interleaved Gradient Noise (`IGN`), and apply zero-mean `sigma ~ sqrt(L)` Poisson grain
+  instead of `SCREEN`-blended white noise (which lifts blacks by `+0.03`).
+
+### BRDF Downgrades, Multi-Scatter Loss & Underwater `F0` (`#22`, `#30`)
+- **`lygia` WebGL Traps:** `PLATFORM_WEBGL` silently downgrades `SPECULAR_FNC` to Blinn-Phong;
+  `pbrClearCoat` misuses `dot(N, V)` for `NoH`; `henyeyGreenstein(mu)` has a `(4. + PI)` denominator
+  typo. Include verified single functions (`ggx`, `smithGGXCorrelated`, `envBRDFApprox`, `gtaoMultiBounce`,
+  `jointBilateral`, `untile`) instead of monolithic presets.
+- **Rough Metal Darkening:** Single-scatter GGX loses `~20%` luminance on rough gold (`r = 0.95`).
+  Apply Turquin/Fdez-Aguera multi-scattering `1 + F0 * (1 / E_ss - 1)`.
+- **Underwater Dielectrics:** Replace air `F0 = 0.04` with water-relative
+  `F0 = ((n_obj - 1.333) / (n_obj + 1.333))^2` (`~0.0035` for `n = 1.5`) to eliminate fake plastic glare.
+- **Analytic IBL Energy Normalization:** Normalize hemisphere lobe integrals across roughness so rough
+  metals never appear brighter than mirror metals.
+
+### Volumetric Clouds, Ocean Meshes & Bilateral Silhouettes (`#23`, `#24`)
+- **Low-Res Cloud Halos:** Compositing `0.25x–0.5x` volumetric clouds with naive bilinear interpolation
+  creates staircase halos up to `0.62` peak luminance error on foreground ridges. Always apply depth-aware
+  Joint Bilateral upsampling (`jointBilateral.glsl`) and at least `64–96` raymarch steps with IGN jitter.
+- **Ocean Grid Aliasing & Metallic Water:** Uniform `10 m` ocean grids alias short waves; use radial
+  power-law grids with camera cell-snapping, `F0 = 0.02` (`n = 1.333`), exponential Beer-Lambert depth
+  absorption, and `smoothstep(0, 1.5, thickness)` shore refraction attenuation.
+
+### Path-Tracer Bias, Blender 4.2 Cycles API & PyTorch CUDA Porting (`#25` to `#30`)
+- **Path-Tracer Ground-Truth Bias:** `filterGlossyFactor = 1` and `clampIndirect = 10` erase refractive
+  glass caustics; set `0` (or `50`) for reference calibration and frame at `48–52 mm` so caustic landing
+  zones and background bokeh stay inside the viewport.
+- **Blender 4.2 Terminator Socket Path:** Set shadow terminator offsets on
+  `obj.cycles.shadow_terminator_geometry_offset` (not `obj.shadow_terminator_geometry_offset`).
+- **Fluid CFL & GLSL `fract` Porting Traps:** Clamped MacCormack + Vorticity Confinement explodes to
+  `NaN` when `eps_vort * dt` exceeds CFL; clamp velocity and keep `dt <= 0.6, eps_vort <= 0.45`.
+  When porting GLSL to PyTorch CUDA (e.g., to bypass Taichi 1.7 LLVM-15 Driver 595 PTX alignment faults),
+  never use `torch.frac(x)` for GLSL `fract(x)` — `torch.frac(-1.3) = -0.3`, breaking negative UV quadrants;
+  always write `x - torch.floor(x)`.
