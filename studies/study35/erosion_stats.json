@@ -1,0 +1,13 @@
+{
+  "device": "cuda",
+  "droplets": 360448,
+  "thermal_iterations": 32,
+  "output_resolution": 1024,
+  "elapsed_sec": 4.89,
+  "laplacian_energy_before": 1.6404744656028925e-06,
+  "laplacian_energy_after": 2.036306113950559e-06,
+  "ridge_gully_detail_gain": 1.24,
+  "snow_coverage_pct": 29.54,
+  "treeline_coverage_pct": 12.2,
+  "mean_slope": 0.4433
+}

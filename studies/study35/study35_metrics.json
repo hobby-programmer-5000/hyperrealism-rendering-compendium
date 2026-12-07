@@ -1,0 +1,7 @@
+{
+  "far_field_laplacian_A": 0.00020218483405187726,
+  "far_field_laplacian_B": 0.002782734576612711,
+  "far_field_laplacian_C": 0.002648548223078251,
+  "far_field_laplacian_D": 0.0042120544239878654,
+  "far_field_gain_D_vs_A": 20.833
+}

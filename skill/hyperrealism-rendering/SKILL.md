@@ -125,8 +125,9 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
   for D3D11 FXC, WebGL/Three.js/WebGPU porting (`#21–#30`), Blender 4.2 Cycles OptiX, Taichi 1.7 CUDA,
   PyTorch CUDA, Mitsuba 3, and Windows PowerShell 5.1.
 - [references/twenty_study_recipe_catalog.md](./references/twenty_study_recipe_catalog.md):
-  Compact lookup of all 33 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
-  + `#31–#33` living ecosystems, multi-object still life, and `cm->m->km` world-building).
+  Compact lookup of all 35 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
+  + `#31–#33` living ecosystems, multi-object still life, and `cm->m->km` world-building + `#34–#35`
+  world-grade far-field anti-collapse architecture and GPU hydraulic erosion).
 
 ## Common Mistakes
 
@@ -151,3 +152,10 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
    draped cloth strictly above tabletop `z`, slice cut organic fruit with clean `bmesh` hemispheres,
    and use height-exponential mist (`z = 0..54 m`) rather than uniform fog cubes so the sky zenith
    stays crisp.
+8. **Collapsing far-field world detail into smooth primitives (`cones`, `boxes`, `sin(x)` hills).**
+   Distant facades (`30–100 m`) need architectural grammar (quoins, cornices, recessed mullions,
+   individual roof tiles, overhead trusses) and climbing woody stems; distant mountains (`500 m–2 km`)
+   need GPU hydraulic + thermal erosion (`Beyer 2015` + `Musgrave 1989`), aperiodic granite fracturing
+   (never periodic `sin(h)` zebra strata), ecologically masked multi-whorl instanced conifers, and
+   `4x` far-field crop verification (or `2DGS` + `Mip-Splatting` / `Hierarchical 3DGS` for neural
+   splat worlds).

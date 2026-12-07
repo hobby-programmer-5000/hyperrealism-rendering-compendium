@@ -163,3 +163,26 @@ scenes `#31–#33`). Check the matching engine section before writing code.
   upper twilight zenith into dusty grey. Modulate `Principled Volume` density via world `Position.Z`
   (`MapRange` smoothstep from dense lake-level mist to near-zero above `50 m`) so distant mountain
   valleys gain luminous aerial perspective while the zenith stays deep cobalt.
+
+## 8. Far-Field Anti-Collapse, Geomorphic Erosion, and Hybrid 3DGS Worlds (`#34–#35`)
+
+- **Far-field architectural & botanical collapse (`#34`):** Bare boxes, flat roofs, and floating
+  diamond leaves look like low-poly toys at `30–45 m`. Build repeating architectural grammar readable
+  at `40 m+` (alternating red-sandstone corner quoins, horizontal cornices, vaulted arch voussoirs,
+  recessed 6-pane mullions, individual clay barrel roof tiles, octagonal stair towers, overhead
+  steel trusses), attach 6-vertex curved ovate leaves onto sinuous woody climbing stems, and use
+  hyperfocal `f/11` focus so `4x` far-field proof crops remain sharp (`8.61x` gradient energy gain).
+- **Periodic `sin(h)` rock strata create zebra stripes on eroded cliffs (`#35`):** High-frequency
+  `sin(height * k)` bands read as repeating procedural stripes on steep faces. Use multi-octave
+  aperiodic ridged granite fracture noise (`1 - abs(noise)`) modulated by hydraulic flow and aspect.
+- **Pillow 11+ `Image.fromarray(uint16_arr, mode="I;16")` raises `ValueError` (`#35`):** Let Pillow
+  infer `uint16` mode automatically via `Image.fromarray(h16)` without passing `mode="I;16"`.
+- **Verify `4x` far-field ROI placement visually (`#35`):** Hardcoded normalized boxes can land on
+  empty sky and trigger false-negative RLVR ratios (`0.78x` on sky vs `20.83x` on the actual `650 m`
+  eroded twin summit). Render the hero panel at `1920x1080` and downsample cleanly with `LANCZOS` so
+  the `4x` crop inspects native optical pixels rather than blocky nearest-neighbor upscales.
+- **Neural/Hybrid World Splat Pipelines (`World Labs` / `YVO3D` / `LichtFeld`):** Combine pure PBR
+  modular meshes up close (`< 15 m`, avoiding mushy `splat -> mesh` conversion) with `2DGS` surfels
+  (depth distortion + normal consistency loss for zero floaters), `Mip-Splatting` (3D smoothing +
+  2D Mip box filter for alias-free distance stability), `Hierarchical 3DGS` spatial chunk LOD trees
+  for `km`-scale worlds, and `Toksvig` / `LEADR` slope-variance specular AA on far PBR terrain.

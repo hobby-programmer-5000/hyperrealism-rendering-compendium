@@ -1,0 +1,7 @@
+{
+  "study": 34,
+  "far_field_30_40m_gradient_energy_proxy": 0.00591,
+  "far_field_30_40m_gradient_energy_arch_only": 0.05416,
+  "far_field_30_40m_gradient_energy_full_world": 0.0509,
+  "far_field_detail_density_gain_ratio": 8.61
+}

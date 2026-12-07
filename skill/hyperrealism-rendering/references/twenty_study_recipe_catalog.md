@@ -1,8 +1,9 @@
-# Thirty-Three-Study Empirical Recipe Catalog (`#01` to `#33`)
+# Thirty-Five-Study Empirical Recipe Catalog (`#01` to `#35`)
 
-Summary of all 33 verified hyperrealism studies (`#01–#20` Core Physics Compendium, `#21–#30` Hyper3D
-Real-Time Porting-Pitfall Lab, and `#31–#33` Living Ecosystems, Multi-Object Still Life & World-Building),
-with their target engine, 4-regime A/B structure, and key visual audit fixes (`v1 -> vN`).
+Summary of all 35 verified hyperrealism studies (`#01–#20` Core Physics Compendium, `#21–#30` Hyper3D
+Real-Time Porting-Pitfall Lab, `#31–#33` Living Ecosystems, Multi-Object Still Life & World-Building,
+and `#34–#35` World-Grade Far-Field Anti-Collapse & GPU Hydraulic Erosion), with their target engine,
+4-regime A/B structure, and key visual audit fixes (`v1 -> vN`).
 
 ## Part 1: Core Multi-Scale Physics Compendium (`#01` to `#20`)
 
@@ -51,3 +52,5 @@ with their target engine, 4-regime A/B structure, and key visual audit fixes (`v
 | `31` | Living Ecosystem | Bioluminescent Jellyfish (3 Medusae) & Coral Reef | Blender OptiX | Contrast `0.5843 -> 0.8667`; cyan-blue ratio `2.064`; 3D volumetric god-rays | Disabled `visible_glossy` on internal fill light; added reef bump & tighter shafts (`v1->v2`) |
 | `32` | Multi-Object GI | 14-Material Dutch Golden Age Candlelit Still Life | Blender OptiX | 14 coupled materials; dynamic spread `0.6588 -> 0.8471`; wine caustics + wax/citrus/grape SSS | Eliminated linen z-clip; clean `bmesh` 10-segment citrus cut + fine peel pores (`v1->v2`) |
 | `33` | Full World (`cm->km`) | Rain-Wet Twilight Mountain Lake Shrine & Stone Quay | Blender OptiX | Unified `cm` quay -> `m` Torii/pier -> `km` 4 mountain ridges (`MAE=0.1790`) | 5-octave crags (`140x20`), 3-tier pines, height-exponential mist (`z=0..54m`), weathered bump (`v1->v2`) |
+| `34` | World (`1m->42m`) | Historic Cloister, Octagonal Tower & Solarpunk Alley | Blender OptiX | `2,700+` clay roof tiles, quoins, mullions, steel trusses, `12K` woody vines/leaves (`8.61x` far-field gain) | Replaced bare wall with LichtFeld octagonal tower, curved ovate leaves on stems, puddles, `f/11` `4x` crop (`v1->v2`) |
+| `35` | World (`40m->840m`) | GPU Hydraulically Eroded Alpine Massif & Spruce Valley | PyTorch CUDA + OptiX | `360,448`-droplet Beyer erosion + 32 thermal steps + `2,600` 16-whorl Alpine spruces (`20.83x` far-field gain) | Replaced zebra `sin(h)` strata with aperiodic granite fractures, 35mm river view, native 1080p `4x` 650m summit crop (`v1->v3`) |
