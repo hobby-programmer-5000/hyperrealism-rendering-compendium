@@ -30,7 +30,8 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def hash31(ix: torch.Tensor, iy: torch.Tensor, iz: torch.Tensor) -> torch.Tensor:
     h = ix * 127.1 + iy * 311.7 + iz * 74.7
-    return torch.frac(torch.sin(h) * 43758.5453123)
+    s = torch.sin(h) * 43758.5453123
+    return s - torch.floor(s)
 
 
 def vnoise3(px: torch.Tensor, py: torch.Tensor, pz: torch.Tensor, z_seam_bug: bool) -> torch.Tensor:
@@ -77,12 +78,13 @@ def fbm3(px: torch.Tensor, py: torch.Tensor, pz: torch.Tensor, z_seam_bug: bool,
 
 
 def mountain_height(x: torch.Tensor, z: torch.Tensor) -> torch.Tensor:
-    # Dramatic dark alpine foreground peaks silhouetting right against the glowing cumulus bank!
+    # Sculpted craggy Dolomite/Alpine twin massif with ridged arêtes & glacial couloirs!
     d1 = (x + 1.55) ** 2 + (z + 4.7) ** 2
     d2 = (x - 2.05) ** 2 + (z + 5.4) ** 2
-    h = 2.50 * torch.exp(-d1 * 0.23) + 2.15 * torch.exp(-d2 * 0.19)
-    ridge = fbm3(x * 0.65, torch.zeros_like(x), z * 0.65, False, octaves=4)
-    return h + ridge * 0.72 - 0.55
+    h = 2.55 * torch.exp(-d1 * 0.23) + 2.20 * torch.exp(-d2 * 0.19)
+    n1 = fbm3(x * 0.72, torch.zeros_like(x), z * 0.72, False, octaves=4)
+    ridged = 1.0 - torch.abs(2.0 * fbm3(x * 1.45 + 3.1, torch.zeros_like(x), z * 1.45 - 2.4, False, octaves=4) - 1.0)
+    return h + n1 * 0.58 + (ridged ** 2) * 0.42 - 0.62
 
 
 def cloud_density(px: torch.Tensor, py: torch.Tensor, pz: torch.Tensor, t_anim: float, z_seam_bug: bool, fast: bool = False) -> torch.Tensor:
@@ -179,11 +181,20 @@ def render_base_scene(w: int, h: int, t_anim: float, sunset: bool, cloud_shadow_
         else:
             c_sh = torch.ones((h, w, 1), device=DEVICE)
         ndl = torch.clamp((n * sun_dir).sum(dim=-1, keepdim=True), min=0.0)
-        rock = torch.tensor([0.048, 0.052, 0.062], device=DEVICE)
-        sun_c = torch.tensor([1.9, 1.55, 1.15] if not sunset else [2.5, 0.95, 0.35], device=DEVICE)
-        mtn = rock * (sun_c * ndl * c_sh + torch.tensor([0.05, 0.08, 0.13], device=DEVICE))
-        haze = (1.0 - torch.exp(-t_h * 0.055))[..., None]
-        mtn = mtn * (1.0 - haze) + col * 0.45 * haze
+        # Sculpted alpine granite + snow-packed couloirs & ridges (eliminates flat cardboard silhouette!)
+        micro = fbm3(px * 4.5, py * 4.5, pz * 4.5, False, octaves=3)
+        granite = torch.tensor([0.075, 0.082, 0.095], device=DEVICE) * (0.65 + 0.75 * micro[..., None])
+        snow_mask = torch.clamp((n[..., 1:2] - 0.56) * 4.2 + (py[..., None] - 1.05) * 0.65 - (micro[..., None] - 0.5) * 0.55, 0.0, 1.0)
+        snow_col = torch.tensor([0.78, 0.84, 0.94], device=DEVICE)
+        albedo = granite * (1.0 - snow_mask) + snow_col * snow_mask
+        # Grazing rim-wrap light + directional side-fill sky light so snowy alpine faces & ridges read with 3D relief!
+        side_sky = torch.clamp(0.45 + 0.55 * n[..., 1:2] + 0.35 * torch.abs(n[..., 0:1]), 0.15, 1.2)
+        sun_c = torch.tensor([2.4, 2.0, 1.5] if not sunset else [3.4, 1.35, 0.48], device=DEVICE)
+        sky_fill = torch.tensor([0.24, 0.36, 0.56] if not sunset else [0.22, 0.20, 0.36], device=DEVICE)
+        rim = torch.pow(1.0 - torch.clamp((-rd * n).sum(dim=-1, keepdim=True), 0.0, 1.0), 3.0) * 0.45
+        mtn = albedo * (sun_c * (ndl * 1.1 + 0.18) * c_sh + sky_fill * side_sky) + sun_c * rim * 0.25 * c_sh
+        haze = (1.0 - torch.exp(-t_h * 0.048))[..., None]
+        mtn = mtn * (1.0 - haze) + col * 0.42 * haze
         col = torch.where(hit[..., None], mtn, col)
     return col, dep
 
@@ -199,7 +210,10 @@ def march_clouds_grid(ro: torch.Tensor, rd: torch.Tensor, max_t: torch.Tensor, s
 
     iy, ix = torch.meshgrid(torch.arange(h, device=DEVICE, dtype=torch.float32),
                             torch.arange(w, device=DEVICE, dtype=torch.float32), indexing="ij")
-    jit = torch.frac(52.9829189 * torch.frac(0.06711056 * ix + 0.00583715 * iy))
+    jit_inner = 0.06711056 * ix + 0.00583715 * iy
+    jit_inner = jit_inner - torch.floor(jit_inner)
+    jit_raw = 52.9829189 * jit_inner
+    jit = jit_raw - torch.floor(jit_raw)
     mu = (rd * sun_dir).sum(dim=-1)
 
     sun_col = torch.tensor([3.6, 3.0, 2.35] if not sunset else [4.6, 1.85, 0.60], device=DEVICE)

@@ -166,11 +166,11 @@ def sample_initial_point_cloud(device: torch.device) -> tuple[torch.Tensor, torc
     pts = torch.cat(pts_all, dim=0)
     cols = torch.cat(cols_all, dim=0)
     nrms = torch.cat(nrms_all, dim=0)
-    # Subsample to 2,400 noisy SfM surface points + 260 mid-air outlier floaters!
+    # Subsample to 3,600 noisy SfM surface points + 260 mid-air outlier floaters!
     g = torch.Generator(device=device); g.manual_seed(394090)
-    n_surf = 2400
+    n_surf = 3600
     idx = torch.randperm(pts.shape[0], generator=g, device=device)[:n_surf]
-    p_surf = pts[idx] + torch.randn((n_surf, 3), generator=g, device=device) * 0.035
+    p_surf = pts[idx] + torch.randn((n_surf, 3), generator=g, device=device) * 0.030
     c_surf = torch.clamp(cols[idx] + torch.randn((n_surf, 3), generator=g, device=device) * 0.05, 0.05, 0.95)
     n_surf_v = F.normalize(nrms[idx] + torch.randn((n_surf, 3), generator=g, device=device) * 0.55, dim=-1)
 
@@ -211,7 +211,7 @@ def differentiable_render_splats(
 
     valid = z_c > 0.35
     z_c, x_c, y_c = z_c[valid], x_c[valid], y_c[valid]
-    scales = torch.exp(torch.clamp(log_scales[valid], -4.6, -2.0))
+    scales = torch.exp(torch.clamp(log_scales[valid], -5.0, -2.5))
     nrms = F.normalize(nrm_raw[valid], dim=-1)
     cols = torch.sigmoid(col_logit[valid])
     opas = torch.sigmoid(opa_logit[valid])
@@ -343,17 +343,17 @@ def train_model(
     device: torch.device,
 ) -> dict:
     means = torch.nn.Parameter(init_pts.clone())
-    log_scales = torch.nn.Parameter(torch.full((init_pts.shape[0], 2), -2.95, device=device))
+    log_scales = torch.nn.Parameter(torch.full((init_pts.shape[0], 2), -3.35, device=device))
     nrm_raw = torch.nn.Parameter(init_nrms.clone())
     col_logit = torch.nn.Parameter(torch.logit(init_cols.clamp(0.03, 0.97)))
     opa_logit = torch.nn.Parameter(torch.full((init_pts.shape[0],), 0.25, device=device))
 
     opt = torch.optim.Adam([
-        {"params": [means], "lr": 0.010},
-        {"params": [log_scales], "lr": 0.022},
-        {"params": [nrm_raw], "lr": 0.045},
-        {"params": [col_logit], "lr": 0.04},
-        {"params": [opa_logit], "lr": 0.05},
+        {"params": [means], "lr": 0.008},
+        {"params": [log_scales], "lr": 0.020},
+        {"params": [nrm_raw], "lr": 0.055},
+        {"params": [col_logit], "lr": 0.045},
+        {"params": [opa_logit], "lr": 0.055},
     ])
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=iters, eta_min=0.0015)
 
@@ -413,8 +413,8 @@ def train_model(
         fin_n_unit = F.normalize(fin_nrm + 1e-6, dim=-1)
         cos_err = torch.clamp((fin_n_unit * gt_n_hr).sum(dim=-1)[valid_m], -1.0, 1.0)
         ang_err_deg = float(torch.rad2deg(torch.acos(cos_err)).mean().item())
-        # Count surviving opaque floaters (original outlier indices 2400..2660 with opacity > 0.25)
-        floater_surv = int((torch.sigmoid(opa_logit[2400:]) > 0.25).sum().item())
+        # Count surviving opaque floaters (original outlier indices 3600..3860 with opacity > 0.25)
+        floater_surv = int((torch.sigmoid(opa_logit[3600:]) > 0.25).sum().item())
         fin_psnr = psnr(fin_rgb, gt_hr)
         nrm_vis = torch.where(fin_alpha[..., None] > 0.35, torch.clamp(fin_n_unit * 0.5 + 0.5, 0.0, 1.0), torch.tensor([0.12, 0.14, 0.18], device=device)[None, None, :])
 
@@ -435,13 +435,13 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"[Study 39] Differentiable 2DGS Multi-View Training on {device}")
 
-    # Generate 10 training views (128x96 for sharper exact autograd) + 1 held-out novel test view!
+    # Generate 10 training views (160x120 for razor-sharp exact autograd) + 1 held-out novel test view!
     train_views = []
     for k in range(10):
         ang = k * (2.0 * math.pi / 10.0) + 0.12
         el = 0.85 + 0.35 * math.sin(k * 1.3)
         cpos = (3.1 * math.sin(ang), el, -3.1 * math.cos(ang))
-        rgb, _d, nrm = raytrace_gt_scene(cpos, (0.0, -0.1, 0.0), 128, 96, device)
+        rgb, _d, nrm = raytrace_gt_scene(cpos, (0.0, -0.1, 0.0), 160, 120, device)
         train_views.append((cpos, rgb, nrm))
 
     novel_cpos = (-1.15, 0.92, -2.85)
@@ -454,7 +454,7 @@ def main() -> None:
     with torch.no_grad():
         init_rgb, _, _, _, _ = differentiable_render_splats(
             init_pts,
-            torch.full((init_pts.shape[0], 2), -2.95, device=device),
+            torch.full((init_pts.shape[0], 2), -3.35, device=device),
             init_nrms,
             torch.logit(init_cols.clamp(0.03, 0.97)),
             torch.full((init_pts.shape[0],), 0.25, device=device),
@@ -467,7 +467,7 @@ def main() -> None:
         pil_a = to_pil(init_rgb)
 
     # Train Vanilla 3DGS (RGB only) vs Regularized 2DGS (RGB + L_d + L_n)!
-    iters = 520
+    iters = 720
     res_3dgs = train_model(init_pts, init_cols, init_nrms, train_views, novel_view, is_2dgs=False, iters=iters, device=device)
     res_2dgs = train_model(init_pts, init_cols, init_nrms, train_views, novel_view, is_2dgs=True, iters=iters, device=device)
 

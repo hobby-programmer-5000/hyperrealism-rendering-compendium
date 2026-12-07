@@ -43,55 +43,58 @@ def init_mpm_scene(regime: str, device: torch.device) -> dict[str, torch.Tensor]
     # mat_id: 0 = rigid (F=I), 1 = Neo-Hookean elastic jelly, 2 = plastic snow/sand
 
     if regime == "A_rigid":
-        # Rigid non-deforming orb resting/bouncing rigidly on floor (F clamped to I -> toy stiff drop)
-        p = sample_sphere((0.50, 0.44, 0.50), 0.145, 7500)
+        p = sample_sphere((0.50, 0.44, 0.50), 0.145, 16000)
         v = np.tile(np.array([0.0, -3.6, 0.0], dtype=np.float32), (p.shape[0], 1))
         t = np.clip((p[:, 1] - 0.30) / 0.29, 0.0, 1.0)
-        c = np.stack([0.88 - 0.14 * (1 - t), 0.28 + 0.18 * t, 0.16 + 0.08 * t], axis=-1)
+        st = 0.5 + 0.5 * np.sin((p[:, 0] + p[:, 1]) * 42.0)
+        c = np.stack([0.86 - 0.18 * (1 - t) + 0.08 * st, 0.30 + 0.22 * t, 0.14 + 0.08 * st], axis=-1)
         pos_l.append(p); vel_l.append(v); col_l.append(c)
         mat_l.append(np.zeros(p.shape[0], dtype=np.int32))
-        rad_l.append(np.full(p.shape[0], 0.013, dtype=np.float32))
+        rad_l.append(np.full(p.shape[0], 0.0072, dtype=np.float32))
     elif regime == "B_jelly":
-        # Soft translucent emerald-jade Neo-Hookean elastic jelly orb slamming into floor & squashing flat!
-        p = sample_sphere((0.50, 0.44, 0.50), 0.145, 8500)
+        p = sample_sphere((0.50, 0.44, 0.50), 0.145, 18000)
         v = np.tile(np.array([0.0, -4.4, 0.0], dtype=np.float32), (p.shape[0], 1))
         t = np.clip((p[:, 1] - 0.30) / 0.29, 0.0, 1.0)
-        c = np.stack([0.10 + 0.22 * t, 0.86 - 0.14 * (1 - t), 0.46 + 0.20 * t], axis=-1)
+        sw = 0.5 + 0.5 * np.sin(p[:, 0] * 36.0) * np.cos(p[:, 2] * 36.0)
+        c = np.stack([0.06 + 0.18 * t, 0.78 - 0.18 * (1 - t) + 0.10 * sw, 0.44 + 0.24 * t], axis=-1)
         pos_l.append(p); vel_l.append(v); col_l.append(c)
         mat_l.append(np.ones(p.shape[0], dtype=np.int32))
-        rad_l.append(np.full(p.shape[0], 0.013, dtype=np.float32))
+        rad_l.append(np.full(p.shape[0], 0.0070, dtype=np.float32))
     elif regime == "C_snow":
-        # High-velocity plastic snowball smashing diagonally into a tall snow pillar -> fractures into tumbling chunks!
-        p1 = sample_sphere((0.36, 0.48, 0.50), 0.130, 6500)
+        # High-velocity terracotta-ice snowball smashing diagonally into a crisp stratified stone-snow pillar!
+        p1 = sample_sphere((0.36, 0.48, 0.50), 0.130, 11000)
         v1 = np.tile(np.array([2.2, -4.6, 0.0], dtype=np.float32), (p1.shape[0], 1))
-        c1 = np.tile(np.array([0.86, 0.93, 1.00], dtype=np.float32), (p1.shape[0], 1)) + rng.uniform(-0.04, 0.03, (p1.shape[0], 3)).astype(np.float32)
-        p2 = sample_box((0.44, 0.10, 0.38), (0.64, 0.38, 0.62), 6000)
+        c1 = np.tile(np.array([0.78, 0.89, 0.99], dtype=np.float32), (p1.shape[0], 1)) + rng.uniform(-0.07, 0.04, (p1.shape[0], 3)).astype(np.float32)
+        p2 = sample_box((0.44, 0.10, 0.38), (0.64, 0.38, 0.62), 11000)
         v2 = np.zeros_like(p2)
-        c2 = np.tile(np.array([0.74, 0.84, 0.96], dtype=np.float32), (p2.shape[0], 1)) + rng.uniform(-0.05, 0.04, (p2.shape[0], 3)).astype(np.float32)
+        band = ((np.floor(p2[:, 1] * 24.0) + np.floor(p2[:, 2] * 18.0)) % 2.0 == 0.0).astype(np.float32)
+        c2 = np.stack([0.38 + 0.38 * band, 0.52 + 0.32 * band, 0.72 + 0.22 * band], axis=-1)
         pos_l += [p1, p2]; vel_l += [v1, v2]; col_l += [c1, c2]
         mat_l += [np.full(p1.shape[0], 2, dtype=np.int32), np.full(p2.shape[0], 2, dtype=np.int32)]
-        rad_l += [np.full(p1.shape[0], 0.012, dtype=np.float32), np.full(p2.shape[0], 0.012, dtype=np.float32)]
+        rad_l += [np.full(p1.shape[0], 0.0068, dtype=np.float32), np.full(p2.shape[0], 0.0068, dtype=np.float32)]
     else:
-        # D_coupled: Elastic golden-ruby Jelly Orb launching fast into a Plastic Sandstone-Snow Arch!
-        p_left = sample_box((0.52, 0.10, 0.34), (0.63, 0.43, 0.45), 3200)
-        p_right = sample_box((0.52, 0.10, 0.55), (0.63, 0.43, 0.66), 3200)
-        p_top = sample_box((0.51, 0.39, 0.32), (0.64, 0.51, 0.68), 3800)
+        # D_coupled: Glossy Ruby-Gold Elastic Jelly Orb blasting through a crisp Terracotta & Cobalt Masonry Arch!
+        p_left = sample_box((0.52, 0.10, 0.34), (0.63, 0.43, 0.45), 5200)
+        p_right = sample_box((0.52, 0.10, 0.55), (0.63, 0.43, 0.66), 5200)
+        p_top = sample_box((0.51, 0.39, 0.32), (0.64, 0.51, 0.68), 6200)
         p_arch = np.concatenate([p_left, p_right, p_top], axis=0)
         v_arch = np.zeros_like(p_arch)
-        st = 0.5 + 0.5 * np.sin(p_arch[:, 1] * 48.0)
+        # Crisp architectural brick/keystone courses so fractured chunks & stretched splats pop clearly!
+        brick = ((np.floor(p_arch[:, 1] * 22.0) + np.floor(p_arch[:, 2] * 14.0)) % 2.0 == 0.0).astype(np.float32)
+        is_key = ((p_arch[:, 1] > 0.39) & (np.abs(p_arch[:, 2] - 0.50) < 0.07)).astype(np.float32)
         c_arch = np.stack([
-            0.72 + 0.16 * st,
-            0.64 + 0.22 * st,
-            0.54 + 0.32 * st,
+            (0.68 + 0.18 * brick) * (1.0 - is_key) + 0.14 * is_key,
+            (0.32 + 0.20 * brick) * (1.0 - is_key) + 0.46 * is_key,
+            (0.18 + 0.12 * brick) * (1.0 - is_key) + 0.84 * is_key,
         ], axis=-1).astype(np.float32)
-        p_orb = sample_sphere((0.25, 0.34, 0.50), 0.115, 5800)
+        p_orb = sample_sphere((0.25, 0.34, 0.50), 0.115, 9000)
         v_orb = np.tile(np.array([5.4, 0.35, 0.0], dtype=np.float32), (p_orb.shape[0], 1))
         t = np.clip((p_orb[:, 1] - 0.22) / 0.23, 0.0, 1.0)
-        c_orb = np.stack([0.96 - 0.10 * (1 - t), 0.34 + 0.38 * t, 0.10 + 0.10 * t], axis=-1).astype(np.float32)
+        c_orb = np.stack([0.96 - 0.10 * (1 - t), 0.22 + 0.48 * t, 0.08 + 0.10 * t], axis=-1).astype(np.float32)
 
         pos_l += [p_arch, p_orb]; vel_l += [v_arch, v_orb]; col_l += [c_arch, c_orb]
         mat_l += [np.full(p_arch.shape[0], 2, dtype=np.int32), np.ones(p_orb.shape[0], dtype=np.int32)]
-        rad_l += [np.full(p_arch.shape[0], 0.011, dtype=np.float32), np.full(p_orb.shape[0], 0.0115, dtype=np.float32)]
+        rad_l += [np.full(p_arch.shape[0], 0.0064, dtype=np.float32), np.full(p_orb.shape[0], 0.0066, dtype=np.float32)]
 
     pos = torch.from_numpy(np.concatenate(pos_l, axis=0)).to(device)
     vel = torch.from_numpy(np.concatenate(vel_l, axis=0)).to(device)
@@ -316,11 +319,16 @@ def render_physgaussian_cuda(
     view_d = view_d / (torch.linalg.norm(view_d, dim=-1, keepdim=True) + 1e-4)
     h_vec = sun_dir[None, :] + view_d
     h_vec = h_vec / (torch.linalg.norm(h_vec, dim=-1, keepdim=True) + 1e-4)
-    spec = torch.pow(torch.clamp((nrm * h_vec).sum(dim=-1), 0.0, 1.0), 28.0) * torch.where(mat == 1, 0.72, 0.22)
-    # Visualize subtle elastic strain stretch energy via warm rim translucency on jelly!
+    spec = torch.pow(torch.clamp((nrm * h_vec).sum(dim=-1), 0.0, 1.0), 64.0) * torch.where(mat == 1, 1.35, 0.38)
+    rim = torch.pow(1.0 - torch.clamp((nrm * view_d).sum(dim=-1), 0.0, 1.0), 3.0) * 0.42
     frob = torch.sqrt(torch.clamp((F_mat * F_mat).sum(dim=(1, 2)) / 3.0, min=0.5))
-    strain_glow = torch.clamp((frob - 1.0) * 1.8, 0.0, 0.45) * (mat == 1).float()
-    lit_col = col_base * (0.34 + 1.15 * ndotl[:, None]) + spec[:, None] * torch.tensor([1.0, 0.96, 0.90], device=device) + strain_glow[:, None] * torch.tensor([0.35, 0.28, 0.10], device=device)
+    strain_glow = torch.clamp((frob - 1.0) * 2.2, 0.0, 0.65) * (mat == 1).float()
+    lit_col = (
+        col_base * (0.22 + 1.45 * ndotl[:, None])
+        + spec[:, None] * torch.tensor([1.0, 0.96, 0.90], device=device)
+        + rim[:, None] * torch.tensor([0.38, 0.62, 0.95], device=device)
+        + strain_glow[:, None] * torch.tensor([0.55, 0.32, 0.10], device=device)
+    )
 
     # Exact PhysGaussian 3D Covariance Transport: Sigma' = F * (r^2 I) * F^T = (F * r) (F * r)^T
     # Project 3D covariance into camera space & 2D screen covariance J W Sigma' W^T J^T
@@ -351,9 +359,9 @@ def render_physgaussian_cuda(
     J[:, 1, 2] = -focal * y_c * inv_z2
 
     Sigma_2d = torch.bmm(torch.bmm(J, Sigma_cam), J.transpose(1, 2))
-    a_f = Sigma_2d[:, 0, 0] + 0.22
+    a_f = Sigma_2d[:, 0, 0] + 0.10
     b_f = Sigma_2d[:, 0, 1]
-    c_f = Sigma_2d[:, 1, 1] + 0.22
+    c_f = Sigma_2d[:, 1, 1] + 0.10
 
     # Back-to-front exact Porter-Duff compositing in 32x32 tiles
     order = torch.argsort(z_c, descending=True)

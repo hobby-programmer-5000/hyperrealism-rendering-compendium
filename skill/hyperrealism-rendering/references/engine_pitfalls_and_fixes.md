@@ -221,6 +221,9 @@ scenes `#31–#33`). Check the matching engine section before writing code.
   `agxDefaultContrastApprox` already outputs display-referred sRGB `[0..1]`. Applying an extra
   `pow(val, vec3(1.0 / 2.2))` lifts dark forest humus (`0.08`) to `0.32` chalky pastel. Apply punchy
   contrast directly to AgX output with zero secondary gamma pass.
+- **GLSL ES 3.00 inverted `smoothstep(hi, lo, x)` undefined behavior on ANGLE D3D11 (`#43`):** The
+  GLSL ES 3.00 specification declares `smoothstep(edge0, edge1, x)` undefined whenever `edge0 >= edge1`.
+  Always write `1.0 - smoothstep(lo, hi, x)` with `lo < hi` instead of `smoothstep(hi, lo, x)`.
 - **X Community Blender 5.x & Three.js WebGPU/TSL Field Rules (2026 Audit):**
   - *Never pre-blur transmission FBOs:* Sample the background buffer sharp for glass/liquid refraction,
     apply RGB IOR dispersion, and reserve blur strictly for post-frame high-threshold (`0.9`) bloom so

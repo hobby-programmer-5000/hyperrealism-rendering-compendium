@@ -40,8 +40,8 @@ def setup_scene():
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
     scene.cycles.max_bounces = 24
     scene.cycles.volume_bounces = 16
-    scene.cycles.volume_step_rate = 0.45
-    scene.cycles.volume_max_steps = 512
+    scene.cycles.volume_step_rate = 0.28
+    scene.cycles.volume_max_steps = 640
 
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 800
@@ -74,16 +74,90 @@ def setup_scene():
     ntf.links.new(bf.outputs["Normal"], bsdf_f.inputs["Normal"])
     floor.data.materials.append(mf)
 
-    # Heavy forged iron brazier firebowl at z=0..0.38
+    # Heavy forged iron brazier firebowl + 6 crisscrossing charred logs + glowing cracked ember bed + 36 rising sparks!
     bpy.ops.mesh.primitive_torus_add(major_radius=0.72, minor_radius=0.14, location=(0, 0, 0.14))
     brazier = bpy.context.active_object
     bpy.ops.object.shade_smooth()
     mb = bpy.data.materials.new("ForgedIron")
     mb.use_nodes = True
-    mb.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.05, 0.048, 0.05, 1.0)
-    mb.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.85
-    mb.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.42
+    mb.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.04, 0.038, 0.042, 1.0)
+    mb.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.88
+    mb.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.40
     brazier.data.materials.append(mb)
+
+    # Charred firewood logs with glowing red-hot ember cracks
+    m_log = bpy.data.materials.new("CharredLog")
+    m_log.use_nodes = True
+    ntl = m_log.node_tree
+    bsdf_l = ntl.nodes["Principled BSDF"]
+    bsdf_l.inputs["Base Color"].default_value = (0.015, 0.012, 0.010, 1.0)
+    bsdf_l.inputs["Roughness"].default_value = 0.92
+    tcl = ntl.nodes.new("ShaderNodeTexCoord")
+    nl = ntl.nodes.new("ShaderNodeTexNoise"); nl.inputs["Scale"].default_value = 18.0; nl.inputs["Detail"].default_value = 12.0
+    ntl.links.new(tcl.outputs["Object"], nl.inputs["Vector"])
+    bl = ntl.nodes.new("ShaderNodeBump"); bl.inputs["Strength"].default_value = 0.65
+    ntl.links.new(nl.outputs["Fac"], bl.inputs["Height"])
+    ntl.links.new(bl.outputs["Normal"], bsdf_l.inputs["Normal"])
+    vl = ntl.nodes.new("ShaderNodeTexVoronoi"); vl.feature = "DISTANCE_TO_EDGE"; vl.inputs["Scale"].default_value = 24.0
+    ntl.links.new(tcl.outputs["Object"], vl.inputs["Vector"])
+    rl = ntl.nodes.new("ShaderNodeValToRGB")
+    rl.color_ramp.elements[0].position = 0.0; rl.color_ramp.elements[0].color = (1.0, 0.18, 0.01, 1.0)
+    rl.color_ramp.elements[1].position = 0.042; rl.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
+    ntl.links.new(vl.outputs["Distance"], rl.inputs["Fac"])
+    # Mask ember glow strictly to the hot central core (r < 0.42) so outer log ends stay realistic black char!
+    g_len = ntl.nodes.new("ShaderNodeVectorMath"); g_len.operation = "LENGTH"
+    ntl.links.new(tcl.outputs["Generated"], g_len.inputs[0])
+    # Use world Position distance from fire center (0,0,0.22)
+    geom = ntl.nodes.new("ShaderNodeNewGeometry")
+    d_cen = ntl.nodes.new("ShaderNodeVectorMath"); d_cen.operation = "DISTANCE"
+    d_cen.inputs[1].default_value = (0.0, 0.0, 0.22)
+    ntl.links.new(geom.outputs["Position"], d_cen.inputs[0])
+    core_m = ntl.nodes.new("ShaderNodeMapRange")
+    core_m.inputs["From Min"].default_value = 0.22; core_m.inputs["From Max"].default_value = 0.56
+    core_m.inputs["To Min"].default_value = 1.0; core_m.inputs["To Max"].default_value = 0.0
+    core_m.clamp = True
+    ntl.links.new(d_cen.outputs["Value"], core_m.inputs["Value"])
+    em_mix = ntl.nodes.new("ShaderNodeMix"); em_mix.data_type = "RGBA"
+    ntl.links.new(core_m.outputs["Result"], em_mix.inputs[0])
+    em_mix.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+    ntl.links.new(rl.outputs["Color"], em_mix.inputs[7])
+    ntl.links.new(em_mix.outputs[2], bsdf_l.inputs["Emission Color"])
+    bsdf_l.inputs["Emission Strength"].default_value = 7.5
+
+    for k in range(6):
+        ang = k * (math.pi / 3.0) + 0.25
+        bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.095, depth=1.12,
+                                            location=(0.18 * math.cos(ang), 0.18 * math.sin(ang), 0.30),
+                                            rotation=(math.radians(66.0), 0.0, ang + math.pi * 0.5))
+        log = bpy.context.active_object
+        bpy.ops.object.shade_smooth()
+        log.data.materials.append(m_log)
+
+    # Glowing coal ember bed inside brazier
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.58, location=(0, 0, 0.08))
+    coals = bpy.context.active_object
+    coals.scale = (1.0, 1.0, 0.28)
+    bpy.ops.object.shade_smooth()
+    coals.data.materials.append(m_log)
+
+    # 36 tiny pinpoint glowing amber ember sparks drifting upward around the roaring fire!
+    m_spark = bpy.data.materials.new("EmberSpark")
+    m_spark.use_nodes = True
+    bsdf_sp = m_spark.node_tree.nodes["Principled BSDF"]
+    bsdf_sp.inputs["Base Color"].default_value = (1.0, 0.35, 0.03, 1.0)
+    bsdf_sp.inputs["Emission Color"].default_value = (1.0, 0.26, 0.02, 1.0)
+    bsdf_sp.inputs["Emission Strength"].default_value = 28.0
+    sparks = []
+    for si in range(36):
+        a = si * 2.39996
+        rad = 0.16 + 0.65 * ((si * 17 % 36) / 36.0)
+        zz = 0.65 + 2.75 * ((si * 11 % 36) / 36.0)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.0065,
+                                             location=(rad * math.cos(a) - 0.16 * (zz / 3.0), rad * math.sin(a), zz))
+        sp = bpy.context.active_object
+        sp.scale = (0.65, 0.65, 2.2)
+        sp.data.materials.append(m_spark)
+        sparks.append(sp)
 
     # 3D Volumetric Combustion Domain Box (from brazier z=0.1 up to billowing smoke z=4.1!)
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, 2.05))
@@ -119,7 +193,7 @@ def setup_scene():
     cam_o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam_o
 
-    return scene, vol_box
+    return scene, vol_box, sparks, m_log, m_spark
 
 
 def make_pyro_material(mode: str):
@@ -142,21 +216,22 @@ def make_pyro_material(mode: str):
     h_map.clamp = True
     nt.links.new(sep0.outputs["Z"], h_map.inputs["Value"])
 
-    # Macro 3D buoyant vortex displacement BEFORE radial distance -> breaks straight cone into dramatic curling cauliflower puffs!
+    # Macro 3D buoyant vortex displacement BEFORE radial distance -> breaks straight cone into wild turbulent fire tongues!
     n_macro = nt.nodes.new("ShaderNodeTexNoise")
-    n_macro.inputs["Scale"].default_value = 2.1
-    n_macro.inputs["Detail"].default_value = 6.0
-    n_macro.inputs["Roughness"].default_value = 0.55
+    n_macro.inputs["Scale"].default_value = 3.2
+    n_macro.inputs["Detail"].default_value = 10.0
+    n_macro.inputs["Roughness"].default_value = 0.68
+    n_macro.inputs["Distortion"].default_value = 1.65
     nt.links.new(tc.outputs["Object"], n_macro.inputs["Vector"])
 
-    # Center macro noise around (-0.5, -0.5, -0.5) and scale amplitude by height h
+    # Center macro noise around (-0.5, -0.5, -0.5) and scale amplitude strongly by height h
     n_cent = nt.nodes.new("ShaderNodeVectorMath"); n_cent.operation = "ADD"
     n_cent.inputs[1].default_value = (-0.5, -0.5, -0.5)
     nt.links.new(n_macro.outputs["Color"], n_cent.inputs[0])
 
     disp_amp = nt.nodes.new("ShaderNodeMath"); disp_amp.operation = "MULTIPLY_ADD"
-    disp_amp.inputs[1].default_value = 0.42  # Stronger curling puffs higher up!
-    disp_amp.inputs[2].default_value = 0.08
+    disp_amp.inputs[1].default_value = 0.72
+    disp_amp.inputs[2].default_value = 0.16
     nt.links.new(h_map.outputs["Result"], disp_amp.inputs[0])
 
     n_disp = nt.nodes.new("ShaderNodeVectorMath"); n_disp.operation = "SCALE"
@@ -194,20 +269,22 @@ def make_pyro_material(mode: str):
     nt.links.new(p_warped.outputs["Vector"], scale_vec.inputs[0])
 
     n_warp = nt.nodes.new("ShaderNodeTexNoise")
-    n_warp.inputs["Scale"].default_value = 3.8
-    n_warp.inputs["Detail"].default_value = 12.0
-    n_warp.inputs["Roughness"].default_value = 0.65
+    n_warp.inputs["Scale"].default_value = 4.6
+    n_warp.inputs["Detail"].default_value = 14.0
+    n_warp.inputs["Roughness"].default_value = 0.72
+    n_warp.inputs["Distortion"].default_value = 2.1
     nt.links.new(scale_vec.outputs["Vector"], n_warp.inputs["Vector"])
 
     mix_w = nt.nodes.new("ShaderNodeMix"); mix_w.data_type = "VECTOR"
-    mix_w.inputs[0].default_value = 0.45
+    mix_w.inputs[0].default_value = 0.56
     nt.links.new(scale_vec.outputs["Vector"], mix_w.inputs[4])
     nt.links.new(n_warp.outputs["Color"], mix_w.inputs[5])
 
     n_billow = nt.nodes.new("ShaderNodeTexNoise")
-    n_billow.inputs["Scale"].default_value = 6.2
-    n_billow.inputs["Detail"].default_value = 14.0
-    n_billow.inputs["Roughness"].default_value = 0.68
+    n_billow.inputs["Scale"].default_value = 7.4
+    n_billow.inputs["Detail"].default_value = 15.0
+    n_billow.inputs["Roughness"].default_value = 0.72
+    n_billow.inputs["Distortion"].default_value = 1.4
     nt.links.new(mix_w.outputs[1], n_billow.inputs["Vector"])
 
     # 1) SMOKE PLUME ENVELOPE: sparse around roaring lower fire core, billowing into chunky cauliflower soot puffs above!
@@ -262,10 +339,10 @@ def make_pyro_material(mode: str):
     nt.links.new(s_n_mul.outputs["Value"], s_erode.inputs[1])
 
     smoke_dens = nt.nodes.new("ShaderNodeMapRange")
-    smoke_dens.inputs["From Min"].default_value = -0.10
-    smoke_dens.inputs["From Max"].default_value = 0.24
+    smoke_dens.inputs["From Min"].default_value = -0.04
+    smoke_dens.inputs["From Max"].default_value = 0.22
     smoke_dens.inputs["To Min"].default_value = 0.0
-    smoke_dens.inputs["To Max"].default_value = 0.0 if mode == "flat_fire" else 9.5
+    smoke_dens.inputs["To Max"].default_value = 0.0 if mode == "flat_fire" else 16.5
     smoke_dens.clamp = True
     nt.links.new(s_erode.outputs["Value"], smoke_dens.inputs["Value"])
 
@@ -299,8 +376,8 @@ def make_pyro_material(mode: str):
     nt.links.new(f_nm.outputs["Value"], f_turb.inputs[1])
 
     flame_mask = nt.nodes.new("ShaderNodeMapRange")
-    flame_mask.inputs["From Min"].default_value = 0.01
-    flame_mask.inputs["From Max"].default_value = 0.34
+    flame_mask.inputs["From Min"].default_value = 0.06
+    flame_mask.inputs["From Max"].default_value = 0.26
     flame_mask.inputs["To Min"].default_value = 0.0
     flame_mask.inputs["To Max"].default_value = 1.0
     flame_mask.clamp = True
@@ -368,13 +445,13 @@ def make_pyro_material(mode: str):
 
 def main():
     t0 = time.time()
-    scene, vol_box = setup_scene()
+    scene, vol_box, sparks, m_log, m_spark = setup_scene()
 
     configs = [
-        ("smoke_only",     0.45,  "s17_v1_smoke.png",     "A. Carbonaceous Dark Smoke Plume Only (No Combustion Emission)"),
-        ("flat_fire",     -0.25,  "s17_v1_flatfire.png",  "B. Flat Orange Game-Engine Fire (No Blackbody / No Smoke Illumination)"),
-        ("blackbody_fire", 0.00,  "s17_v1_blackbody.png", "C. Full 1050K-3450K Blackbody Fire + 16-Bounce Self-Lit Billowing Smoke"),
-        ("copper_flame",   0.00,  "s17_v1_copper.png",    "D. Copper-Chloride (CuCl) Spectroscopy Flame + Lit Ash Smoke Plume"),
+        ("smoke_only",     0.45,  "s17_v2_smoke.png",     "A. Carbonaceous Dark Smoke Plume Only (No Combustion Emission)"),
+        ("flat_fire",     -0.25,  "s17_v2_flatfire.png",  "B. Flat Orange Game-Engine Fire (No Blackbody / No Smoke Illumination)"),
+        ("blackbody_fire", 0.00,  "s17_v2_blackbody.png", "C. Full 1050K-3450K Blackbody Fire + 16-Bounce Self-Lit Billowing Smoke"),
+        ("copper_flame",   0.00,  "s17_v2_copper.png",    "D. Copper-Chloride (CuCl) Spectroscopy Flame + Lit Ash Smoke Plume"),
     ]
 
     imgs = []
@@ -382,6 +459,14 @@ def main():
         ts = time.time()
         vol_box.data.materials.clear()
         vol_box.data.materials.append(make_pyro_material(mode))
+        show_sparks = mode in ("blackbody_fire", "copper_flame")
+        for sp in sparks:
+            sp.hide_render = not show_sparks
+        m_log.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.0 if mode == "smoke_only" else 7.5
+        if mode == "copper_flame":
+            m_spark.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (0.10, 0.95, 0.65, 1.0)
+        else:
+            m_spark.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.48, 0.08, 1.0)
         scene.view_settings.exposure = exp
         out_p = OUT_DIR / fname
         scene.render.filepath = str(out_p)
