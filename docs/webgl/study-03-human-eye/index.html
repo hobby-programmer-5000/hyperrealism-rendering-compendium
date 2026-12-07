@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hyperrealism Study #03 — Gullstrand Macro Human Eye (Cornea · Iris Caustic · SSS · Tear Meniscus)</title>
+<style>
+  :root {
+    --bg: #080709;
+    --panel: rgba(14, 13, 16, 0.86);
+    --border: rgba(255, 255, 255, 0.14);
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #38bdf8;
+    --accent2: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  }
+  #gl { display: block; width: 100vw; height: 100vh; cursor: grab; }
+  #gl:active { cursor: grabbing; }
+  .hud {
+    position: fixed; top: 16px; left: 16px; width: 332px;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; font-size: 13px; line-height: 1.45;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.60); user-select: none;
+  }
+  .hud.hidden { display: none; }
+  .hud h1 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .hud .sub { color: var(--muted); font-size: 11.5px; margin-bottom: 12px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  button {
+    background: rgba(255,255,255,0.06); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 7px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: rgba(255,255,255,0.12); }
+  button.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #e0f2fe; }
+  button.active-warm { background: rgba(245, 158, 11, 0.24); border-color: var(--accent2); color: #fef3c7; }
+  .sec-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin: 10px 0 6px; font-weight: 700;
+  }
+  .toggle-list { display: flex; flex-direction: column; gap: 4px; }
+  label.chk {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 12px;
+  }
+  label.chk:hover { background: rgba(255,255,255,0.05); }
+  label.chk input { accent-color: var(--accent); }
+  .slider-row { margin-top: 8px; }
+  .slider-row .top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--accent2); margin-top: 2px; }
+  .status-pill {
+    position: fixed; bottom: 14px; left: 16px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; font-size: 11.5px;
+    color: var(--muted); backdrop-filter: blur(8px);
+  }
+  .status-pill.hidden { display: none; }
+  .status-pill strong { color: var(--text); }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div class="hud" id="hud">
+  <h1>Hyperrealism Study #03</h1>
+  <div class="sub">Gullstrand Macro Eye · Cornea n=1.376 · Iris Caustic · Dermal/Scleral SSS</div>
+
+  <div class="sec-label">Comparison Mode (Uncanny Valley Proof)</div>
+  <div class="btn-row">
+    <button id="btn-full" class="active">Full Bio-Optics</button>
+    <button id="btn-naive">Dead CG Eye</button>
+  </div>
+
+  <div class="sec-label">Iris Melanin Phenotype</div>
+  <div class="btn-row">
+    <button id="btn-hazel" class="active-warm">Hazel / Emerald</button>
+    <button id="btn-brown">Deep Dark Brown</button>
+  </div>
+
+  <div class="sec-label">Biological &amp; Optical Layers</div>
+  <div class="toggle-list">
+    <label class="chk"><span>Corneal Refraction &amp; Iris Caustic</span><input type="checkbox" id="chk-cornea" checked /></label>
+    <label class="chk"><span>Wet Tear Meniscus &amp; Catchlight</span><input type="checkbox" id="chk-wet" checked /></label>
+    <label class="chk"><span>Sclera Veins &amp; Dermal Hemoglobin SSS</span><input type="checkbox" id="chk-sss" checked /></label>
+    <label class="chk"><span>Curved Eyelashes &amp; Lid Shadows</span><input type="checkbox" id="chk-lash" checked /></label>
+    <label class="chk"><span>Live Micro-Saccades &amp; Pupil Reflex</span><input type="checkbox" id="chk-kin" checked /></label>
+    <label class="chk"><span>AgX Filmic + Macro DoF &amp; Shot Noise</span><input type="checkbox" id="chk-agx" checked /></label>
+  </div>
+
+  <div class="slider-row">
+    <div class="top"><span>Studio Window Azimuth</span><span id="val-az">36°</span></div>
+    <input type="range" id="rng-az" min="-75" max="75" value="36" />
+  </div>
+  <div class="slider-row">
+    <div class="top"><span>Studio Window Elevation</span><span id="val-el">24°</span></div>
+    <input type="range" id="rng-el" min="-15" max="55" value="24" />
+  </div>
+  <div class="slider-row">
+    <div class="top"><span>Pupil Dilation (Manual Bias)</span><span id="val-pup">2.2 mm</span></div>
+    <input type="range" id="rng-pup" min="13" max="34" value="22" />
+  </div>
+</div>
+
+<div class="status-pill" id="pill">
+  <strong>Drag</strong> to steer studio light (triggers pupillary light reflex!) · <strong>H</strong> toggle HUD · Pure WebGL2 (0 assets)
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:32px;color:#fff;">WebGL2 is required.</div>';
+    return;
+  }
+  const hasFloatFBO = !!gl.getExtension('EXT_color_buffer_float');
+
+  const vsSrc = `#version 300 es
+  precision highp float;
+  const vec2 verts[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+  void main() { gl_Position = vec4(verts[gl_VertexID], 0.0, 1.0); }`;
+
+  // =========================================================================
+  // PASS 1: Gullstrand Exact Schematic Eye + Corneal Refraction + Fibrous Iris
+  // + Rich Pore-Textured Dermal SSS Eyelids + Individual Curved Eyelashes!
+  // =========================================================================
+  const fsSceneSrc = `#version 300 es
+  precision highp float;
+
+  uniform vec2 uRes;
+  uniform vec2 uLightAngles;
+  uniform vec2 uGazeOffset;
+  uniform float uPupilR;
+  uniform int uPhenotype;
+  uniform int uFullPhysics;
+  uniform float uUseCornea;
+  uniform float uUseWet;
+  uniform float uUseSSS;
+  uniform float uUseLash;
+
+  out vec4 fragColor;
+
+  const float PI = 3.14159265359;
+  // Verified Gullstrand Exact Schematic Eye Constants (1.0 unit = 10.0 mm)
+  // Exact geometric alignment: corneal sphere (R=0.77, Z=0.604) intersects sclera (R=1.25) at exact R_LIMBUS=0.585!
+  const float R_SCLERA  = 1.25;   // 12.5 mm eyeball radius (guarantees 100% ray hits across palpebral fissure)
+  const float R_CORNEA  = 0.77;   // 7.70 mm Gullstrand anterior corneal curvature radius
+  const float Z_CORNEA  = 0.604;  // Cornea front vertex at z = 1.374; exact sclera junction at r = 0.585
+  const float R_LIMBUS  = 0.585;  // 5.85 mm limbus radius (11.7 mm corneal diameter)
+  const float Z_IRIS    = 1.014;  // Iris plane 3.6 mm behind corneal vertex (Gullstrand ACD)
+  const float N_CORNEA  = 1.376;  // Gullstrand corneal refractive index (F0 = 0.02504)
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+      mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  float fbm3(vec2 p) {
+    mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+    float v = 0.500 * vnoise(p); p = m * p * 2.03 + vec2(13.1, 27.7);
+    v += 0.250 * vnoise(p);      p = m * p * 2.03 + vec2(13.1, 27.7);
+    v += 0.125 * vnoise(p);
+    return v / 0.875;
+  }
+
+  float fresnelDielectric(float cosI, float n1, float n2) {
+    cosI = clamp(abs(cosI), 0.0, 1.0);
+    float eta = n1 / n2;
+    float sinT2 = eta * eta * max(0.0, 1.0 - cosI * cosI);
+    if (sinT2 >= 1.0) return 1.0;
+    float cosT = sqrt(max(0.0, 1.0 - sinT2));
+    float rs = (n1 * cosI - n2 * cosT) / (n1 * cosI + n2 * cosT);
+    float rp = (n1 * cosT - n2 * cosI) / (n1 * cosT + n2 * cosI);
+    return 0.5 * (rs * rs + rp * rp);
+  }
+
+  float intersectSphereNear(vec3 ro, vec3 rd, vec3 center, float R) {
+    vec3 oc = ro - center;
+    float b = dot(oc, rd);
+    float c = dot(oc, oc) - R * R;
+    float d = b * b - c;
+    if (d < 0.0) return -1.0;
+    float t = -b - sqrt(d);
+    return (t > 0.0) ? t : -1.0;
+  }
+
+  // High-Contrast Portrait Studio HDRI (deep dark studio negative fill so pupil stays velvety jet-black!)
+  vec3 samplePortraitStudio(vec3 d, vec3 L, float lashReflMask) {
+    d = normalize(d);
+    // Ultra-dark photographic studio background (keeps pupil deep jet-black beside bright catchlights!)
+    vec3 env = mix(vec3(0.003, 0.003, 0.004), vec3(0.016, 0.024, 0.038), clamp(d.y * 0.5 + 0.5, 0.0, 1.0));
+    env += vec3(0.014, 0.009, 0.007) * smoothstep(0.1, -0.75, d.y);
+
+    // Primary Portrait Softbox Window (curved window panes + organic upper eyelash silhouette reflection!)
+    vec3 lRight = normalize(cross(vec3(0.0, 1.0, 0.0), L));
+    vec3 lUp = normalize(cross(L, lRight));
+    float dL = dot(d, L);
+    if (dL > 0.1) {
+      vec2 wUV = vec2(dot(d, lRight), dot(d, lUp)) / max(dL, 0.25);
+      vec2 win = smoothstep(vec2(0.28, 0.33), vec2(0.23, 0.27), abs(wUV));
+      float pane = smoothstep(0.009, 0.020, abs(wUV.x)) * smoothstep(0.009, 0.020, abs(wUV.y - 0.03));
+      float lashSil = 1.0;
+      if (uUseLash > 0.5 && wUV.y > 0.02) {
+        float lWave = sin(wUV.x * 58.0 + wUV.y * 11.0 + vnoise(wUV * 16.0) * 1.4);
+        lashSil = mix(1.0, smoothstep(-0.35, 0.45, lWave), smoothstep(0.04, 0.26, wUV.y) * 0.85);
+      }
+      env += vec3(28.0, 26.0, 23.5) * win.x * win.y * (0.20 + 0.80 * pane) * lashSil * lashReflMask;
+      env += vec3(34.0, 31.5, 28.0) * pow(max(dL, 0.0), 340.0) * lashReflMask;
+    }
+
+    // Subtle cool secondary rim window on opposite side
+    vec3 fDir = normalize(vec3(-L.x * 0.9, L.y * 0.6 + 0.22, 0.55));
+    float dF = dot(d, fDir);
+    if (dF > 0.15) {
+      vec3 fR = normalize(cross(vec3(0.0, 1.0, 0.0), fDir));
+      vec3 fU = normalize(cross(fDir, fR));
+      vec2 fUV = vec2(dot(d, fR), dot(d, fU)) / max(dF, 0.3);
+      vec2 fBox = smoothstep(vec2(0.32, 0.20), vec2(0.22, 0.11), abs(fUV));
+      env += vec3(1.6, 2.3, 3.5) * fBox.x * fBox.y * lashReflMask;
+    }
+
+    // Photographer dark silhouette in front of lens
+    env *= mix(1.0, 0.05, smoothstep(0.86, 0.96, d.z));
+    return env;
+  }
+
+  void evalEyelidCurves(float x, out float yUpper, out float yLower, out float xNasal, out float xTemp) {
+    // Palpebral fissure sits cleanly within projected R_SCLERA=1.25 silhouette (zero corner ray misses!)
+    xNasal = -0.94;
+    xTemp  =  0.92;
+    float u = clamp((x - xNasal) / (xTemp - xNasal), 0.0, 1.0);
+    float archUp = sin(pow(u, 0.82) * PI);
+    float archLo = sin(pow(u, 1.18) * PI);
+    float tilt = (u - 0.5) * 0.072;
+    yUpper =  0.485 * pow(max(archUp, 0.0), 0.78) + tilt - 0.015;
+    yLower = -0.415 * pow(max(archLo, 0.0), 0.88) + tilt - 0.015;
+  }
+
+  // Organic Clumped Individual Eyelash Strands (3 staggered upper layers + sparse delicate lower wisps!)
+  float evalEyelashCoverage(vec2 p, float yUpper, float yLower, float xNasal, float xTemp) {
+    if (uUseLash < 0.5) return 0.0;
+    float cov = 0.0;
+
+    // 1) Upper Eyelashes: natural clumping, varied length, crisp dark tightline, stops cleanly inside temporal corner!
+    float dUp = p.y - yUpper;
+    if (dUp > -0.06 && dUp < 0.52 && p.x > xNasal + 0.08 && p.x < xTemp - 0.01) {
+      float uLid = clamp((p.x - xNasal) / (xTemp - xNasal), 0.0, 1.0);
+      float endTaper = smoothstep(0.05, 0.16, uLid) * smoothstep(0.99, 0.86, uLid);
+      // Natural dark lash-line tightline right along the upper margin
+      float tightline = exp(-pow((dUp - 0.004) / 0.014, 2.0)) * endTaper * 0.78;
+      cov = max(cov, tightline);
+
+      for (int layer = 0; layer < 3; layer++) {
+        float fl = float(layer);
+        float freq = (layer == 0) ? 19.0 : ((layer == 1) ? 27.0 : 35.0);
+        float off = fl * 0.618;
+        // Outward quadratic lash curl (sweeps nasal-left subtly left, temporal-right gracefully right!)
+        float sweep = (uLid - 0.24) * 0.72 + (fl - 1.0) * 0.065;
+        float posD = max(dUp + 0.025, 0.0);
+        float curlX = p.x - sweep * posD * (0.85 + 1.65 * posD);
+        // Organic macro tuft clumping (adjacent lashes lean gently toward shared tip clusters!)
+        float clumpPull = sin(curlX * 14.0 + fl * 2.1) * 0.022 * smoothstep(0.02, 0.28, posD);
+        float gx = (curlX + clumpPull) * freq + off;
+        float id = floor(gx);
+        float fx = fract(gx) - 0.5;
+        float rnd1 = hash12(vec2(id, fl * 19.3 + 4.1));
+        float rnd2 = hash12(vec2(id, fl * 37.7 + 9.2));
+        float rnd3 = hash12(vec2(id, fl * 53.1 + 1.7));
+
+        // Skip ~15% of follicles randomly so lashes look organic, never comb-like!
+        if (rnd3 > 0.15) {
+          // Shortest at inner nasal corner, longest & lush at outer 2/3 arch!
+          float archLen = sin(pow(uLid, 1.12) * PI);
+          float lashLen = (0.11 + 0.30 * archLen) * (0.62 + 0.58 * rnd1) * (0.85 + 0.20 * endTaper);
+          float along = (dUp + 0.022 * rnd2) / max(lashLen, 0.04);
+          if (along > 0.0 && along < 1.0) {
+            float centerOff = (rnd2 - 0.5) * 0.44 + 0.16 * sin(along * 2.8 + rnd1 * 6.28);
+            float baseThick = (layer == 0) ? 0.23 : ((layer == 1) ? 0.18 : 0.13);
+            float halfWidth = mix(baseThick, 0.018, pow(along, 0.68));
+            float strand = 1.0 - smoothstep(halfWidth * 0.38, halfWidth, abs(fx - centerOff));
+            float tipFade = smoothstep(1.0, 0.68, along) * smoothstep(0.0, 0.07, along);
+            cov = max(cov, strand * tipFade * endTaper * (0.78 + 0.22 * rnd1));
+          }
+        }
+      }
+    }
+
+    // 2) Lower Eyelashes: sprout ~0.026 BELOW the pink lower waterline margin, finer & sparser!
+    float dLo = (yLower - 0.024) - p.y;
+    if (dLo > 0.0 && dLo < 0.22 && p.x > xNasal + 0.20 && p.x < xTemp - 0.03) {
+      float uLid = clamp((p.x - xNasal) / (xTemp - xNasal), 0.0, 1.0);
+      float endTaper = smoothstep(0.14, 0.28, uLid) * smoothstep(0.97, 0.84, uLid);
+      float sweep = (uLid - 0.28) * 0.52;
+      float curlX = p.x - sweep * dLo * (0.95 + 1.8 * dLo);
+      float gx = curlX * 18.0 + 3.1;
+      float id = floor(gx);
+      float fx = fract(gx) - 0.5;
+      float rnd1 = hash12(vec2(id, 71.3));
+      float rnd2 = hash12(vec2(id, 93.7));
+      if (rnd1 > 0.28) {
+        float lashLen = (0.045 + 0.105 * sin(pow(uLid, 1.1) * PI)) * (0.65 + 0.52 * rnd2);
+        float along = dLo / max(lashLen, 0.03);
+        if (along < 1.0) {
+          float centerOff = (rnd2 - 0.5) * 0.42 + 0.10 * sin(along * 2.5 + rnd1 * 6.28);
+          float halfWidth = mix(0.12, 0.016, pow(along, 0.72));
+          float strand = 1.0 - smoothstep(halfWidth * 0.35, halfWidth, abs(fx - centerOff));
+          cov = max(cov, strand * smoothstep(1.0, 0.60, along) * endTaper * 0.72);
+        }
+      }
+    }
+    return clamp(cov, 0.0, 1.0);
+  }
+
+  // Fibrous 3D Iris Stroma (100% 360-deg Seamless Polar Coordinates — ZERO atan seam!)
+  void evalIrisStroma(vec2 p, out vec3 albedo, out float height, out float cryptDepth) {
+    float r = length(p);
+    float ang = atan(p.y, p.x);
+    float u = clamp((r - uPupilR) / max(R_LIMBUS - uPupilR, 0.05), 0.0, 1.0);
+
+    vec2 polA = vec2(cos(ang), sin(ang));
+    float twist1 = (fbm3(polA * 3.8 + vec2(u * 2.2, 1.7)) - 0.5) * 0.22;
+    float twist2 = (vnoise(polA * 9.5 + vec2(u * 4.5, 5.2)) - 0.5) * 0.10;
+    float aW = ang + twist1 + twist2;
+    vec2 polW = vec2(cos(aW), sin(aW));
+
+    // Multi-frequency braided collagen trabeculae (integer angular frequencies -> 100% seamless!)
+    float fCoarse = 0.5 + 0.5 * sin(aW * 30.0 + fbm3(p * 11.5) * 3.4);
+    float fMid    = 0.5 + 0.5 * sin(aW * 82.0 - fbm3(p * 20.0) * 2.6);
+    float fFine   = 0.5 + 0.5 * sin(aW * 192.0 + vnoise(p * 52.0) * 2.2);
+    float fibers  = fCoarse * 0.42 + fMid * 0.35 + fFine * 0.23;
+
+    float colR = 0.30 + 0.072 * sin(ang * 13.0 + fbm3(polA * 3.2) * 4.5) + 0.028 * cos(ang * 23.0);
+    float collarette = exp(-pow((u - colR) / 0.058, 2.0));
+
+    // 100% SEAMLESS periodic polar Crypts of Fuchs (uses cos/sin polW — ZERO 9 o'clock atan seam!)
+    float cryptNoise = vnoise(polW * 3.8 + vec2(u * 2.4, 1.3)) * vnoise(polW * 8.4 - vec2(1.7, u * 4.2));
+    cryptDepth = smoothstep(0.22, 0.52, cryptNoise) * smoothstep(0.08, 0.24, u) * (1.0 - smoothstep(0.74, 0.95, u));
+    float furrows = smoothstep(0.54, 0.92, u) * pow(0.5 + 0.5 * sin(u * 40.0 + fbm3(polA * 2.6) * 2.4), 4.0);
+
+    height = fibers * 0.58 + collarette * 0.56 - cryptDepth * 0.72 - furrows * 0.25;
+
+    // Deep biological chromophore pigments (calibrated for realistic macro jewel contrast!)
+    vec3 colInner, colMid, colOuter, colCrypt, colLimbus;
+    if (uPhenotype == 0) {
+      colInner  = vec3(0.28, 0.115, 0.020); // Rich burnt-amber pheomelanin collarette
+      colMid    = vec3(0.062, 0.155, 0.118); // Deep emerald-olive Tyndall stroma
+      colOuter  = vec3(0.026, 0.068, 0.098); // Deep slate-teal outer ciliary ring
+      colCrypt  = vec3(0.008, 0.012, 0.011);
+      colLimbus = vec3(0.008, 0.015, 0.024);
+    } else {
+      colInner  = vec3(0.065, 0.020, 0.006); // Lustrous deep espresso/chestnut eumelanin
+      colMid    = vec3(0.042, 0.014, 0.004);
+      colOuter  = vec3(0.020, 0.007, 0.003);
+      colCrypt  = vec3(0.004, 0.002, 0.001);
+      colLimbus = vec3(0.006, 0.004, 0.003);
+    }
+
+    float innerZone = 1.0 - smoothstep(colR - 0.10, colR + 0.22, u);
+    vec3 baseCol = mix(mix(colMid, colOuter, smoothstep(0.35, 0.88, u)), colInner, innerZone);
+    float freckle = smoothstep(0.76, 0.89, vnoise(p * 17.0 + vec2(4.2, 9.1)));
+    baseCol = mix(baseCol, vec3(0.20, 0.075, 0.014), freckle * ((uPhenotype == 0) ? 0.58 : 0.24));
+
+    albedo = baseCol * (0.46 + 0.96 * fibers + 0.62 * collarette);
+    albedo = mix(albedo, colCrypt, cryptDepth * 0.85);
+    albedo *= (1.0 - furrows * 0.48);
+    float pupRuff = 1.0 - smoothstep(0.0, 0.048, u);
+    float limbal = smoothstep(0.80, 0.985, u);
+    albedo = mix(albedo, colCrypt * 0.28, pupRuff * 0.90);
+    albedo = mix(albedo, colLimbus, limbal * 0.92);
+  }
+
+  vec3 evalScleraColor(vec3 pEye, vec2 pScreen) {
+    if (uUseSSS < 0.5) return vec3(0.86, 0.86, 0.86);
+    float r = length(pEye.xy);
+    float cornerPink = smoothstep(0.58, 1.02, abs(pScreen.x)) * 0.72 + smoothstep(0.60, 0.92, r) * 0.28;
+    vec3 ivory = vec3(0.62, 0.58, 0.54) * (0.93 + 0.12 * fbm3(pEye.xy * 6.5));
+    vec3 vascular = vec3(0.54, 0.25, 0.22);
+    vec3 col = mix(ivory, vascular, clamp(cornerPink, 0.0, 0.85));
+
+    // Delicate visible branching episcleral micro-capillaries
+    vec2 vp = pEye.xy * vec2(4.2, 5.8) + vec2(fbm3(pEye.xy * 7.5) - 0.5, fbm3(pEye.xy * 7.5 + 4.3) - 0.5) * 0.70;
+    float v1 = 1.0 - smoothstep(0.0, 0.044, abs(vnoise(vp) - 0.5));
+    float v2 = 1.0 - smoothstep(0.0, 0.034, abs(vnoise(vp * 2.4 + vec2(7.1, 2.9)) - 0.5));
+    float veinMask = (v1 * 0.72 + v2 * 0.48) * smoothstep(0.59, 0.85, r) * smoothstep(0.42, 0.82, abs(pScreen.x));
+    col = mix(col, vec3(0.46, 0.09, 0.08), clamp(veinMask * 0.62, 0.0, 0.68));
+    return col;
+  }
+
+  float evalLidAndLashShadow(vec2 xy, float yUpper, float yLower, vec3 L) {
+    if (uUseLash < 0.5) return 1.0;
+    float overhang = 0.095 + max(L.y, 0.0) * 0.18;
+    float upperSh = smoothstep(yUpper - overhang - 0.18, yUpper - overhang + 0.02, xy.y);
+    float sh = mix(1.0, 0.16, upperSh);
+
+    float lashBand = smoothstep(yUpper - overhang - 0.25, yUpper - overhang - 0.02, xy.y) * (1.0 - upperSh);
+    float curveX = xy.x - (yUpper - xy.y) * (xy.x * 0.45 + L.x * 0.35);
+    float lashStreaks = smoothstep(0.45, 0.90, sin(curveX * 48.0 + vnoise(vec2(curveX * 14.0, 2.0)) * 2.4)) * lashBand;
+    sh *= (1.0 - lashStreaks * 0.45);
+
+    float lowerAO = smoothstep(yLower + 0.085, yLower - 0.01, xy.y);
+    sh *= mix(1.0, 0.48, lowerAO);
+    return sh;
+  }
+
+  vec3 shadeScleraSurface(vec3 pHit, vec3 nOuter, vec2 pLid, vec3 rdE, vec3 L_e, float lidShadow, float lidMarginAO) {
+    vec3 scAlb = evalScleraColor(pHit, pLid);
+    float NoL = dot(nOuter, L_e);
+    vec3 scDiff = (uUseSSS > 0.5)
+      ? clamp((vec3(NoL) + vec3(0.45, 0.25, 0.16)) / (vec3(1.0) + vec3(0.45, 0.25, 0.16)), 0.0, 1.0)
+      : vec3(max(NoL, 0.0));
+    vec3 scBase = scAlb * (scDiff * 1.65 * lidShadow + vec3(0.11, 0.12, 0.145) * lidMarginAO);
+    float NoV = clamp(dot(nOuter, -rdE), 0.0, 1.0);
+    float F = (uUseWet > 0.5) ? fresnelDielectric(NoV, 1.0, 1.35) : 0.015;
+    vec3 Rdir = reflect(rdE, nOuter);
+    float lashReflMask = smoothstep(0.55, 0.15, pLid.y);
+    vec3 reflCol = (uUseWet > 0.5) ? samplePortraitStudio(Rdir, L_e, lashReflMask) * 0.65 : vec3(0.02);
+    return mix(scBase, reflCol, F);
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+
+    // 105mm Telephoto Macro Portrait Lens (low perspective distortion + guarantees 100% sclera coverage!)
+    vec3 ro = vec3(0.0, 0.015, 4.60);
+    vec3 rd = normalize(vec3(uv * 1.12, -3.15));
+    vec3 V = -rd;
+
+    float az = uLightAngles.x;
+    float el = uLightAngles.y;
+    vec3 L = normalize(vec3(cos(el) * sin(az), sin(el), cos(el) * cos(az)));
+
+    float tLid = (1.10 - ro.z) / rd.z;
+    vec2 pLid = (ro + rd * tLid).xy;
+    float yUpper, yLower, xNasal, xTemp;
+    evalEyelidCurves(pLid.x, yUpper, yLower, xNasal, xTemp);
+
+    float dUp = pLid.y - yUpper;
+    float dLo = yLower - pLid.y;
+    float dCorners = max(xNasal - pLid.x, pLid.x - xTemp);
+    float dAperture = max(max(dUp, dLo), dCorners);
+
+    vec3 col = vec3(0.0);
+
+    if (dAperture > 0.006) {
+      // =====================================================================
+      // SEAMLESS PORE-TEXTURED EYELID SKIN + MOIST LOWER WATERLINE MARGIN
+      // =====================================================================
+      float midY = 0.5 * (yUpper + yLower);
+      float upperBlend = smoothstep(-0.18, 0.18, pLid.y - midY);
+      float edgeDist = max(dAperture, 0.001);
+
+      float cornerFade = smoothstep(xNasal - 0.14, xNasal + 0.16, pLid.x) * smoothstep(xTemp + 0.18, xTemp - 0.12, pLid.x);
+      float creaseY = yUpper + 0.24 + 0.035 * sin(pLid.x * 2.5);
+      float crease = upperBlend * cornerFade * exp(-pow((pLid.y - creaseY) / 0.048, 2.0));
+      float lowerFold = (1.0 - upperBlend) * cornerFade * exp(-pow((yLower - pLid.y - 0.22) / 0.088, 2.0));
+
+      // Visible lower eyelid waterline / gray-line shelf (moist pinkish 2mm rim between tear meniscus & lower lashes!)
+      float lowerRimShelf = (1.0 - upperBlend) * cornerFade * smoothstep(0.036, 0.008, dLo) * smoothstep(0.0, 0.010, dLo);
+
+      float poreA = vnoise(pLid * 68.0);
+      float poreB = vnoise(pLid * 145.0);
+      float porePits = smoothstep(0.32, 0.72, poreA * 0.55 + poreB * 0.45);
+      float wrPhase = (pLid.y - midY) * 54.0 + fbm3(pLid * 6.5) * 4.2;
+      float microWrinkle = (0.5 + 0.5 * sin(wrPhase)) * (1.0 - exp(-edgeDist * 10.0));
+
+      float rimCurl = mix(0.46, -0.42, upperBlend) * exp(-edgeDist * 4.8) * cornerFade;
+      vec3 baseN = normalize(vec3(pLid.x * 0.52, pLid.y * 0.66 + rimCurl + lowerRimShelf * 0.45, 1.0));
+      float gx = (vnoise((pLid + vec2(0.004, 0.0)) * 82.0) - vnoise(pLid * 82.0)) * 2.0;
+      float gy = (vnoise((pLid + vec2(0.0, 0.004)) * 82.0) - vnoise(pLid * 82.0)) * 2.0
+               + cos(wrPhase) * 0.048 - crease * 0.65;
+      vec3 N = (uUseSSS > 0.5) ? normalize(baseN + vec3(-gx, -gy, 0.0)) : baseN;
+
+      vec3 skinBase = vec3(0.30, 0.152, 0.102) * (0.86 + 0.26 * fbm3(pLid * 3.8));
+      float skinMottle = fbm3(pLid * 12.0 + vec2(3.1, 7.4));
+      skinBase = mix(skinBase, vec3(0.34, 0.132, 0.095), smoothstep(0.45, 0.80, skinMottle) * 0.35);
+      skinBase = mix(skinBase, vec3(0.14, 0.068, 0.055), crease * 0.62 + lowerFold * 0.26);
+      // Warm moist rose waterline margin
+      float waterline = exp(-edgeDist * 22.0) * cornerFade;
+      vec3 albedo = mix(skinBase, vec3(0.40, 0.145, 0.135), clamp(waterline * 0.72 + lowerRimShelf * 0.55, 0.0, 0.85));
+      albedo *= (0.89 + 0.15 * porePits - 0.055 * microWrinkle);
+
+      float NoL = dot(N, L);
+      vec3 diffLit;
+      if (uUseSSS > 0.5) {
+        vec3 wrap = vec3(0.55, 0.25, 0.12);
+        vec3 sssDiff = clamp((vec3(NoL) + wrap) / (vec3(1.0) + wrap), 0.0, 1.0);
+        float term = exp(-pow((NoL - 0.05) / 0.34, 2.0));
+        diffLit = sssDiff + vec3(0.22, 0.038, 0.012) * term;
+      } else {
+        diffLit = vec3(max(NoL, 0.0));
+      }
+
+      vec3 H = normalize(L + V);
+      float NoH = max(dot(N, H), 0.0);
+      float F = 0.028 + 0.972 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+      float moist = clamp(waterline + lowerRimShelf * 0.8, 0.0, 1.0);
+      float specWide  = pow(NoH, 16.0) * 0.38 * (0.65 + 0.65 * porePits);
+      float specTight = pow(NoH, mix(72.0, 210.0, moist)) * mix(0.55, 3.2, moist);
+      float spec = (specWide + specTight) * F * max(NoL, 0.0);
+
+      // Photographic orbital socket chiaroscuro & deeper eyelid crease AO
+      float orbitalVig = 1.0 - 0.34 * smoothstep(0.45, 1.25, length(pLid * vec2(0.85, 1.15)));
+      float creaseAO = (1.0 - crease * 0.58) * orbitalVig;
+      vec3 skinAmb = vec3(0.095, 0.075, 0.070);
+      col = (albedo * (diffLit * 1.88 + skinAmb) + vec3(spec) * 2.1) * creaseAO;
+    } else {
+      // =====================================================================
+      // LIVING EYEBALL: GULLSTRAND CORNEA (n=1.376) + IRIS CAUSTIC + SCLERA
+      // =====================================================================
+      float gx = uGazeOffset.x; float gy = uGazeOffset.y;
+      mat2 rotX = mat2(cos(gx), -sin(gx), sin(gx), cos(gx));
+      mat2 rotY = mat2(cos(gy), -sin(gy), sin(gy), cos(gy));
+      vec3 roE = ro; vec3 rdE = rd;
+      roE.xz = rotX * roE.xz; rdE.xz = rotX * rdE.xz;
+      roE.yz = rotY * roE.yz; rdE.yz = rotY * rdE.yz;
+      vec3 L_e = L;
+      L_e.xz = rotX * L_e.xz; L_e.yz = rotY * L_e.yz;
+
+      float tSclera = intersectSphereNear(roE, rdE, vec3(0.0), R_SCLERA);
+      float tCornea = intersectSphereNear(roE, rdE, vec3(0.0, 0.0, Z_CORNEA), R_CORNEA);
+
+      bool hitCornea = false;
+      vec3 pHit = (tSclera > 0.0) ? (roE + rdE * tSclera) : vec3(pLid, sqrt(max(R_SCLERA * R_SCLERA - dot(pLid, pLid), 0.04)));
+      vec3 nOuter = normalize(pHit);
+
+      if (tCornea > 0.0 && (tSclera < 0.0 || tCornea < tSclera)) {
+        vec3 pc = roE + rdE * tCornea;
+        if (length(pc.xy) < R_LIMBUS + 0.012 && pc.z > Z_IRIS) {
+          hitCornea = true;
+          pHit = pc;
+          vec3 nC = normalize(pc - vec3(0.0, 0.0, Z_CORNEA));
+          vec3 nS = normalize(pc);
+          nOuter = normalize(mix(nC, nS, smoothstep(R_LIMBUS - 0.045, R_LIMBUS + 0.012, length(pc.xy))));
+        }
+      }
+
+      float lidShadow = evalLidAndLashShadow(pLid, yUpper, yLower, L);
+      float lidMarginAO = smoothstep(-0.004, -0.085, dAperture);
+      // Soft organic inner nasal caruncle & plica semilunaris fold (no hard vertical bar!)
+      float caruncleMask = smoothstep(-0.74, -0.92, pLid.x) * smoothstep(0.20, 0.01, abs(pLid.y + 0.025));
+
+      vec3 scleraCol = shadeScleraSurface(pHit, nOuter, pLid, rdE, L_e, lidShadow, lidMarginAO);
+
+      if (hitCornea) {
+        vec3 T = (uUseCornea > 0.5) ? refract(rdE, nOuter, 1.0 / N_CORNEA) : rdE;
+        float tIris = (Z_IRIS - pHit.z) / min(T.z, -0.15);
+        vec3 pIris = pHit + T * tIris;
+        float zConcave = Z_IRIS - 0.075 * clamp(length(pIris.xy) / R_LIMBUS, 0.0, 1.0);
+        pIris = pHit + T * ((zConcave - pHit.z) / min(T.z, -0.15));
+        float rI = length(pIris.xy);
+
+        vec3 innerCol = vec3(0.0);
+        if (rI < uPupilR) {
+          // True velvety jet-black pupil cavity!
+          innerCol = vec3(0.0004, 0.0005, 0.0007);
+        } else if (rI < R_LIMBUS + 0.02) {
+          vec3 irisAlb; float h0, cryptD;
+          evalIrisStroma(pIris.xy, irisAlb, h0, cryptD);
+          float eps = 0.0042;
+          vec3 aTmp; float hx, hy, cTmp;
+          evalIrisStroma(pIris.xy + vec2(eps, 0.0), aTmp, hx, cTmp);
+          evalIrisStroma(pIris.xy + vec2(0.0, eps), aTmp, hy, cTmp);
+          vec2 radDir = pIris.xy / max(rI, 1e-4);
+          vec3 nIris = normalize(vec3(-(hx - h0) * 1.35 - radDir.x * 0.26, -(hy - h0) * 1.35 - radDir.y * 0.26, 1.0));
+
+          vec3 L_refr = (uUseCornea > 0.5) ? normalize(mix(L_e, vec3(0.0, 0.0, 1.0), 0.22)) : L_e;
+          float NoL = max(dot(nIris, L_refr), 0.0);
+
+          // Focused Corneal Caustic on Opposite Iris Half (saturated amber/emerald glow!)
+          float causticGain = 1.0;
+          if (uUseCornea > 0.5) {
+            vec2 lHoriz = normalize(L_e.xy + vec2(1e-5));
+            float lOblique = length(L_e.xy);
+            float oppSide = dot(radDir, -lHoriz);
+            float uRad = clamp((rI - uPupilR) / max(R_LIMBUS - uPupilR, 0.05), 0.0, 1.0);
+            float causticCrescent = pow(max(oppSide, 0.0), 1.9) * smoothstep(0.06, 0.52, uRad) * (1.0 - smoothstep(0.84, 0.99, uRad));
+            float nearShadow = pow(max(-oppSide, 0.0), 1.6) * smoothstep(0.22, 0.92, uRad);
+            causticGain = (1.0 + causticCrescent * (1.75 + 1.50 * lOblique)) * mix(1.0, 0.34, nearShadow * lOblique);
+          }
+
+          vec3 sssTint = (uPhenotype == 0) ? vec3(1.16, 1.05, 0.86) : vec3(1.55, 0.88, 0.42);
+          float stromaAO = mix(1.0, 0.25, cryptD);
+          innerCol = irisAlb * (0.24 + 2.10 * NoL) * causticGain * sssTint * stromaAO * lidShadow
+                   + irisAlb * vec3(0.08, 0.10, 0.125) * stromaAO * lidMarginAO;
+
+          float NoV = clamp(dot(nOuter, -rdE), 0.0, 1.0);
+          float F = (uUseWet > 0.5) ? fresnelDielectric(NoV, 1.0, N_CORNEA) : 0.02;
+          vec3 Rdir = reflect(rdE, nOuter);
+          float lashReflMask = smoothstep(yUpper + 0.01, yUpper - 0.15, pLid.y);
+          vec3 reflCol = (uUseWet > 0.5)
+            ? samplePortraitStudio(Rdir, L_e, lashReflMask)
+            : vec3(0.06 + 0.36 * pow(max(dot(Rdir, L_e), 0.0), 32.0));
+
+          vec3 corneaShaded = mix(innerCol, reflCol, clamp(F * 1.15, 0.025, 0.96));
+          // Seamless anatomical limbal blend directly into identical shadeScleraSurface()!
+          float scleraOverlap = smoothstep(R_LIMBUS - 0.042, R_LIMBUS + 0.015, rI);
+          col = mix(corneaShaded, scleraCol, scleraOverlap);
+        } else {
+          col = scleraCol;
+        }
+        // Keep pupil reflection crisp too!
+        if (rI < uPupilR) {
+          float NoV = clamp(dot(nOuter, -rdE), 0.0, 1.0);
+          float F = (uUseWet > 0.5) ? fresnelDielectric(NoV, 1.0, N_CORNEA) : 0.015;
+          vec3 Rdir = reflect(rdE, nOuter);
+          float lashReflMask = smoothstep(yUpper + 0.01, yUpper - 0.15, pLid.y);
+          vec3 reflCol = (uUseWet > 0.5)
+            ? samplePortraitStudio(Rdir, L_e, lashReflMask)
+            : vec3(0.04 + 0.32 * pow(max(dot(Rdir, L_e), 0.0), 32.0));
+          col = mix(innerCol, reflCol, clamp(F * 1.15, 0.022, 0.96));
+        }
+      } else {
+        col = scleraCol;
+      }
+
+      if (caruncleMask > 0.01 && uUseSSS > 0.5) {
+        vec3 nCar = normalize(vec3(0.45, pLid.y * 2.2, 1.0));
+        vec3 carCol = vec3(0.42, 0.125, 0.125) * (0.36 + 1.30 * max(dot(nCar, L), 0.0));
+        float carSpec = pow(max(dot(reflect(-L, nCar), V), 0.0), 150.0) * 2.2 * uUseWet;
+        col = mix(col, carCol + vec3(carSpec), caruncleMask * 0.92);
+      }
+
+      // Glistening Wet Tear Meniscus along lower eyelid rim!
+      if (uUseWet > 0.5) {
+        float menD = pLid.y - yLower;
+        if (menD > 0.0 && menD < 0.040 && pLid.x > xNasal + 0.06 && pLid.x < xTemp - 0.05) {
+          float uM = menD / 0.040;
+          vec3 nMen = normalize(vec3(pLid.x * 0.2, -0.55 + uM * 1.25 + (vnoise(pLid * 68.0) - 0.5) * 0.12, 0.85));
+          vec3 menRefl = samplePortraitStudio(reflect(rd, nMen), L, 1.0);
+          float menF = fresnelDielectric(dot(nMen, V), 1.0, 1.337);
+          float menMask = sin(uM * PI) * (1.0 - caruncleMask * 0.65);
+          col = mix(col, menRefl * 0.92, clamp(menF * 2.2 * menMask + 0.10 * menMask, 0.0, 0.86));
+        }
+      }
+
+      col *= mix(0.22, 1.0, smoothstep(0.006, -0.022, dAperture));
+    }
+
+    // =========================================================================
+    // COMPOSITE REAL CLUMPED CURVED UPPER & LOWER EYELASH STRANDS!
+    // =========================================================================
+    float lashCov = evalEyelashCoverage(pLid, yUpper, yLower, xNasal, xTemp);
+    if (lashCov > 0.001) {
+      vec3 lashCol = vec3(0.008, 0.006, 0.005) + vec3(0.036, 0.028, 0.022) * smoothstep(-0.2, 0.8, pLid.x * L.x + 0.4);
+      col = mix(col, lashCol, lashCov * 0.95);
+    }
+
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  const fsPostSrc = `#version 300 es
+  precision highp float;
+
+  uniform sampler2D uSceneTex;
+  uniform vec2 uRes;
+  uniform float uUseAgX;
+
+  out vec4 fragColor;
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  vec3 agxDefaultContrastApprox(vec3 x) {
+    vec3 x2 = x * x; vec3 x4 = x2 * x2;
+    return + 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4
+           - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
+  }
+
+  vec3 agxToneMap(vec3 val) {
+    const mat3 agx_mat = mat3(
+      0.842479062253094, 0.0423282422610123, 0.0423756549057051,
+      0.0784335999999992, 0.878468636469772, 0.0784336,
+      0.0792237451477643, 0.0791661274605434, 0.879142973793104
+    );
+    const mat3 agx_mat_inv = mat3(
+      1.19687900512017, -0.0528968517574562, -0.0529716355144438,
+      -0.0980208811401368, 1.15190312990417, -0.0980434501171241,
+      -0.0990297440797205, -0.0989611768448433, 1.15107367264116
+    );
+    const float min_ev = -12.47393;
+    const float max_ev = 4.026069;
+    val = agx_mat * max(val, vec3(1e-6));
+    val = clamp(log2(val), min_ev, max_ev);
+    val = (val - min_ev) / (max_ev - min_ev);
+    val = agxDefaultContrastApprox(val);
+    val = agx_mat_inv * val;
+    val = pow(clamp(val, 0.0, 1.0), vec3(1.06));
+    vec3 luma = vec3(dot(val, vec3(0.2126, 0.7152, 0.0722)));
+    val = mix(luma, val, 1.14);
+    return clamp(val, 0.0, 1.0);
+  }
+
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uRes;
+    vec2 uvNorm = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+    vec2 texel = 1.0 / uRes;
+
+    // 105mm f/2.8 Macro Shallow DoF: crisp across iris, lashes & tear meniscus, creamy outer skin falloff!
+    float radFocus = length(uvNorm * vec2(0.76, 1.10));
+    float coc = (uUseAgX > 0.5) ? (smoothstep(0.38, 0.85, radFocus) * 7.0) : 0.0;
+    vec3 col;
+
+    if (coc < 0.35) {
+      vec3 c0 = texture(uSceneTex, uv).rgb;
+      vec3 c1 = texture(uSceneTex, uv + vec2(0.45, 0.45) * texel).rgb;
+      vec3 c2 = texture(uSceneTex, uv + vec2(-0.45, 0.45) * texel).rgb;
+      vec3 c3 = texture(uSceneTex, uv + vec2(0.45, -0.45) * texel).rgb;
+      vec3 c4 = texture(uSceneTex, uv + vec2(-0.45, -0.45) * texel).rgb;
+      col = 0.56 * c0 + 0.11 * (c1 + c2 + c3 + c4);
+    } else {
+      const float GOLDEN = 2.39996323;
+      float ang0 = hash12(gl_FragCoord.xy) * 6.2831853;
+      vec3 acc = vec3(0.0);
+      float wSum = 0.0;
+      for (int k = 0; k < 16; k++) {
+        float r = sqrt((float(k) + 0.5) / 16.0) * coc;
+        float a = ang0 + float(k) * GOLDEN;
+        vec3 s = texture(uSceneTex, clamp(uv + vec2(cos(a), sin(a)) * r * texel, vec2(0.001), vec2(0.999))).rgb;
+        float w = 1.0 + 0.05 * min(dot(s, vec3(0.2126, 0.7152, 0.0722)), 5.0);
+        acc += s * w; wSum += w;
+      }
+      col = acc / wSum;
+    }
+
+    if (uUseAgX > 0.5) {
+      col *= clamp(1.0 - 0.34 * dot(uvNorm * 0.84, uvNorm * 0.84), 0.42, 1.0);
+    }
+
+    col *= 1.02;
+    if (uUseAgX > 0.5) col = agxToneMap(col);
+    else col = clamp(col, 0.0, 1.0);
+
+    if (uUseAgX > 0.5) {
+      float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      float tri = (hash12(gl_FragCoord.xy + vec2(17.3, 41.9)) - 0.5) + (hash12(gl_FragCoord.xy + vec2(91.7, 13.1)) - 0.5);
+      col = clamp(col + tri * (0.006 + 0.011 * sqrt(max(luma, 0.0))), 0.0, 1.0);
+    }
+
+    vec3 srgb = mix(col * 12.92, 1.055 * pow(max(col, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), col));
+    fragColor = vec4(srgb, 1.0);
+  }`;
+
+  function buildProgram(vs, fs) {
+    const p = gl.createProgram();
+    const s1 = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(s1, vs); gl.compileShader(s1);
+    if (!gl.getShaderParameter(s1, gl.COMPILE_STATUS)) throw new Error('VS: ' + gl.getShaderInfoLog(s1));
+    const s2 = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(s2, fs); gl.compileShader(s2);
+    if (!gl.getShaderParameter(s2, gl.COMPILE_STATUS)) throw new Error('FS: ' + gl.getShaderInfoLog(s2));
+    gl.attachShader(p, s1); gl.attachShader(p, s2); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('LINK: ' + gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  const progScene = buildProgram(vsSrc, fsSceneSrc);
+  const progPost = buildProgram(vsSrc, fsPostSrc);
+
+  const US = {};
+  ['uRes','uLightAngles','uGazeOffset','uPupilR','uPhenotype','uFullPhysics','uUseCornea','uUseWet','uUseSSS','uUseLash']
+    .forEach(n => US[n] = gl.getUniformLocation(progScene, n));
+  const UP = {};
+  ['uSceneTex','uRes','uUseAgX'].forEach(n => UP[n] = gl.getUniformLocation(progPost, n));
+
+  let fbo = null, fboTex = null, fboW = 0, fboH = 0;
+  function ensureFBO(w, h) {
+    if (fbo && fboW === w && fboH === h) return;
+    if (fbo) gl.deleteFramebuffer(fbo);
+    if (fboTex) gl.deleteTexture(fboTex);
+    fboTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, hasFloatFBO ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, hasFloatFBO ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    fboW = w; fboH = h;
+  }
+
+  const state = {
+    phenotype: 0, fullPhysics: 1,
+    cornea: 1, wet: 1, sss: 1, lash: 1, kin: 1, agx: 1,
+    azDeg: 36, elDeg: 24, pupilMm: 2.2, hudVisible: true,
+    staticCapture: false
+  };
+
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('phenotype') === 'brown') state.phenotype = 1;
+  if (qp.get('mode') === 'naive') {
+    state.fullPhysics = 0; state.cornea = 0; state.wet = 0;
+    state.sss = 0; state.lash = 0; state.kin = 0; state.agx = 0;
+  }
+  if (qp.get('cornea') === '0') state.cornea = 0;
+  if (qp.get('az')) state.azDeg = parseFloat(qp.get('az'));
+  if (qp.get('el')) state.elDeg = parseFloat(qp.get('el'));
+  if (qp.get('hud') === '0') { state.hudVisible = false; state.staticCapture = true; }
+
+  const $ = id => document.getElementById(id);
+  function syncUI() {
+    $('btn-full').className = state.fullPhysics ? 'active' : '';
+    $('btn-naive').className = !state.fullPhysics ? 'active' : '';
+    $('btn-hazel').className = state.phenotype === 0 ? 'active-warm' : '';
+    $('btn-brown').className = state.phenotype === 1 ? 'active-warm' : '';
+    $('chk-cornea').checked = !!state.cornea;
+    $('chk-wet').checked = !!state.wet;
+    $('chk-sss').checked = !!state.sss;
+    $('chk-lash').checked = !!state.lash;
+    $('chk-kin').checked = !!state.kin;
+    $('chk-agx').checked = !!state.agx;
+    $('rng-az').value = Math.round(state.azDeg); $('val-az').textContent = `${Math.round(state.azDeg)}°`;
+    $('rng-el').value = Math.round(state.elDeg); $('val-el').textContent = `${Math.round(state.elDeg)}°`;
+    $('rng-pup').value = Math.round(state.pupilMm * 10); $('val-pup').textContent = `${state.pupilMm.toFixed(1)} mm`;
+    $('hud').classList.toggle('hidden', !state.hudVisible);
+    $('pill').classList.toggle('hidden', !state.hudVisible);
+  }
+
+  let curPupilR = state.pupilMm * 0.1;
+  let gazeX = 0, gazeY = 0, targetGazeX = 0, targetGazeY = 0, nextSaccade = 0;
+
+  function renderFrame(ts) {
+    const tSec = ts * 0.001;
+    if (state.kin && !state.staticCapture) {
+      if (tSec > nextSaccade) {
+        targetGazeX = (Math.random() - 0.5) * 0.055;
+        targetGazeY = (Math.random() - 0.5) * 0.035;
+        nextSaccade = tSec + 0.45 + Math.random() * 1.4;
+      }
+      gazeX += (targetGazeX - gazeX) * 0.14;
+      gazeY += (targetGazeY - gazeY) * 0.14;
+      const lightAxis = Math.cos(state.azDeg * Math.PI / 180) * Math.cos(state.elDeg * Math.PI / 180);
+      const reflexBias = (lightAxis - 0.72) * 0.075;
+      const targetP = Math.max(0.13, Math.min(0.34, state.pupilMm * 0.1 - reflexBias));
+      curPupilR += (targetP - curPupilR) * 0.08;
+    } else {
+      gazeX = 0.0; gazeY = 0.0;
+      curPupilR = state.pupilMm * 0.1;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(window.innerWidth * dpr);
+    const h = Math.floor(window.innerHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    ensureFBO(w, h);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(progScene);
+    gl.uniform2f(US.uRes, w, h);
+    gl.uniform2f(US.uLightAngles, state.azDeg * Math.PI / 180, state.elDeg * Math.PI / 180);
+    gl.uniform2f(US.uGazeOffset, gazeX, gazeY);
+    gl.uniform1f(US.uPupilR, curPupilR);
+    gl.uniform1i(US.uPhenotype, state.phenotype);
+    gl.uniform1i(US.uFullPhysics, state.fullPhysics);
+    gl.uniform1f(US.uUseCornea, state.cornea);
+    gl.uniform1f(US.uUseWet, state.wet);
+    gl.uniform1f(US.uUseSSS, state.sss);
+    gl.uniform1f(US.uUseLash, state.lash);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(progPost);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.uniform1i(UP.uSceneTex, 0);
+    gl.uniform2f(UP.uRes, w, h);
+    gl.uniform1f(UP.uUseAgX, state.agx);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    if (!state.staticCapture) requestAnimationFrame(renderFrame);
+  }
+
+  $('btn-full').onclick = () => {
+    state.fullPhysics = 1; state.cornea = 1; state.wet = 1;
+    state.sss = 1; state.lash = 1; state.kin = 1; state.agx = 1;
+    syncUI();
+  };
+  $('btn-naive').onclick = () => {
+    state.fullPhysics = 0; state.cornea = 0; state.wet = 0;
+    state.sss = 0; state.lash = 0; state.kin = 0; state.agx = 0;
+    syncUI();
+  };
+  $('btn-hazel').onclick = () => { state.phenotype = 0; syncUI(); };
+  $('btn-brown').onclick = () => { state.phenotype = 1; syncUI(); };
+  [['chk-cornea','cornea'],['chk-wet','wet'],['chk-sss','sss'],
+   ['chk-lash','lash'],['chk-kin','kin'],['chk-agx','agx']].forEach(([id, key]) => {
+    $(id).onchange = e => { state[key] = e.target.checked ? 1 : 0; };
+  });
+  $('rng-az').oninput = e => { state.azDeg = parseFloat(e.target.value); syncUI(); };
+  $('rng-el').oninput = e => { state.elDeg = parseFloat(e.target.value); syncUI(); };
+  $('rng-pup').oninput = e => { state.pupilMm = parseFloat(e.target.value) / 10; syncUI(); };
+
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    state.azDeg = Math.max(-75, Math.min(75, state.azDeg + (e.clientX - lastX) * 0.35));
+    state.elDeg = Math.max(-15, Math.min(55, state.elDeg - (e.clientY - lastY) * 0.25));
+    lastX = e.clientX; lastY = e.clientY;
+    syncUI();
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'h') { state.hudVisible = !state.hudVisible; syncUI(); }
+  });
+
+  syncUI();
+  renderFrame(0);
+})();
+</script>
+</body>
+</html>

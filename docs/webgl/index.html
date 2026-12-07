@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interactive WebGL2 Trilogy — Hyperrealism Rendering Compendium</title>
+<style>
+  :root { --bg: #070a10; --surface: #0f1520; --border: #25334a; --ink: #eef3fa; --muted: #9eb0c8; --accent: #38bdf8; --green: #34d399; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 22px 64px; }
+  nav.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; font-weight: 600; }
+  .nav-links a { color: var(--muted); }
+  .nav-links a.active, .nav-links a:hover { color: var(--ink); }
+  h1 { margin: 28px 0 8px; font-size: 32px; }
+  .lead { color: var(--muted); margin: 0 0 28px; max-width: 72ch; }
+  .grid { display: grid; gap: 22px; }
+  .demo { display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; align-items: center; }
+  .demo img { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(52, 211, 153, 0.14); color: var(--green); margin-bottom: 10px; }
+  .demo h2 { margin: 0 0 8px; font-size: 22px; }
+  .demo p { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; }
+  .btn { display: inline-block; padding: 10px 16px; background: var(--accent); color: #04101a; font-weight: 800; border-radius: 8px; font-size: 14px; }
+  .btn:hover { opacity: 0.92; }
+  @media (max-width: 820px) { .demo { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <strong>Hyperrealism Rendering Compendium</strong>
+    <div class="nav-links">
+      <a href="../">Home</a>
+      <a href="../guide/">/guide/</a>
+      <a class="active" href="./">/webgl/</a>
+      <a href="../studies/">/studies/</a>
+      <a href="../skill/">/skill/</a>
+    </div>
+  </nav>
+
+  <h1>Interactive Real-Time WebGL2 Trilogy</h1>
+  <p class="lead">
+    Standalone single-file WebGL2 shaders validated on Windows ANGLE D3D11. Each demo includes live
+    regime toggles, camera interaction, and deterministic <code>?hud=0</code> screenshot capture.
+  </p>
+
+  <div class="grid">
+    <article class="demo">
+      <img src="../studies/plates/study01_ab_comparison.png" alt="Study 01 Water Droplets 2x2 Comparison" />
+      <div>
+        <span class="pill">Study #01 · mm Fluid Optics</span>
+        <h2>Water Droplets on Glass</h2>
+        <p>Physical contact-angle curvature, Fresnel reflectance (n = 1.333), background refraction, and internal droplet caustics (v1 to v3 verified).</p>
+        <a class="btn" href="./study-01-water-droplets/">Launch Study #01 Live →</a>
+      </div>
+    </article>
+
+    <article class="demo">
+      <img src="../studies/plates/study02_ab_comparison.png" alt="Study 02 Grand Canyon Atmosphere 2x2 Comparison" />
+      <div>
+        <span class="pill">Study #02 · km Geology &amp; Atmosphere</span>
+        <h2>Grand Canyon &amp; Hillaire Ozone Sky</h2>
+        <p>Procedural sedimentary strata paired with Rayleigh, Mie, and 25 km ozone twilight scattering under single-call-site D3D11 FXC constraints (v1 to v5 verified).</p>
+        <a class="btn" href="./study-02-canyon-atmosphere/">Launch Study #02 Live →</a>
+      </div>
+    </article>
+
+    <article class="demo">
+      <img src="../studies/plates/study03_ab_comparison.png" alt="Study 03 Gullstrand Human Eye 2x2 Comparison" />
+      <div>
+        <span class="pill">Study #03 · cm Biological Optics</span>
+        <h2>Gullstrand Human Eye Macro</h2>
+        <p>Convex cornea dome (n = 1.376), recessed concave iris caustics, wet lower tear meniscus, limbal ring, and sclera subsurface scatter (v1 to v3 verified).</p>
+        <a class="btn" href="./study-03-human-eye/">Launch Study #03 Live →</a>
+      </div>
+    </article>
+  </div>
+</div>
+</body>
+</html>

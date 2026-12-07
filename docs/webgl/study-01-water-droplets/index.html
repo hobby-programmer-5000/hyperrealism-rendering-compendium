@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hyperrealism Study #01 — Ray-Traced Water Droplets (Physics &amp; Art Verification)</title>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: rgba(14, 17, 22, 0.86);
+    --border: rgba(255, 255, 255, 0.14);
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #38bdf8;
+    --accent2: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  }
+  #gl { display: block; width: 100vw; height: 100vh; cursor: grab; }
+  #gl:active { cursor: grabbing; }
+  .hud {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    width: 320px;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 13px;
+    line-height: 1.45;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    user-select: none;
+  }
+  .hud.hidden { display: none; }
+  .hud h1 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .hud .sub { color: var(--muted); font-size: 11.5px; margin-bottom: 12px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  button {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: rgba(255,255,255,0.12); }
+  button.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #e0f2fe; }
+  button.active-warm { background: rgba(245, 158, 11, 0.22); border-color: var(--accent2); color: #fef3c7; }
+  .sec-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 10px 0 6px;
+    font-weight: 700;
+  }
+  .toggle-list { display: flex; flex-direction: column; gap: 5px; }
+  label.chk {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  label.chk:hover { background: rgba(255,255,255,0.05); }
+  label.chk input { accent-color: var(--accent); }
+  .slider-row { margin-top: 8px; }
+  .slider-row .top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 2px; }
+  .status-pill {
+    position: fixed;
+    bottom: 14px;
+    left: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+    backdrop-filter: blur(8px);
+  }
+  .status-pill.hidden { display: none; }
+  .status-pill strong { color: var(--text); }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div class="hud" id="hud">
+  <h1>Hyperrealism Study #01</h1>
+  <div class="sub">Analytical Ray-Traced Water Droplets · Snell · Caustics · Wet TIR · HDR Bokeh · AgX</div>
+
+  <div class="sec-label">Comparison Mode</div>
+  <div class="btn-row">
+    <button id="btn-full" class="active">Full Physics</button>
+    <button id="btn-naive">Naive CG</button>
+  </div>
+
+  <div class="sec-label">Reference Substrate</div>
+  <div class="btn-row">
+    <button id="btn-slate" class="active-warm">Dark Wet Slate</button>
+    <button id="btn-linen">Raw Linen (김창열)</button>
+  </div>
+
+  <div class="sec-label">Physics Layers (Ablation)</div>
+  <div class="toggle-list">
+    <label class="chk"><span>Exact Fresnel + Studio HDRI</span><input type="checkbox" id="chk-fresnel" checked /></label>
+    <label class="chk"><span>Focused Refractive Caustics</span><input type="checkbox" id="chk-caustics" checked /></label>
+    <label class="chk"><span>Lekner-Dorf Wet TIR Darkening</span><input type="checkbox" id="chk-wet" checked /></label>
+    <label class="chk"><span>Dispersion &amp; Satellite Micro-Drops</span><input type="checkbox" id="chk-micro" checked /></label>
+    <label class="chk"><span>AgX Filmic Tone Mapping</span><input type="checkbox" id="chk-agx" checked /></label>
+    <label class="chk"><span>HDR Bokeh DoF + Shot Noise</span><input type="checkbox" id="chk-cam" checked /></label>
+  </div>
+
+  <div class="slider-row">
+    <div class="top"><span>Light Azimuth</span><span id="val-az">38°</span></div>
+    <input type="range" id="rng-az" min="-180" max="180" value="38" />
+  </div>
+  <div class="slider-row">
+    <div class="top"><span>Light Elevation</span><span id="val-el">30°</span></div>
+    <input type="range" id="rng-el" min="12" max="72" value="30" />
+  </div>
+  <div class="slider-row">
+    <div class="top"><span>Macro Zoom</span><span id="val-zm">1.00×</span></div>
+    <input type="range" id="rng-zm" min="100" max="260" value="100" />
+  </div>
+</div>
+
+<div class="status-pill" id="pill">
+  <strong>Drag</strong> to steer studio raking light · <strong>H</strong> to toggle HUD · Pure WebGL2 2-Pass HDR (0 external assets)
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:32px;color:#fff;">WebGL2 is required.</div>';
+    return;
+  }
+  const hasFloatFBO = !!gl.getExtension('EXT_color_buffer_float');
+
+  const vsSrc = `#version 300 es
+  precision highp float;
+  const vec2 verts[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+  void main() { gl_Position = vec4(verts[gl_VertexID], 0.0, 1.0); }`;
+
+  // =========================================================================
+  // PASS 1: Single-Call-Site Analytical Ray-Traced Water Droplets (FXC-Safe!)
+  // =========================================================================
+  const fsSceneSrc = `#version 300 es
+  precision highp float;
+
+  uniform vec2 uRes;
+  uniform vec2 uLightAngles;
+  uniform float uZoom;
+  uniform int uSubstrate;
+  uniform int uFullPhysics;
+  uniform float uUseFresnel;
+  uniform float uUseCaustics;
+  uniform float uUseWetTIR;
+  uniform float uUseMicro;
+
+  out vec4 fragColor;
+
+  const float PI = 3.14159265359;
+  const float IOR_WATER = 1.333;
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  vec2 hash22(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.xx + p3.yz) * p3.zy);
+  }
+
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+      mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  float fbm3(vec2 p) {
+    mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+    float v = 0.500 * vnoise(p); p = m * p * 2.03 + vec2(17.1, 31.7);
+    v += 0.250 * vnoise(p);      p = m * p * 2.03 + vec2(17.1, 31.7);
+    v += 0.125 * vnoise(p);
+    return v / 0.875;
+  }
+
+  float fresnelDielectric(float cosI, float n1, float n2) {
+    cosI = clamp(abs(cosI), 0.0, 1.0);
+    float eta = n1 / n2;
+    float sinT2 = eta * eta * max(0.0, 1.0 - cosI * cosI);
+    if (sinT2 >= 1.0) return 1.0;
+    float cosT = sqrt(max(0.0, 1.0 - sinT2));
+    float rs = (n1 * cosI - n2 * cosT) / (n1 * cosI + n2 * cosT);
+    float rp = (n1 * cosT - n2 * cosI) / (n1 * cosT + n2 * cosI);
+    return 0.5 * (rs * rs + rp * rp);
+  }
+
+  float D_GGX(float NoH, float alpha) {
+    float a2 = alpha * alpha;
+    float d = NoH * NoH * (a2 - 1.0) + 1.0;
+    return a2 / max(PI * d * d, 1e-6);
+  }
+
+  float G_SmithGGX(float NoV, float NoL, float alpha) {
+    float a2 = alpha * alpha;
+    return 0.5 / max(NoL * sqrt(NoV * NoV * (1.0 - a2) + a2) + NoV * sqrt(NoL * NoL * (1.0 - a2) + a2), 1e-5);
+  }
+
+  vec3 sampleStudioEnv(vec3 d, vec3 L) {
+    d = normalize(d);
+    float up = clamp(d.z, -1.0, 1.0);
+    vec3 zenith  = (uSubstrate == 0) ? vec3(0.11, 0.17, 0.27) : vec3(0.27, 0.25, 0.22);
+    vec3 horizon = (uSubstrate == 0) ? vec3(0.30, 0.32, 0.36) : vec3(0.46, 0.41, 0.35);
+    vec3 floorB  = (uSubstrate == 0) ? vec3(0.03, 0.035, 0.045) : vec3(0.12, 0.10, 0.08);
+    vec3 env = (up > 0.0) ? mix(horizon, zenith, pow(up, 0.55)) : mix(horizon * 0.35, floorB, clamp(-up * 2.0, 0.0, 1.0));
+
+    // Studio window softbox with mullion bars + crisp core catchlight
+    vec3 lRight = normalize(cross(vec3(0.0, 0.0, 1.0), L));
+    vec3 lUp = normalize(cross(L, lRight));
+    float dL = dot(d, L);
+    if (dL > 0.05) {
+      vec2 winUV = vec2(dot(d, lRight), dot(d, lUp)) / max(dL, 0.22);
+      vec2 boxEdge = smoothstep(vec2(0.28, 0.21), vec2(0.24, 0.17), abs(winUV));
+      float mullion = smoothstep(0.011, 0.020, abs(winUV.x)) * smoothstep(0.011, 0.020, abs(winUV.y - 0.015));
+      vec3 keyCol = (uSubstrate == 0) ? vec3(15.0, 13.5, 11.8) : vec3(13.0, 11.4, 9.5);
+      env += keyCol * boxEdge.x * boxEdge.y * (0.25 + 0.75 * mullion);
+      env += vec3(34.0, 30.5, 26.0) * pow(max(dL, 0.0), 380.0);
+    }
+
+    // Opposite cool fill window
+    vec3 fillDir = normalize(vec3(-L.x * 0.85 - L.y * 0.35, -L.y * 0.85 + L.x * 0.35, 0.46));
+    float dF = dot(d, fillDir);
+    if (dF > 0.05) {
+      vec3 fR = normalize(cross(vec3(0.0, 0.0, 1.0), fillDir));
+      vec3 fU = normalize(cross(fillDir, fR));
+      vec2 fUV = vec2(dot(d, fR), dot(d, fU)) / max(dF, 0.25);
+      vec2 fBox = smoothstep(vec2(0.42, 0.28), vec2(0.30, 0.18), abs(fUV));
+      vec3 fillCol = (uSubstrate == 0) ? vec3(2.4, 3.2, 4.6) : vec3(2.1, 2.4, 2.9);
+      env += fillCol * fBox.x * fBox.y;
+    }
+
+    // Negative fill flags for crisp dark optical droplet rim
+    vec3 negDir = normalize(vec3(-L.y, L.x, 0.16));
+    env *= mix(1.0, 0.20, smoothstep(0.55, 0.86, abs(dot(d, negDir))));
+
+    // Out-of-focus studio bokeh accents (soft photographic falloff, no hard oval stickers!)
+    vec3 b1 = normalize(vec3(-L.x * 0.6 + 0.4, -L.y * 0.6 - 0.5, 0.24));
+    vec3 b2 = normalize(vec3(L.y * 0.7, -L.x * 0.7, 0.32));
+    env += vec3(1.8, 1.25, 0.75) * smoothstep(0.94, 0.996, dot(d, b1));
+    env += vec3(0.55, 0.85, 1.25) * smoothstep(0.93, 0.996, dot(d, b2));
+    return env;
+  }
+
+  // 11 Sessile Droplets (cx, cy, R, hScale) — larger drops flatten via Bond number
+  const int NUM_HERO = 11;
+  const vec4 DROPS[11] = vec4[11](
+    vec4( 0.02,  0.01, 0.235, 0.55),
+    vec4(-0.45,  0.19, 0.145, 0.63),
+    vec4( 0.44, -0.14, 0.165, 0.60),
+    vec4(-0.34, -0.27, 0.115, 0.67),
+    vec4( 0.31,  0.29, 0.098, 0.70),
+    vec4(-0.08,  0.36, 0.074, 0.73),
+    vec4( 0.19, -0.34, 0.086, 0.71),
+    vec4(-0.67, -0.10, 0.105, 0.68),
+    vec4( 0.68,  0.22, 0.092, 0.70),
+    vec4(-0.59,  0.40, 0.068, 0.74),
+    vec4( 0.62, -0.37, 0.078, 0.72)
+  );
+
+  bool intersectSessileDrop(vec3 ro, vec3 rd, vec4 d, float seed, out float tHit, out vec3 pHit, out vec3 nHit) {
+    float rx = d.z * ((uFullPhysics == 1) ? (1.0 + 0.05 * sin(seed * 17.3)) : 1.0);
+    float ry = d.z * ((uFullPhysics == 1) ? (1.0 + 0.05 * cos(seed * 23.1)) : 1.0);
+    float rz = d.z * d.w;
+    vec3 invR = vec3(1.0 / rx, 1.0 / ry, 1.0 / rz);
+
+    float zBase = -rz * 0.12;
+    vec3 oc = (ro - vec3(d.xy, zBase)) * invR;
+    vec3 rdd = rd * invR;
+    float a = dot(rdd, rdd);
+    float b = dot(oc, rdd);
+    float c = dot(oc, oc) - 1.0;
+    float disc = b * b - a * c;
+    if (disc < 0.0) return false;
+
+    float t = (-b - sqrt(disc)) / a;
+    if (t <= 0.0) return false;
+    vec3 p = ro + rd * t;
+    if (p.z < 0.0) return false;
+
+    vec3 local = (p - vec3(d.xy, zBase)) * invR;
+    vec3 N = normalize(local * invR);
+    if (uFullPhysics == 1) {
+      float ang = atan(local.y, local.x);
+      float rim = smoothstep(0.45, 0.98, length(local.xy));
+      float wob = 0.035 * sin(ang * 3.0 + seed * 9.0) + 0.02 * cos(ang * 5.0 - seed * 14.0);
+      N = normalize(N + vec3(cos(ang), sin(ang), 0.0) * wob * rim);
+    }
+    tHit = t; pHit = p; nHit = N;
+    return true;
+  }
+
+  float evalSubstrateHeight(vec2 p) {
+    mat2 rot19 = mat2(0.9455, -0.3256, 0.3256, 0.9455);
+    vec2 sp = rot19 * p;
+    // Fast C1-continuous metamorphic slate cleavage (4 vnoise calls -> <6s FXC compile, 0 hairlines!)
+    float w1 = vnoise(sp * 2.4) * 0.45;
+    float phase = (sp.y + w1) * 15.0;
+    float terrace = 0.5 + 0.36 * sin(phase) + 0.14 * sin(phase * 2.0 - 0.7);
+    float ridge = 1.0 - abs(vnoise(vec2(sp.x * 4.5 + w1, sp.y * 10.5)) * 2.0 - 1.0);
+    float grain = vnoise(sp * 36.0) * 0.24 + vnoise(sp * 115.0) * 0.12;
+    return terrace * 0.30 + ridge * ridge * 0.32 + grain;
+  }
+
+  void evalSubstrate(vec2 p, float wet, out vec3 albedo, out vec3 N, out float rough, out float F0) {
+    if (uSubstrate == 0) {
+      mat2 rot19 = mat2(0.9455, -0.3256, 0.3256, 0.9455);
+      vec2 sp = rot19 * p;
+      float h0 = evalSubstrateHeight(p);
+      float eps = 0.0022;
+      float hx = evalSubstrateHeight(p + vec2(eps, 0.0));
+      float hy = evalSubstrateHeight(p + vec2(0.0, eps));
+      N = normalize(vec3(-(hx - h0) * 2.6, -(hy - h0) * 2.6, 1.0));
+      // Wet film meniscus smooths micro-pits while preserving macro rock ledges
+      N = normalize(mix(N, vec3(0.0, 0.0, 1.0), wet * 0.72));
+
+      float fineDust = vnoise(sp * 190.0);
+      float macroVar = fbm3(sp * 3.2 + vec2(2.1, -1.3));
+      // Deep moody dark anthracite slate (authentic low linear albedo: 2%-8% dry, 1%-3.5% wet!)
+      vec3 deepCharcoal = vec3(0.022, 0.025, 0.032);
+      vec3 slateMid     = vec3(0.062, 0.067, 0.078);
+      vec3 ironMineral  = vec3(0.075, 0.064, 0.056);
+      albedo = mix(deepCharcoal, slateMid, clamp(h0 * 0.95, 0.0, 1.0));
+      albedo = mix(albedo, ironMineral, smoothstep(0.55, 0.85, macroVar) * 0.32);
+      albedo *= (0.80 + 0.38 * fineDust);
+
+      // Subtle microscopic quartz/mica mineral glints on cleaved dry rock
+      float mica = pow(vnoise(sp * 260.0), 14.0) * (1.0 - wet * 0.6);
+      albedo += vec3(0.08, 0.085, 0.095) * mica;
+
+      // Twomey (1986) + Lekner & Dorf (1988) Porous Wet Darkening (~54% diffuse drop, specular tightens!)
+      albedo *= mix(1.0, 0.44, wet);
+      rough = mix(0.60 + 0.14 * (1.0 - fineDust), 0.085, wet);
+      F0 = mix(0.044, 0.0204, wet);
+    } else {
+      // Raw Belgian Linen Canvas (Kim Tschang-Yeul Homage — warm unbleached flax!)
+      float freq = 56.0;
+      vec2 uv = p * freq + (vec2(vnoise(p * 3.8), vnoise(p * 3.8 + 9.1)) - 0.5) * 1.5;
+      vec2 cell = floor(uv);
+      vec2 f = fract(uv) - 0.5;
+      float checker = mod(cell.x + cell.y, 2.0);
+
+      float slubX = hash12(vec2(cell.y, 11.3));
+      float slubY = hash12(vec2(cell.x, 27.9));
+      float wX = 0.33 + 0.11 * slubX;
+      float wY = 0.33 + 0.11 * slubY;
+
+      float profX = max(0.0, 1.0 - (f.y * f.y) / (wX * wX)) * (0.74 + 0.26 * cos(f.x * PI));
+      float profY = max(0.0, 1.0 - (f.x * f.x) / (wY * wY)) * (0.74 + 0.26 * cos(f.y * PI));
+      float hWarp = profX * (checker > 0.5 ? 1.0 : 0.38);
+      float hWeft = profY * (checker > 0.5 ? 0.38 : 1.0);
+      float hThread = max(hWarp, hWeft);
+      float fiberTwist = vnoise(uv * vec2(4.0, 14.0)) * 0.20 + vnoise(uv * vec2(14.0, 4.0)) * 0.20;
+
+      float nx = (hWeft > hWarp) ? (-f.x / (wY * wY) * 0.62) : (sin(f.x * PI) * 0.25);
+      float ny = (hWarp >= hWeft) ? (-f.y / (wX * wX) * 0.62) : (sin(f.y * PI) * 0.25);
+      N = normalize(vec3(nx, ny, 1.12));
+
+      vec3 flaxDark = vec3(0.11, 0.080, 0.052);
+      vec3 flaxMid  = vec3(0.28, 0.215, 0.148);
+      vec3 flaxLite = vec3(0.39, 0.312, 0.222);
+      vec3 yarnCol = mix(flaxMid, flaxLite, ((hWarp >= hWeft) ? slubX : slubY) * 0.65 + fiberTwist * 0.35);
+      albedo = mix(flaxDark * 0.45, yarnCol, smoothstep(0.04, 0.52, hThread));
+      albedo *= (0.86 + 0.24 * fbm3(p * 4.2));
+
+      // Wet flax capillary wicking darkens fibers authentically
+      albedo *= mix(1.0, 0.48, wet);
+      rough = mix(0.86, 0.32, wet);
+      F0 = mix(0.032, 0.0204, wet);
+    }
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+    uv /= uZoom;
+
+    vec3 camPos = vec3(0.0, -0.56, 1.82);
+    vec3 fwd = normalize(-camPos);
+    vec3 right = normalize(cross(fwd, vec3(0.0, 0.0, 1.0)));
+    vec3 up = cross(right, fwd);
+    vec3 rd = normalize(fwd * 1.62 + right * uv.x + up * uv.y);
+    vec3 V = -rd;
+
+    float az = uLightAngles.x;
+    float el = uLightAngles.y;
+    vec3 L = normalize(vec3(cos(el) * cos(az), cos(el) * sin(az), sin(el)));
+
+    float tPlane = -camPos.z / rd.z;
+    vec2 pGround = (camPos + rd * tPlane).xy;
+
+    // 1) Analytical Droplet Intersection (Hero + Micro Satellites)
+    float bestT = tPlane;
+    vec3 hitP = vec3(pGround, 0.0);
+    vec3 hitN = vec3(0.0, 0.0, 1.0);
+    vec4 hitD = vec4(0.0);
+    bool hitDrop = false;
+
+    for (int i = 0; i < NUM_HERO; i++) {
+      float th; vec3 ph, nh;
+      if (intersectSessileDrop(camPos, rd, DROPS[i], float(i) * 0.173 + 0.11, th, ph, nh)) {
+        if (th < bestT) { bestT = th; hitP = ph; hitN = nh; hitD = DROPS[i]; hitDrop = true; }
+      }
+    }
+
+    if (!hitDrop && uUseMicro > 0.5) {
+      for (int layer = 0; layer < 2; layer++) {
+        float cellSz = (layer == 0) ? 0.135 : 0.068;
+        vec2 off = vec2(float(layer) * 13.7, float(layer) * 7.3);
+        vec2 id = floor(pGround / cellSz + off);
+        vec2 rnd = hash22(id + float(layer) * 41.0);
+        // Slightly sparser micro-mist on linen so the canvas composition breathes like Kim Tschang-Yeul!
+        float dens = (uSubstrate == 0) ? ((layer == 0) ? 0.36 : 0.28) : ((layer == 0) ? 0.24 : 0.18);
+        if (rnd.x > dens) continue;
+        vec2 jitter = (hash22(id * 1.7 + 9.2) - 0.5) * 0.52;
+        vec2 c = (id + 0.5 + jitter - off) * cellSz;
+        float r = cellSz * mix(0.09, 0.23, pow(rnd.y, 1.8));
+
+        bool blocked = false;
+        for (int i = 0; i < NUM_HERO; i++) {
+          if (length(c - DROPS[i].xy) < DROPS[i].z + r + 0.034) { blocked = true; break; }
+        }
+        if (blocked) continue;
+
+        vec4 md = vec4(c, r, 0.80);
+        float th; vec3 ph, nh;
+        if (intersectSessileDrop(camPos, rd, md, rnd.x + rnd.y, th, ph, nh)) {
+          if (th < bestT) { bestT = th; hitP = ph; hitN = nh; hitD = md; hitDrop = true; break; }
+        }
+      }
+    }
+
+    // 2) Compute Target Substrate Sample Point (Refracted if inside droplet, Direct if outside)
+    vec2 pSub = pGround;
+    vec3 Vsub = V;
+    float extraWet = 0.0;
+    float dropFresnel = 0.0;
+    vec3 dropRefl = vec3(0.0);
+    float dropPathLen = 0.0;
+    bool dropTIR = false;
+    vec3 dropTg = vec3(0.0, 0.0, -1.0);
+
+    if (hitDrop) {
+      float NoV = clamp(dot(hitN, V), 0.0, 1.0);
+      dropFresnel = (uUseFresnel > 0.5) ? fresnelDielectric(NoV, 1.0, IOR_WATER) : 0.04;
+      vec3 Rdir = reflect(-V, hitN);
+      dropRefl = (uUseFresnel > 0.5) ? sampleStudioEnv(Rdir, L) : vec3(0.22 + 0.75 * pow(max(dot(Rdir, L), 0.0), 42.0));
+
+      dropTg = refract(-V, hitN, 1.0 / IOR_WATER);
+      float tFloor = -hitP.z / min(dropTg.z, -0.06);
+      pSub = hitP.xy + dropTg.xy * tFloor;
+      Vsub = normalize(-dropTg);
+      dropPathLen = length(vec3(pSub - hitP.xy, -hitP.z));
+      extraWet = 1.0;
+      dropTIR = (length(pSub - hitD.xy) / hitD.z >= 1.24);
+    }
+
+    // 3) SINGLE-CALL-SITE Wetness + Shadow + Focused Caustic Evaluation!
+    float wet = extraWet;
+    float shadow = 1.0;
+    vec3 causticRGB = vec3(0.0);
+    float contactAO = 1.0;
+
+    float lHorizLen = length(L.xy) / max(L.z, 0.18);
+    vec2 lDir2 = normalize(L.xy + vec2(1e-5));
+    vec2 lPerp2 = vec2(-lDir2.y, lDir2.x);
+    float nWob = (uUseWetTIR > 0.5) ? ((vnoise(pSub * 14.0) - 0.5) * 0.045) : 0.0;
+
+    for (int i = 0; i < NUM_HERO; i++) {
+      vec4 d = DROPS[i];
+      vec2 c = d.xy;
+      float R = d.z;
+      float hs = d.w;
+      float distC = length(pSub - c);
+
+      if (uUseWetTIR > 0.5) {
+        wet = max(wet, (1.0 - smoothstep(R * 0.94, R * 1.46 + nWob, distC)) * 0.90);
+      }
+
+      contactAO *= mix(0.32, 1.0, smoothstep(0.0, R * 0.13, abs(distC - R)));
+
+      float shadowShift = R * hs * 0.82 * lHorizLen;
+      vec2 relSh = pSub - (c - lDir2 * shadowShift);
+      float along = dot(relSh, lDir2);
+      float perp = dot(relSh, lPerp2);
+      float stretch = 1.0 + 0.55 * lHorizLen * hs;
+      float ellDist = length(vec2(along / (R * stretch), perp / (R * 0.95)));
+      float pen = (uFullPhysics == 1) ? 0.11 : 0.04;
+      float shMask = 1.0 - smoothstep(0.88 - pen, 1.04 + pen, ellDist);
+      // Deep, crisp cast shadow (allows the focused caustic inside the shadow to truly glow!)
+      shadow = min(shadow, mix(1.0, (uFullPhysics == 1) ? 0.11 : 0.45, shMask));
+
+      if (uUseCaustics > 0.5 && shMask > 0.001) {
+        // Tight focused caustic inside the shadow with realistic subtle water dispersion (V_d = 55.7!)
+        float baseOffset = R * hs * (0.76 + 0.30 * lHorizLen);
+        float dispStep = (uUseMicro > 0.5) ? (0.0085 * R) : 0.0;
+        vec2 relF0 = pSub - (c - lDir2 * baseOffset);
+        float fa0 = dot(relF0, lDir2);
+        float fp = dot(relF0, lPerp2);
+        float elevGain = smoothstep(0.14, 0.52, L.z) * shMask;
+
+        float faR = fa0 + dispStep;
+        float faG = fa0;
+        float faB = fa0 - dispStep;
+        float invA = 1.0 / (R * R * 0.075);
+        float invP = 1.0 / (R * R * 0.17);
+
+        float arcR = length(vec2((faR + R * 0.08) * 1.25, fp * 0.92)) / (R * 0.52);
+        float arcG = length(vec2((faG + R * 0.08) * 1.25, fp * 0.92)) / (R * 0.52);
+        float arcB = length(vec2((faB + R * 0.08) * 1.25, fp * 0.92)) / (R * 0.52);
+
+        causticRGB.r += (exp(-(faR*faR*invA + fp*fp*invP))*1.8 + exp(-pow((arcR-0.68)/0.11,2.0))*smoothstep(0.12,-0.32,faR/R)*2.6) * elevGain;
+        causticRGB.g += (exp(-(faG*faG*invA + fp*fp*invP))*1.8 + exp(-pow((arcG-0.68)/0.11,2.0))*smoothstep(0.12,-0.32,faG/R)*2.6) * elevGain;
+        causticRGB.b += (exp(-(faB*faB*invA + fp*fp*invP))*1.8 + exp(-pow((arcB-0.68)/0.11,2.0))*smoothstep(0.12,-0.32,faB/R)*2.6) * elevGain;
+      }
+    }
+
+    if (uUseWetTIR > 0.5) {
+      if (uSubstrate == 0) {
+        float puddle = smoothstep(0.47, 0.57, fbm3(pSub * 2.2 + vec2(1.4, -0.7)) + (vnoise(pSub * 14.0) - 0.5) * 0.14);
+        wet = max(wet, puddle * 0.85);
+      } else {
+        wet = max(extraWet, wet * 0.72);
+      }
+    }
+    wet = clamp(wet, 0.0, 1.0);
+
+    // 4) SINGLE-CALL-SITE Substrate Shading
+    vec3 albedo, Nsub;
+    float rough, F0;
+    evalSubstrate(pSub, wet, albedo, Nsub, rough, F0);
+
+    vec3 keyCol = (uSubstrate == 0) ? vec3(4.8, 4.3, 3.8) : vec3(4.0, 3.55, 3.0);
+    float NoL = max(dot(Nsub, L), 0.0);
+    float NoV = max(dot(Nsub, Vsub), 0.02);
+    vec3 H = normalize(L + Vsub);
+    float NoH = max(dot(Nsub, H), 0.0);
+    float VoH = max(dot(Vsub, H), 0.0);
+    float alpha = rough * rough;
+    float D = D_GGX(NoH, alpha);
+    float G = G_SmithGGX(NoV, NoL, alpha);
+    float F = F0 + (1.0 - F0) * pow(1.0 - VoH, 5.0);
+
+    vec3 diff = albedo / PI;
+    vec3 subCol = (diff * (1.0 - F) + vec3(D * G * F)) * keyCol * NoL * shadow
+                + diff * keyCol * causticRGB * (uSubstrate == 0 ? 1.70 : 1.25);
+
+    vec3 envDiff = sampleStudioEnv(normalize(Nsub + vec3(0.0, 0.0, 0.6)), L) * 0.25;
+    vec3 envSpec = sampleStudioEnv(reflect(-Vsub, Nsub), L) * mix(0.90, 0.06, rough);
+    float Fv = F0 + (1.0 - F0) * pow(1.0 - NoV, 5.0);
+    float linenSheen = (uSubstrate == 1) ? (pow(1.0 - NoV, 4.0) * (1.0 - wet) * 0.14) : 0.0;
+    subCol += (albedo * envDiff + envSpec * Fv + vec3(linenSheen) * albedo) * contactAO;
+
+    // 5) Final Droplet Optical Composition (Crystal-Clear Multiplicative Internal Caustic + Razor TIR Rim!)
+    vec3 finalCol = subCol;
+    if (hitDrop) {
+      vec3 refrCol = subCol;
+      vec2 rel = (hitP.xy - hitD.xy) / hitD.z;
+      float relLen = length(rel);
+      vec2 relDir = rel / max(relLen, 1e-4);
+
+      if (dropTIR) {
+        // Grazing internal wall bounce refracts surrounding studio/sky cleanly
+        refrCol = sampleStudioEnv(normalize(vec3(dropTg.xy, abs(dropTg.z) * 0.45 + 0.16)), L) * 0.58;
+      } else if (uUseCaustics > 0.5) {
+        // FIX #1: CRYSTAL-CLEAR MULTIPLICATIVE CAUSTIC FLOOR ILLUMINATION (Zero opaque milky fog!)
+        // Light focused through the sunlit dome brightly illuminates the REAL magnified substrate
+        // (linen threads / slate mineral grain) on the opposite inner floor of the drop!
+        float oppDot = max(dot(relDir, -lDir2), 0.0);
+        float innerFloorFocus = pow(oppDot, 2.6) * smoothstep(0.25, 0.84, relLen) * (1.0 - smoothstep(0.86, 0.985, relLen));
+        // Boost the real magnified substrate luminance by up to 4.5x inside the focal crescent!
+        refrCol *= (1.0 + innerFloorFocus * (uSubstrate == 0 ? 4.4 : 3.2));
+
+        // Razor-thin specular internal TIR glint right along the opposite meniscus wall (0.82..0.96)
+        float tirRim = pow(oppDot, 4.0) * exp(-pow((relLen - 0.89) / 0.055, 2.0));
+        vec3 rimTint = (uSubstrate == 0) ? vec3(1.15, 1.25, 1.38) : vec3(1.45, 1.22, 0.92);
+        refrCol += rimTint * tirRim * 0.95;
+
+        // Dark refractive core shadow on light-facing side (looks down into dark studio negative fill)
+        float darkArc = pow(max(dot(relDir, lDir2), 0.0), 1.9) * smoothstep(0.35, 0.94, relLen);
+        refrCol *= mix(1.0, 0.24, darkArc);
+
+        // Subtle physical water chromatic dispersion at steep edges (V_d = 55.7)
+        if (uUseMicro > 0.5) {
+          float dispEdge = smoothstep(0.74, 0.97, relLen);
+          refrCol *= mix(vec3(1.0), vec3(1.0 + 0.06 * oppDot, 1.0, 1.0 - 0.06 * oppDot), dispEdge);
+        }
+      }
+      // Pope & Fry Beer-Lambert pure-water absorption + crisp dark triple-line meniscus framing
+      refrCol *= exp(-vec3(0.42, 0.14, 0.09) * dropPathLen * 1.4);
+      float edgeDark = 1.0 - 0.72 * smoothstep(0.84, 0.992, relLen);
+      // Thin crisp bright grazing Fresnel lip on sunlit edge
+      float sunlitRim = pow(max(dot(relDir, lDir2), 0.0), 3.0) * exp(-pow((relLen - 0.94) / 0.032, 2.0));
+      finalCol = mix(refrCol * edgeDark, dropRefl, dropFresnel) + vec3(0.75, 0.72, 0.68) * sunlitRim * uUseFresnel * 0.45;
+    }
+
+    fragColor = vec4(finalCol, 1.0);
+  }`;
+
+  // =========================================================================
+  // PASS 2: 16-Tap Golden-Angle HDR Bokeh DoF + Vignette + AgX + Poisson Shot Noise
+  // =========================================================================
+  const fsPostSrc = `#version 300 es
+  precision highp float;
+
+  uniform sampler2D uSceneTex;
+  uniform vec2 uRes;
+  uniform float uUseAgX;
+  uniform float uUseCamera;
+
+  out vec4 fragColor;
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  vec3 agxDefaultContrastApprox(vec3 x) {
+    vec3 x2 = x * x;
+    vec3 x4 = x2 * x2;
+    return + 15.5     * x4 * x2
+           - 40.14    * x4 * x
+           + 31.96    * x4
+           - 6.868    * x2 * x
+           + 0.4298   * x2
+           + 0.1191   * x
+           - 0.00232;
+  }
+
+  vec3 agxToneMap(vec3 val) {
+    const mat3 agx_mat = mat3(
+      0.842479062253094, 0.0423282422610123, 0.0423756549057051,
+      0.0784335999999992, 0.878468636469772, 0.0784336,
+      0.0792237451477643, 0.0791661274605434, 0.879142973793104
+    );
+    const mat3 agx_mat_inv = mat3(
+      1.19687900512017, -0.0528968517574562, -0.0529716355144438,
+      -0.0980208811401368, 1.15190312990417, -0.0980434501171241,
+      -0.0990297440797205, -0.0989611768448433, 1.15107367264116
+    );
+    const float min_ev = -12.47393;
+    const float max_ev = 4.026069;
+    val = agx_mat * max(val, vec3(1e-6));
+    val = clamp(log2(val), min_ev, max_ev);
+    val = (val - min_ev) / (max_ev - min_ev);
+    val = agxDefaultContrastApprox(val);
+    val = agx_mat_inv * val;
+    vec3 luma = vec3(dot(val, vec3(0.2126, 0.7152, 0.0722)));
+    val = mix(luma, val, 1.07);
+    return clamp(val, 0.0, 1.0);
+  }
+
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uRes;
+    vec2 uvNorm = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+    vec2 texel = 1.0 / uRes;
+
+    float coc = (uUseCamera > 0.5) ? (smoothstep(0.16, 0.56, abs(uvNorm.y)) * 7.5) : 0.0;
+    vec3 col;
+
+    if (coc < 0.35) {
+      // Subtle 5-tap edge-preserving subpixel AA in focal plane
+      vec3 c0 = texture(uSceneTex, uv).rgb;
+      vec3 c1 = texture(uSceneTex, uv + vec2(0.5, 0.5) * texel).rgb;
+      vec3 c2 = texture(uSceneTex, uv + vec2(-0.5, 0.5) * texel).rgb;
+      vec3 c3 = texture(uSceneTex, uv + vec2(0.5, -0.5) * texel).rgb;
+      vec3 c4 = texture(uSceneTex, uv + vec2(-0.5, -0.5) * texel).rgb;
+      col = 0.52 * c0 + 0.12 * (c1 + c2 + c3 + c4);
+    } else {
+      const float GOLDEN = 2.39996323;
+      float ang0 = hash12(gl_FragCoord.xy) * 6.2831853;
+      vec3 acc = vec3(0.0);
+      float wSum = 0.0;
+      for (int k = 0; k < 16; k++) {
+        float r = sqrt((float(k) + 0.5) / 16.0) * coc;
+        float a = ang0 + float(k) * GOLDEN;
+        vec2 sampleUV = clamp(uv + vec2(cos(a), sin(a)) * r * texel, vec2(0.001), vec2(0.999));
+        vec3 s = texture(uSceneTex, sampleUV).rgb;
+        float w = 1.0 + 0.08 * min(dot(s, vec3(0.2126, 0.7152, 0.0722)), 6.0);
+        acc += s * w;
+        wSum += w;
+      }
+      col = acc / wSum;
+    }
+
+    if (uUseCamera > 0.5) {
+      float vig = 1.0 - 0.28 * dot(uvNorm * 0.86, uvNorm * 0.86);
+      col *= clamp(vig, 0.52, 1.0);
+    }
+
+    col *= 1.05;
+    if (uUseAgX > 0.5) col = agxToneMap(col);
+    else col = clamp(col, 0.0, 1.0);
+
+    if (uUseCamera > 0.5) {
+      float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      float tri = (hash12(gl_FragCoord.xy + vec2(17.3, 41.9)) - 0.5) + (hash12(gl_FragCoord.xy + vec2(91.7, 13.1)) - 0.5);
+      col = clamp(col + tri * (0.007 + 0.013 * sqrt(max(luma, 0.0))), 0.0, 1.0);
+    }
+
+    vec3 srgb = mix(col * 12.92, 1.055 * pow(max(col, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), col));
+    fragColor = vec4(srgb, 1.0);
+  }`;
+
+  function buildProgram(vs, fs) {
+    const p = gl.createProgram();
+    const s1 = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(s1, vs); gl.compileShader(s1);
+    if (!gl.getShaderParameter(s1, gl.COMPILE_STATUS)) throw new Error('VS: ' + gl.getShaderInfoLog(s1));
+    const s2 = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(s2, fs); gl.compileShader(s2);
+    if (!gl.getShaderParameter(s2, gl.COMPILE_STATUS)) throw new Error('FS: ' + gl.getShaderInfoLog(s2));
+    gl.attachShader(p, s1); gl.attachShader(p, s2); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('LINK: ' + gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  const progScene = buildProgram(vsSrc, fsSceneSrc);
+  const progPost = buildProgram(vsSrc, fsPostSrc);
+
+  const US = {};
+  ['uRes','uLightAngles','uZoom','uSubstrate','uFullPhysics','uUseFresnel','uUseCaustics','uUseWetTIR','uUseMicro']
+    .forEach(n => US[n] = gl.getUniformLocation(progScene, n));
+  const UP = {};
+  ['uSceneTex','uRes','uUseAgX','uUseCamera'].forEach(n => UP[n] = gl.getUniformLocation(progPost, n));
+
+  let fbo = null, fboTex = null, fboW = 0, fboH = 0;
+  function ensureFBO(w, h) {
+    if (fbo && fboW === w && fboH === h) return;
+    if (fbo) gl.deleteFramebuffer(fbo);
+    if (fboTex) gl.deleteTexture(fboTex);
+    fboTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.texImage2D(
+      gl.TEXTURE_2D, 0,
+      hasFloatFBO ? gl.RGBA16F : gl.RGBA8,
+      w, h, 0, gl.RGBA,
+      hasFloatFBO ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE,
+      null
+    );
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    fboW = w; fboH = h;
+  }
+
+  const state = {
+    substrate: 0, fullPhysics: 1, fresnel: 1, caustics: 1,
+    wet: 1, micro: 1, agx: 1, cam: 1,
+    azDeg: 38, elDeg: 30, zoom: 1.0, hudVisible: true
+  };
+
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('mode') === 'naive') {
+    state.fullPhysics = 0; state.fresnel = 0; state.caustics = 0;
+    state.wet = 0; state.micro = 0; state.agx = 0; state.cam = 0;
+  }
+  if (qp.get('substrate') === 'linen') state.substrate = 1;
+  if (qp.get('zoom')) state.zoom = parseFloat(qp.get('zoom')) || 1.0;
+  if (qp.get('az')) state.azDeg = parseFloat(qp.get('az'));
+  if (qp.get('el')) state.elDeg = parseFloat(qp.get('el'));
+  if (qp.get('hud') === '0') state.hudVisible = false;
+
+  const $ = id => document.getElementById(id);
+  function syncUI() {
+    $('btn-full').className = state.fullPhysics ? 'active' : '';
+    $('btn-naive').className = !state.fullPhysics ? 'active' : '';
+    $('btn-slate').className = state.substrate === 0 ? 'active-warm' : '';
+    $('btn-linen').className = state.substrate === 1 ? 'active-warm' : '';
+    $('chk-fresnel').checked = !!state.fresnel;
+    $('chk-caustics').checked = !!state.caustics;
+    $('chk-wet').checked = !!state.wet;
+    $('chk-micro').checked = !!state.micro;
+    $('chk-agx').checked = !!state.agx;
+    $('chk-cam').checked = !!state.cam;
+    $('rng-az').value = state.azDeg; $('val-az').textContent = `${Math.round(state.azDeg)}°`;
+    $('rng-el').value = state.elDeg; $('val-el').textContent = `${Math.round(state.elDeg)}°`;
+    $('rng-zm').value = Math.round(state.zoom * 100); $('val-zm').textContent = `${state.zoom.toFixed(2)}×`;
+    $('hud').classList.toggle('hidden', !state.hudVisible);
+    $('pill').classList.toggle('hidden', !state.hudVisible);
+  }
+
+  let dirty = true;
+  function render() {
+    if (!dirty) return;
+    dirty = false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(window.innerWidth * dpr);
+    const h = Math.floor(window.innerHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    ensureFBO(w, h);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(progScene);
+    gl.uniform2f(US.uRes, w, h);
+    gl.uniform2f(US.uLightAngles, state.azDeg * Math.PI / 180, state.elDeg * Math.PI / 180);
+    gl.uniform1f(US.uZoom, state.zoom);
+    gl.uniform1i(US.uSubstrate, state.substrate);
+    gl.uniform1i(US.uFullPhysics, state.fullPhysics);
+    gl.uniform1f(US.uUseFresnel, state.fresnel);
+    gl.uniform1f(US.uUseCaustics, state.caustics);
+    gl.uniform1f(US.uUseWetTIR, state.wet);
+    gl.uniform1f(US.uUseMicro, state.micro);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(progPost);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.uniform1i(UP.uSceneTex, 0);
+    gl.uniform2f(UP.uRes, w, h);
+    gl.uniform1f(UP.uUseAgX, state.agx);
+    gl.uniform1f(UP.uUseCamera, state.cam);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function requestRender() { dirty = true; requestAnimationFrame(render); }
+
+  $('btn-full').onclick = () => {
+    state.fullPhysics = 1; state.fresnel = 1; state.caustics = 1;
+    state.wet = 1; state.micro = 1; state.agx = 1; state.cam = 1;
+    syncUI(); requestRender();
+  };
+  $('btn-naive').onclick = () => {
+    state.fullPhysics = 0; state.fresnel = 0; state.caustics = 0;
+    state.wet = 0; state.micro = 0; state.agx = 0; state.cam = 0;
+    syncUI(); requestRender();
+  };
+  $('btn-slate').onclick = () => { state.substrate = 0; syncUI(); requestRender(); };
+  $('btn-linen').onclick = () => { state.substrate = 1; syncUI(); requestRender(); };
+  [['chk-fresnel','fresnel'],['chk-caustics','caustics'],['chk-wet','wet'],
+   ['chk-micro','micro'],['chk-agx','agx'],['chk-cam','cam']].forEach(([id, key]) => {
+    $(id).onchange = e => { state[key] = e.target.checked ? 1 : 0; requestRender(); };
+  });
+  $('rng-az').oninput = e => { state.azDeg = parseFloat(e.target.value); syncUI(); requestRender(); };
+  $('rng-el').oninput = e => { state.elDeg = parseFloat(e.target.value); syncUI(); requestRender(); };
+  $('rng-zm').oninput = e => { state.zoom = parseFloat(e.target.value) / 100; syncUI(); requestRender(); };
+
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    state.azDeg = ((state.azDeg + (e.clientX - lastX) * 0.45 + 180) % 360 + 360) % 360 - 180;
+    state.elDeg = Math.max(12, Math.min(72, state.elDeg - (e.clientY - lastY) * 0.25));
+    lastX = e.clientX; lastY = e.clientY;
+    syncUI(); requestRender();
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'h') { state.hudVisible = !state.hudVisible; syncUI(); }
+  });
+  window.addEventListener('resize', requestRender);
+
+  syncUI();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hyperrealism Study #02 — Stratified Geology &amp; Physical Planetary Atmosphere</title>
+<style>
+  :root {
+    --bg: #07090d;
+    --panel: rgba(12, 15, 22, 0.86);
+    --border: rgba(255, 255, 255, 0.14);
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #38bdf8;
+    --accent2: #f97316;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  }
+  #gl { display: block; width: 100vw; height: 100vh; cursor: grab; }
+  #gl:active { cursor: grabbing; }
+  .hud {
+    position: fixed; top: 16px; left: 16px; width: 332px;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; font-size: 13px; line-height: 1.45;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.58); user-select: none;
+  }
+  .hud.hidden { display: none; }
+  .hud h1 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .hud .sub { color: var(--muted); font-size: 11.5px; margin-bottom: 12px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  button {
+    background: rgba(255,255,255,0.06); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 7px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: rgba(255,255,255,0.12); }
+  button.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #e0f2fe; }
+  button.active-warm { background: rgba(249, 115, 22, 0.24); border-color: var(--accent2); color: #ffedd5; }
+  .sec-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin: 10px 0 6px; font-weight: 700;
+  }
+  .toggle-list { display: flex; flex-direction: column; gap: 4px; }
+  label.chk {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 12px;
+  }
+  label.chk:hover { background: rgba(255,255,255,0.05); }
+  label.chk input { accent-color: var(--accent); }
+  .slider-row { margin-top: 8px; }
+  .slider-row .top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--accent2); margin-top: 2px; }
+  .status-pill {
+    position: fixed; bottom: 14px; left: 16px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; font-size: 11.5px;
+    color: var(--muted); backdrop-filter: blur(8px);
+  }
+  .status-pill.hidden { display: none; }
+  .status-pill strong { color: var(--text); }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div class="hud" id="hud">
+  <h1>Hyperrealism Study #02</h1>
+  <div class="sub">Stratified Canyon Geology · Hillaire (2020) Rayleigh/Mie/Ozone Sky · AgX</div>
+
+  <div class="sec-label">Comparison Mode</div>
+  <div class="btn-row">
+    <button id="btn-full" class="active">Full Physics</button>
+    <button id="btn-naive">Naive CG</button>
+  </div>
+
+  <div class="sec-label">Geological Biome &amp; Lighting</div>
+  <div class="btn-row">
+    <button id="btn-canyon" class="active-warm">Red-Rock Canyon</button>
+    <button id="btn-alps">Dolomites Alpenglow</button>
+  </div>
+
+  <div class="sec-label">Physics Layers (Ablation)</div>
+  <div class="toggle-list">
+    <label class="chk"><span>Ozone Chappuis Band (600nm)</span><input type="checkbox" id="chk-ozone" checked /></label>
+    <label class="chk"><span>Aerial Perspective &amp; God Rays</span><input type="checkbox" id="chk-aerial" checked /></label>
+    <label class="chk"><span>Stratigraphy &amp; 36° Talus Erosion</span><input type="checkbox" id="chk-strata" checked /></label>
+    <label class="chk"><span>Indirect Sky + Canyon Bounce</span><input type="checkbox" id="chk-bounce" checked /></label>
+    <label class="chk"><span>High-Altitude Sunset Clouds</span><input type="checkbox" id="chk-clouds" checked /></label>
+    <label class="chk"><span>AgX Tone Map + Lens Glare</span><input type="checkbox" id="chk-agx" checked /></label>
+  </div>
+
+  <div class="slider-row">
+    <div class="top"><span>Sun Elevation (Blue Hour ↔ Day)</span><span id="val-el">6.5°</span></div>
+    <input type="range" id="rng-el" min="-20" max="320" value="65" />
+  </div>
+  <div class="slider-row">
+    <div class="top"><span>Sun Azimuth (Side-Raking Key)</span><span id="val-az">58°</span></div>
+    <input type="range" id="rng-az" min="-120" max="120" value="58" />
+  </div>
+  <div class="slider-row">
+    <div class="top"><span>Atmospheric Turbidity (Mie)</span><span id="val-mie">0.85×</span></div>
+    <input type="range" id="rng-mie" min="30" max="220" value="85" />
+  </div>
+</div>
+
+<div class="status-pill" id="pill">
+  <strong>Drag</strong> to steer sun (Golden Hour ↔ Blue Hour) · <strong>H</strong> toggle HUD · Pure WebGL2 Raymarching (0 assets)
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:32px;color:#fff;">WebGL2 is required.</div>';
+    return;
+  }
+  const hasFloatFBO = !!gl.getExtension('EXT_color_buffer_float');
+
+  const vsSrc = `#version 300 es
+  precision highp float;
+  const vec2 verts[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+  void main() { gl_Position = vec4(verts[gl_VertexID], 0.0, 1.0); }`;
+
+  function makeSceneFS(biomeId) {
+    return `#version 300 es
+  precision highp float;
+  #define BIOME ${biomeId}
+
+  uniform vec2 uRes;
+  uniform vec2 uSunAngles;
+  uniform float uMieScale;
+  uniform int uFullPhysics;
+  uniform float uUseOzone;
+  uniform float uUseAerial;
+  uniform float uUseStrata;
+  uniform float uUseBounce;
+  uniform float uUseClouds;
+  uniform int uMarchSteps;
+  uniform int uShadowSteps;
+
+  out vec4 fragColor;
+
+  const float PI = 3.14159265359;
+
+  // Verified Hillaire (2020) Table 1 Physical Atmosphere Constants (km^-1)
+  const float R_EARTH = 6360.0;
+  const float R_ATMO  = 6460.0;
+  const vec3  BETA_R  = vec3(5.802e-3, 13.558e-3, 33.100e-3);
+  const vec3  BETA_O  = vec3(0.650e-3,  1.881e-3,  0.085e-3);
+  const float H_R     = 8.0;
+  const float H_M     = 1.2;
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+      mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  float fbm3(vec2 p) {
+    mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+    float v = 0.500 * vnoise(p); p = m * p * 2.02 + vec2(13.7, 29.3);
+    v += 0.250 * vnoise(p);      p = m * p * 2.02 + vec2(13.7, 29.3);
+    v += 0.125 * vnoise(p);
+    return v / 0.875;
+  }
+
+  float ridged3(vec2 p) {
+    mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+    float n1 = 1.0 - abs(vnoise(p) * 2.0 - 1.0); n1 *= n1;
+    p = m * p * 2.07 + vec2(19.1, 7.3);
+    float n2 = 1.0 - abs(vnoise(p) * 2.0 - 1.0); n2 *= n2;
+    p = m * p * 2.07 + vec2(19.1, 7.3);
+    float n3 = 1.0 - abs(vnoise(p) * 2.0 - 1.0); n3 *= n3;
+    return n1 * 0.55 + n2 * 0.30 + n3 * 0.15;
+  }
+
+  // --- Physical 3-Layer Atmosphere (Rayleigh + Mie + Ozone Chappuis) ---
+  vec2 intersectSphere(vec3 ro, vec3 rd, float R) {
+    float b = dot(ro, rd);
+    float c = dot(ro, ro) - R * R;
+    float d = b * b - c;
+    if (d < 0.0) return vec2(1e9, -1e9);
+    float sq = sqrt(d);
+    return vec2(-b - sq, -b + sq);
+  }
+
+  float phaseRayleigh(float mu) {
+    return (3.0 / (16.0 * PI)) * (1.0 + mu * mu);
+  }
+
+  float phaseMieCS(float mu, float g) {
+    float g2 = g * g;
+    return (3.0 / (8.0 * PI)) * ((1.0 - g2) * (1.0 + mu * mu)) / ((2.0 + g2) * pow(max(1e-4, 1.0 + g2 - 2.0 * g * mu), 1.5));
+  }
+
+  vec3 densityAtAlt(float altKm) {
+    float dR = exp(-max(altKm, 0.0) / H_R);
+    float dM = exp(-max(altKm, 0.0) / H_M);
+    float dO = max(0.0, 1.0 - abs(altKm - 25.0) / 15.0) * uUseOzone;
+    return vec3(dR, dM, dO);
+  }
+
+  vec3 evalSunTransmittance(vec3 p, vec3 sunDir) {
+    float alt = max(length(p) - R_EARTH, 0.0);
+    float mu = dot(normalize(p), sunDir);
+    if (mu < -0.14) return vec3(0.0);
+    float mPos = max(mu, 0.0);
+    float deg = mPos * 57.2958;
+    float airMassR = 1.0 / (mPos + 0.15 * pow(max(deg + 3.885, 0.4), -1.253));
+    float airMassM = 1.0 / (mPos + 0.08 * pow(max(deg + 2.20, 0.35), -1.18));
+    float negBoost = 1.0 + max(-mu, 0.0) * 36.0;
+    float odR = H_R * exp(-alt / H_R) * airMassR * negBoost;
+    float odM = H_M * exp(-alt / H_M) * airMassM * negBoost;
+    float o3Factor = max(0.0, 1.0 - max(alt - 25.0, 0.0) / 15.0);
+    float odO = 15.0 * o3Factor * (1.0 / (mPos + 0.11 * pow(max(deg + 3.2, 0.4), -1.2))) * negBoost * uUseOzone;
+    vec3 extM = vec3(4.40e-3 * uMieScale);
+    return exp(-(BETA_R * odR + extM * odM + BETA_O * odO));
+  }
+
+  void evalAtmosphere(vec3 roKm, vec3 rd, float distKm, vec3 sunDir, out vec3 inScatter, out vec3 transmittance) {
+    if (uFullPhysics == 0) {
+      float h = clamp(rd.y, 0.0, 1.0);
+      inScatter = mix(vec3(0.72, 0.44, 0.26), vec3(0.16, 0.32, 0.68), pow(h, 0.55));
+      transmittance = vec3(1.0);
+      return;
+    }
+    vec2 hitA = intersectSphere(roKm, rd, R_ATMO);
+    float tEnd = min(distKm, max(hitA.y, 0.0));
+    float ds = tEnd / 8.0;
+    float mu = dot(rd, sunDir);
+    float pR = phaseRayleigh(mu);
+    float pM = phaseMieCS(mu, 0.78);
+    vec3 scatM = vec3(3.996e-3 * uMieScale);
+    vec3 extM  = vec3(4.400e-3 * uMieScale);
+
+    vec3 accum = vec3(0.0);
+    vec3 odView = vec3(0.0);
+    // Calibrated deep cobalt twilight multi-scatter (rich sky, never milky!)
+    vec3 msColor = mix(vec3(0.035, 0.075, 0.20), vec3(0.26, 0.18, 0.12), smoothstep(-0.04, 0.20, sunDir.y));
+
+    for (int i = 0; i < 8; i++) {
+      if (i >= uShadowSteps) break;
+      float t = (float(i) + 0.5) * ds;
+      vec3 sp = roKm + rd * t;
+      vec3 dens = densityAtAlt(length(sp) - R_EARTH);
+      vec3 stepOD = dens * ds;
+      vec3 transView = exp(-(BETA_R * (odView.x + 0.5 * stepOD.x) + extM * (odView.y + 0.5 * stepOD.y) + BETA_O * (odView.z + 0.5 * stepOD.z)));
+      vec3 transSun = evalSunTransmittance(sp, sunDir);
+      vec3 ms = (BETA_R * dens.x + scatM * dens.y) * 0.11 * msColor * smoothstep(-0.14, 0.10, sunDir.y);
+      accum += transView * ((BETA_R * dens.x * pR + scatM * dens.y * pM) * transSun + ms) * ds;
+      odView += stepOD;
+    }
+
+    transmittance = exp(-(BETA_R * odView.x + extM * odView.y + BETA_O * odView.z));
+    // Calibrated photographic sky radiance (preserves deep cobalt zenith!)
+    inScatter = accum * 14.5;
+  }
+
+  float terrainCoarse(vec2 p) {
+  #if BIOME == 0
+    // RED-ROCK STRATIFIED CANYON (Grand Canyon South Rim / Horseshoe Bend Overlook)
+    float rx = 0.58 * sin(p.y * 0.36 + 0.4) + 0.24 * cos(p.y * 0.78 - 0.5);
+    vec2 wp = p + vec2(fbm3(p * 0.40 + vec2(2.1, -1.4)) - 0.5, fbm3(p * 0.40 + vec2(-3.3, 4.7)) - 0.5) * 0.72;
+    float distRiver = abs(p.x - rx);
+    float distWarped = abs(wp.x - rx);
+
+    float macro = fbm3(p * 0.22 + vec2(1.2, -0.8));
+    float buttress = ridged3(wp * vec2(0.68, 0.50) + vec2(3.1, 1.7));
+
+    // Wide sweeping terraced gorge -> dramatic promontories & flat-topped mesas (Lipschitz-safe!)
+    float gorgeWall = smoothstep(0.18, 1.45, distWarped * 0.72 + distRiver * 0.35);
+    float temple = smoothstep(0.48, 0.76, vnoise(wp * 0.38 + vec2(-4.2, 2.5))) * 0.36 * smoothstep(0.40, 1.05, distRiver);
+    float h = 0.02 + gorgeWall * 0.60 + temple + buttress * 0.26 * smoothstep(0.22, 0.95, distRiver);
+    h += smoothstep(5.0, 12.0, p.y) * (0.18 + 0.24 * buttress);
+
+    // Lipschitz-safe sedimentary caprock benches + 36 deg talus slopes (0 floating overshoot!)
+    if (uUseStrata > 0.5) {
+      float dip = p.x * 0.10 + p.y * 0.05 + macro * 0.35;
+      float s = h * 8.5 + dip;
+      float fl = floor(s);
+      float fr = fract(s);
+      float stepProfile = smoothstep(0.0, 0.74, fr) * 0.52 + fr * 0.48;
+      h = (fl + stepProfile - dip) / 8.5;
+    }
+
+    float riverCut = smoothstep(0.12, 0.26, distRiver + (macro - 0.5) * 0.06);
+    return mix(0.028, h, riverCut);
+  #else
+    // DOLOMITES / PATAGONIA GLACIAL SPIRES & ALPINE TARN (Lipschitz-safe zero-slicing peaks!)
+    float valleyX = 0.38 * sin(p.y * 0.32 + 0.3);
+    float dVal = abs(p.x - valleyX);
+    float uValley = smoothstep(0.20, 1.45, dVal);
+
+    vec2 wp = p + vec2(fbm3(p * 0.35) - 0.5, fbm3(p * 0.35 + 5.7) - 0.5) * 0.52;
+    float spires = ridged3(wp * 0.36 + vec2(2.4, -1.1));
+    float crags  = ridged3(wp * 0.85 + vec2(-5.2, 3.7));
+    float macro  = fbm3(p * 0.19 + vec2(0.8, 4.1));
+
+    // Clean pyramidal Dolomites spires (spires^1.45 keeps crisp ridges without needle overshoot!)
+    float peakPow = pow(max(spires, 0.001), 1.45);
+    float amph = smoothstep(1.2, 6.8, p.y);
+    float h = 0.04 + uValley * (0.36 + 0.78 * peakPow) + amph * (0.42 + 1.05 * peakPow)
+            + crags * 0.20 * smoothstep(0.22, 0.80, dVal) + (macro - 0.45) * 0.20;
+
+    if (uUseStrata > 0.5) {
+      float couloir = ridged3(vec2(wp.x * 1.9, wp.y * 1.0));
+      h -= couloir * 0.045 * smoothstep(0.32, 0.95, h);
+    }
+
+    return mix(0.065, h, smoothstep(0.14, 0.34, dVal + (macro - 0.5) * 0.09));
+  #endif
+  }
+
+  float terrainDetail(vec2 p) {
+    float r1 = 1.0 - abs(vnoise(p * 12.0) * 2.0 - 1.0);
+    float r2 = vnoise(p * 30.0) - 0.5;
+    float r3 = vnoise(p * 78.0) - 0.5;
+    return r1 * 0.015 + r2 * 0.009 + r3 * 0.004;
+  }
+
+  vec3 calcNormal(vec2 p, float h0, float t) {
+    float eps = max(0.0020, t * 0.0012);
+    float d0 = terrainDetail(p);
+    float hx = terrainCoarse(p + vec2(eps, 0.0)) + terrainDetail(p + vec2(eps, 0.0)) - (h0 + d0);
+    float hz = terrainCoarse(p + vec2(0.0, eps)) + terrainDetail(p + vec2(0.0, eps)) - (h0 + d0);
+    return normalize(vec3(-hx, eps, -hz));
+  }
+
+  float calcSoftShadow(vec3 ro, vec3 sunDir) {
+    if (sunDir.y < -0.02) return 0.0;
+    float res = 1.0;
+    float t = 0.035;
+    for (int i = 0; i < 36; i++) {
+      if (i >= uShadowSteps) break;
+      vec3 p = ro + sunDir * t;
+      float diff = p.y - terrainCoarse(p.xz);
+      if (diff < 0.0008) return 0.0;
+      res = min(res, 16.0 * diff / t);
+      t += clamp(diff * 0.42, 0.022, 0.38);
+      if (t > 13.0) break;
+    }
+    return clamp(res, 0.0, 1.0);
+  }
+
+  // Sculpted domain-warped cumulus & fiery sunset alto-stratus clouds (no parallel bars!)
+  vec4 evalSunsetClouds(vec3 ro, vec3 rd, vec3 sunDir) {
+    if (uUseClouds < 0.5 || rd.y <= 0.012) return vec4(0.0);
+    float tCloud = (4.8 - ro.y) / rd.y;
+    if (tCloud < 0.0 || tCloud > 85.0) return vec4(0.0);
+    vec2 cp = (ro + rd * tCloud).xz * 0.052;
+    vec2 w1 = vec2(fbm3(cp * 0.75 + vec2(2.3, 1.1)), fbm3(cp * 0.75 + vec2(-3.7, 4.2))) * 1.35;
+    float c1 = fbm3(cp * 1.15 + w1);
+    float c2 = ridged3(cp * 2.4 + w1 * 1.2);
+    float dens = smoothstep(0.46, 0.80, c1 * 0.72 + c2 * 0.28) * smoothstep(0.012, 0.13, rd.y) * (1.0 - smoothstep(0.48, 0.88, rd.y));
+    if (dens < 0.005) return vec4(0.0);
+
+    float densSun = smoothstep(0.46, 0.80, fbm3((cp + sunDir.xz * 0.22) * 1.15 + w1));
+    float lit = exp(-densSun * 2.4);
+    float silver = phaseMieCS(dot(rd, sunDir), 0.62) * 1.1;
+    vec3 cloudSunT = evalSunTransmittance(vec3(0.0, R_EARTH + 5.2, 0.0), sunDir);
+    // Warm crimson-amber sunlit cloud undersides vs deep slate-indigo cloud shadows!
+    vec3 litCol = cloudSunT * vec3(1.15, 0.92, 0.75) * (0.45 + 1.55 * lit + 0.45 * silver) * 3.2;
+    vec3 shadowCol = mix(vec3(0.03, 0.045, 0.11), vec3(0.10, 0.09, 0.15), smoothstep(-0.04, 0.16, sunDir.y));
+    return vec4(mix(shadowCol, litCol, clamp(0.20 + 0.80 * lit, 0.0, 1.0)), dens * 0.82);
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+
+  #if BIOME == 0
+    vec3 ro = vec3(0.04, 0.88, -1.85);
+    vec3 ta = vec3(0.02, 0.34,  3.80);
+    float waterY = 0.055;
+  #else
+    vec3 ro = vec3(0.12, 0.54, -1.55);
+    vec3 ta = vec3(0.04, 0.62,  3.80);
+    float waterY = 0.095;
+  #endif
+
+    vec3 fwd = normalize(ta - ro);
+    vec3 right = normalize(cross(fwd, vec3(0.0, 1.0, 0.0)));
+    vec3 up = cross(right, fwd);
+    vec3 rd = normalize(fwd * 1.18 + right * uv.x + up * uv.y);
+
+    float az = uSunAngles.x;
+    float el = uSunAngles.y;
+    vec3 sunDir = normalize(vec3(cos(el) * sin(az), sin(el), cos(el) * cos(az)));
+    vec3 roKm = vec3(0.0, R_EARTH + ro.y + 0.8, 0.0);
+    vec3 sunTrans = evalSunTransmittance(roKm, sunDir);
+
+    // 1) Zero-Overshoot Lipschitz Raymarching (180 dynamic steps, 0.22 step factor!)
+    float t = 0.03;
+    float maxT = 18.0;
+    bool hitTerrain = false;
+    float prevT = t;
+    float hitH = 0.0;
+
+    for (int i = 0; i < 240; i++) {
+      if (i >= uMarchSteps) break;
+      vec3 p = ro + rd * t;
+      float h = terrainCoarse(p.xz);
+      float diff = p.y - h;
+      if (diff < 0.0008 * t) {
+        float lo = prevT, hi = t;
+        for (int b = 0; b < 5; b++) {
+          if (b >= uShadowSteps) break;
+          float mid = 0.5 * (lo + hi);
+          vec3 mp = ro + rd * mid;
+          if (mp.y - terrainCoarse(mp.xz) < 0.0) hi = mid; else lo = mid;
+        }
+        t = hi;
+        hitH = terrainCoarse((ro + rd * t).xz);
+        hitTerrain = true;
+        break;
+      }
+      prevT = t;
+      // Sweet-spot Lipschitz step: 1.009^230 = 7.9x + 0.004*230 guaranteed full 18km reach with razor-clean peaks!
+      t += max(0.004 + 0.009 * t, diff * 0.24);
+      if (t > maxT || (p.y > 3.2 && rd.y > 0.0)) break;
+    }
+
+    bool hitWater = false;
+    float tWater = (waterY - ro.y) / rd.y;
+    if (rd.y < -0.001 && tWater > 0.05 && tWater < (hitTerrain ? t : maxT)) {
+      hitWater = true;
+      t = tWater;
+    }
+
+    // SINGLE-CALL-SITE Physical Atmosphere Evaluation
+    // Keep foreground (0..1.5 km) crystal-clear while preserving km-scale aerial perspective!
+    float atmoDist = (!hitTerrain && !hitWater) ? 400.0 : max(0.0, (t - 0.35) * 0.72);
+    vec3 atmoIn, atmoTrans;
+    evalAtmosphere(roKm, rd, atmoDist, sunDir, atmoIn, atmoTrans);
+
+    // Ozone-sensitive zenith skylight (Deep Cobalt Blue with Ozone ON vs Olive-Yellow-Green with Ozone OFF!)
+    vec3 zenithSky = mix(
+      mix(vec3(0.035, 0.085, 0.24), vec3(0.18, 0.21, 0.07), 1.0 - uUseOzone),
+      vec3(0.16, 0.36, 0.82),
+      smoothstep(-0.02, 0.28, sunDir.y)
+    ) * (0.40 + 0.60 * smoothstep(-0.08, 0.08, sunDir.y));
+
+    vec3 col = vec3(0.0);
+    if (!hitTerrain && !hitWater) {
+      col = atmoIn;
+      float sunDisk = smoothstep(0.99982, 0.99996, dot(rd, sunDir));
+      col += sunTrans * vec3(48.0, 40.0, 31.0) * sunDisk;
+      vec4 cld = evalSunsetClouds(ro, rd, sunDir);
+      col = mix(col, cld.rgb, cld.a);
+    } else {
+      vec3 p = ro + rd * t;
+      float shadow = calcSoftShadow(p + vec3(0.0, 0.014, 0.0), sunDir);
+
+      if (hitWater) {
+        // === REALISTIC CANYON RIVER / ALPINE TARN WITH 14-STEP RAYMARCHED MOUNTAIN REFLECTIONS! ===
+        float r1 = vnoise(p.xz * 48.0);
+        float r2 = vnoise(p.xz * 135.0 + vec2(3.1, 7.2));
+        vec3 wN = normalize(vec3((r1 - 0.5) * 0.048 + (r2 - 0.5) * 0.022, 1.0, (r2 - 0.5) * 0.048));
+        float NoV = clamp(dot(wN, -rd), 0.0, 1.0);
+        float F = 0.0204 + (1.0 - 0.0204) * pow(1.0 - NoV, 5.0);
+
+        vec3 Rdir = reflect(rd, wN); Rdir.y = max(Rdir.y, 0.015);
+        // 14-step raymarch along reflected ray to capture real inverted mountain/canyon reflections!
+        float tr = 0.12;
+        bool reflHit = false;
+        vec3 rpHit = p;
+        for (int k = 0; k < 14; k++) {
+          if (k >= uShadowSteps) break;
+          vec3 rp = p + Rdir * tr;
+          float rh = terrainCoarse(rp.xz);
+          if (rp.y < rh) { reflHit = true; rpHit = rp; break; }
+          tr += max(0.12, (rp.y - rh) * 0.65 + tr * 0.08);
+          if (tr > 10.0) break;
+        }
+
+        vec3 horizonGlow = sunTrans * vec3(1.15, 0.72, 0.44) * pow(1.0 - Rdir.y, 3.2);
+        vec3 skyRefl = mix(horizonGlow, zenithSky * 1.10, pow(Rdir.y, 0.45));
+        vec3 reflCol = skyRefl;
+        if (reflHit) {
+          // Estimate sunlit vs shadowed reflected peak/cliff color!
+          float rLit = smoothstep(-0.05, 0.30, rpHit.y - terrainCoarse((rpHit + sunDir * 0.9).xz));
+          vec3 darkWall = (BIOME == 0) ? vec3(0.032, 0.018, 0.016) : vec3(0.016, 0.028, 0.062);
+          vec3 litWall  = (BIOME == 0) ? (vec3(0.32, 0.11, 0.04) * sunTrans * 2.4) : (vec3(0.45, 0.36, 0.38) * sunTrans * 2.8);
+          reflCol = mix(darkWall, litWall, rLit * 0.72) * mix(1.0, 0.55, clamp(tr / 10.0, 0.0, 1.0));
+          // Blend slight atmospheric haze into distant reflection
+          reflCol = mix(reflCol, skyRefl * 0.65, clamp(tr / 14.0, 0.0, 0.65));
+        }
+
+        float spec = pow(max(dot(reflect(-sunDir, wN), -rd), 0.0), 220.0);
+        reflCol += sunTrans * vec3(24.0, 18.0, 11.0) * spec * shadow;
+
+        float bedDepth = max(0.0, waterY - terrainCoarse(p.xz));
+        vec3 waterDeep = (BIOME == 0) ? vec3(0.010, 0.044, 0.054) : vec3(0.006, 0.026, 0.055);
+        vec3 bedCol = vec3(0.11, 0.070, 0.042) * exp(-vec3(0.50, 0.14, 0.09) * bedDepth * 95.0);
+        vec3 refrCol = mix(waterDeep, bedCol, exp(-bedDepth * 48.0)) * (0.20 + 0.80 * shadow);
+        col = mix(refrCol, reflCol, clamp(F * 1.15, 0.04, 0.96));
+      } else {
+        vec3 N = calcNormal(p.xz, hitH, t);
+        float slope = 1.0 - clamp(N.y, 0.0, 1.0);
+        float micro = vnoise(p.xz * 56.0);
+        vec3 albedo; float rough;
+
+      #if BIOME == 0
+        // Rich Iron-Oxide Grand Canyon Sedimentary Lithology
+        float dip = p.x * 0.12 + p.y * 0.06 + fbm3(p.xz * 0.22) * 0.45;
+        float sBand = p.y * 9.5 + dip;
+        float bHash = hash12(vec2(floor(sBand), 3.7));
+        float bSmooth = smoothstep(0.08, 0.92, fract(sBand));
+        vec3 deepRed   = vec3(0.28, 0.068, 0.032);
+        vec3 burntSien = vec3(0.42, 0.165, 0.068);
+        vec3 buffSand  = vec3(0.46, 0.295, 0.175);
+        vec3 darkShale = vec3(0.095, 0.055, 0.048);
+
+        vec3 cliffCol = mix(deepRed, burntSien, bSmooth);
+        cliffCol = mix(cliffCol, buffSand, smoothstep(0.70, 0.92, bHash) * 0.72);
+        cliffCol = mix(cliffCol, darkShale, smoothstep(0.14, 0.28, 1.0 - bHash) * 0.62);
+        if (uUseStrata > 0.5) {
+          float varnish = smoothstep(0.50, 0.80, vnoise(vec2(p.x * 26.0 + p.z * 26.0, p.y * 2.2))) * smoothstep(0.30, 0.62, slope);
+          cliffCol *= mix(1.0, 0.36, varnish * 0.70);
+        }
+        vec3 talusCol = vec3(0.22, 0.092, 0.046) * (0.82 + 0.36 * micro);
+        float scrubMask = smoothstep(0.50, 0.70, p.y) * smoothstep(0.22, 0.06, slope) * smoothstep(0.42, 0.70, fbm3(p.xz * 7.5));
+        albedo = mix(talusCol, cliffCol, smoothstep(0.18, 0.44, slope));
+        albedo = mix(albedo, vec3(0.085, 0.105, 0.048), scrubMask * 0.78) * (0.78 + 0.42 * micro);
+        rough = mix(0.88, 0.72, smoothstep(0.25, 0.65, slope));
+        float wetBand = 1.0 - smoothstep(waterY, waterY + 0.018, p.y);
+        albedo *= mix(1.0, 0.40, wetBand); rough = mix(rough, 0.14, wetBand);
+      #else
+        // Craggy Dolomites Limestone + Natural Couloir Snow (Zero Zebra Stripes!)
+        float rockVar = fbm3(p.xz * 3.4);
+        vec3 dolomiaDark = vec3(0.10, 0.105, 0.118);
+        vec3 dolomiaWarm = vec3(0.30, 0.270, 0.240);
+        vec3 rockCol = mix(dolomiaDark, dolomiaWarm, smoothstep(0.25, 0.78, rockVar + (micro - 0.5) * 0.35));
+        rockCol *= (0.74 + 0.48 * micro);
+
+        // Dark sub-alpine spruce forest belt on lower gentler slopes
+        float pineMask = (1.0 - smoothstep(0.26, 0.48, p.y)) * smoothstep(0.38, 0.14, slope) * smoothstep(0.34, 0.66, fbm3(p.xz * 9.5));
+        rockCol = mix(rockCol, vec3(0.024, 0.048, 0.028), pineMask * 0.90);
+
+        // Slope-governed snow + snow clinging in concave gullies (bare steep limestone spires catch rose-gold alpenglow!)
+        float snowLine = 0.24 + 0.14 * vnoise(p.xz * 1.8);
+        float snowMask = smoothstep(snowLine, snowLine + 0.20, p.y) * smoothstep(0.36, 0.15, slope + (vnoise(p.xz * 6.5) - 0.5) * 0.16);
+        vec3 snowAlbedo = vec3(0.80, 0.84, 0.90);
+        albedo = mix(rockCol, snowAlbedo, snowMask);
+        rough = mix(0.82, 0.34, snowMask);
+        float wetBand = 1.0 - smoothstep(waterY, waterY + 0.015, p.y);
+        albedo *= mix(1.0, 0.42, wetBand); rough = mix(rough, 0.14, wetBand);
+      #endif
+
+        vec3 localSunTrans = evalSunTransmittance(vec3(0.0, R_EARTH + p.y + 0.8, 0.0), sunDir);
+        float NoL = max(dot(N, sunDir), 0.0);
+        vec3 H = normalize(sunDir - rd);
+        float NoH = max(dot(N, H), 0.0);
+        float a2 = pow(rough * rough, 2.0);
+        float D = a2 / max(PI * pow(NoH * NoH * (a2 - 1.0) + 1.0, 2.0), 1e-5);
+        float F = 0.04 + 0.96 * pow(1.0 - max(dot(-rd, H), 0.0), 5.0);
+        vec3 direct = (albedo / PI + vec3(D * F * 0.16)) * localSunTrans * ((BIOME == 0) ? 14.5 : 18.0) * NoL * shadow;
+
+        vec3 indirect = albedo * vec3(0.045);
+        if (uUseBounce > 0.5) {
+          float ao = clamp(1.0 - (terrainCoarse(p.xz + N.xz * 0.11) - hitH) * 5.2, 0.24, 1.0);
+          vec3 skyFill = albedo * zenithSky * (0.38 + 0.62 * N.y) * 0.42 * ao;
+          // Smooth hemispherical canyon bounce (no noisy red micro-speckles on shadowed rock!)
+          float bounceDot = 0.35 + 0.65 * clamp(dot(N, normalize(vec3(-sunDir.x, 0.30, -sunDir.z))) * 0.5 + 0.5, 0.0, 1.0);
+          vec3 bounceTint = (BIOME == 0) ? vec3(0.38, 0.12, 0.04) : vec3(0.22, 0.15, 0.18);
+          indirect = skyFill + albedo * bounceTint * localSunTrans * bounceDot * 0.72 * ao;
+        }
+        col = direct + indirect;
+      }
+
+      if (uUseAerial > 0.5) {
+        vec3 godRays = vec3(0.0);
+        if (sunDir.y > -0.01) {
+          float pM = phaseMieCS(dot(rd, sunDir), 0.72);
+          float dt = min(t, 8.0) / 6.0;
+          float jit = hash12(gl_FragCoord.xy);
+          float acc = 0.0;
+          for (int g = 0; g < 6; g++) {
+            if (g >= uShadowSteps) break;
+            vec3 sp = ro + rd * ((float(g) + jit) * dt);
+            vec3 pt = sp + sunDir * 1.25;
+            acc += smoothstep(-0.03, 0.08, pt.y - terrainCoarse(pt.xz)) * exp(-max(sp.y, 0.0) / 0.75) * dt;
+          }
+          godRays = sunTrans * pM * acc * 0.11 * uMieScale;
+        }
+        // Subtle distance-progressive aerial perspective (crisp foreground, layered km-scale ridges!)
+        col = col * atmoTrans + atmoIn * 0.62 + godRays;
+      }
+    }
+
+    fragColor = vec4(col, 1.0);
+  }`;
+  }
+
+  const fsPostSrc = `#version 300 es
+  precision highp float;
+
+  uniform sampler2D uSceneTex;
+  uniform vec2 uRes;
+  uniform float uUseAgX;
+
+  out vec4 fragColor;
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  vec3 agxDefaultContrastApprox(vec3 x) {
+    vec3 x2 = x * x; vec3 x4 = x2 * x2;
+    return + 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4
+           - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
+  }
+
+  vec3 agxToneMap(vec3 val) {
+    const mat3 agx_mat = mat3(
+      0.842479062253094, 0.0423282422610123, 0.0423756549057051,
+      0.0784335999999992, 0.878468636469772, 0.0784336,
+      0.0792237451477643, 0.0791661274605434, 0.879142973793104
+    );
+    const mat3 agx_mat_inv = mat3(
+      1.19687900512017, -0.0528968517574562, -0.0529716355144438,
+      -0.0980208811401368, 1.15190312990417, -0.0980434501171241,
+      -0.0990297440797205, -0.0989611768448433, 1.15107367264116
+    );
+    const float min_ev = -12.47393;
+    const float max_ev = 4.026069;
+    val = agx_mat * max(val, vec3(1e-6));
+    val = clamp(log2(val), min_ev, max_ev);
+    val = (val - min_ev) / (max_ev - min_ev);
+    val = agxDefaultContrastApprox(val);
+    val = agx_mat_inv * val;
+    // Filmic S-curve punch + saturation retention (deep blacks, glowing golden highlights!)
+    val = pow(clamp(val, 0.0, 1.0), vec3(1.08));
+    vec3 luma = vec3(dot(val, vec3(0.2126, 0.7152, 0.0722)));
+    val = mix(luma, val, 1.18);
+    return clamp(val, 0.0, 1.0);
+  }
+
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uRes;
+    vec2 uvNorm = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+    vec2 texel = 1.0 / uRes;
+
+    vec3 col = texture(uSceneTex, uv).rgb;
+    if (uUseAgX > 0.5) {
+      const float GOLDEN = 2.39996323;
+      float ang0 = hash12(gl_FragCoord.xy) * 6.2831853;
+      vec3 bloom = vec3(0.0);
+      for (int k = 0; k < 12; k++) {
+        float r = (3.0 + float(k) * 2.6);
+        float a = ang0 + float(k) * GOLDEN;
+        vec3 s = texture(uSceneTex, clamp(uv + vec2(cos(a), sin(a)) * r * texel, vec2(0.001), vec2(0.999))).rgb;
+        float lum = dot(s, vec3(0.2126, 0.7152, 0.0722));
+        bloom += max(s - vec3(1.3), vec3(0.0)) / (1.0 + lum * 0.18);
+      }
+      col += bloom * (0.036 / 12.0);
+      col *= clamp(1.0 - 0.24 * dot(uvNorm * 0.82, uvNorm * 0.82), 0.58, 1.0);
+    }
+
+    col *= 1.05;
+    if (uUseAgX > 0.5) col = agxToneMap(col);
+    else col = clamp(col, 0.0, 1.0);
+
+    if (uUseAgX > 0.5) {
+      float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      float tri = (hash12(gl_FragCoord.xy + vec2(17.3, 41.9)) - 0.5) + (hash12(gl_FragCoord.xy + vec2(91.7, 13.1)) - 0.5);
+      col = clamp(col + tri * (0.005 + 0.009 * sqrt(max(luma, 0.0))), 0.0, 1.0);
+    }
+
+    vec3 srgb = mix(col * 12.92, 1.055 * pow(max(col, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), col));
+    fragColor = vec4(srgb, 1.0);
+  }`;
+
+  function buildProgram(vs, fs) {
+    const p = gl.createProgram();
+    const s1 = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(s1, vs); gl.compileShader(s1);
+    if (!gl.getShaderParameter(s1, gl.COMPILE_STATUS)) throw new Error('VS: ' + gl.getShaderInfoLog(s1));
+    const s2 = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(s2, fs); gl.compileShader(s2);
+    if (!gl.getShaderParameter(s2, gl.COMPILE_STATUS)) throw new Error('FS: ' + gl.getShaderInfoLog(s2));
+    gl.attachShader(p, s1); gl.attachShader(p, s2); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('LINK: ' + gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  const progCache = [null, null];
+  const uniformCache = [null, null];
+  const UNAMES = ['uRes','uSunAngles','uMieScale','uFullPhysics','uUseOzone','uUseAerial','uUseStrata','uUseBounce','uUseClouds','uMarchSteps','uShadowSteps'];
+  function getSceneProg(biome) {
+    if (!progCache[biome]) {
+      const p = buildProgram(vsSrc, makeSceneFS(biome));
+      const u = {};
+      UNAMES.forEach(n => u[n] = gl.getUniformLocation(p, n));
+      progCache[biome] = p;
+      uniformCache[biome] = u;
+    }
+    return { prog: progCache[biome], U: uniformCache[biome] };
+  }
+
+  const progPost = buildProgram(vsSrc, fsPostSrc);
+  const UP = {};
+  ['uSceneTex','uRes','uUseAgX'].forEach(n => UP[n] = gl.getUniformLocation(progPost, n));
+
+  let fbo = null, fboTex = null, fboW = 0, fboH = 0;
+  function ensureFBO(w, h) {
+    if (fbo && fboW === w && fboH === h) return;
+    if (fbo) gl.deleteFramebuffer(fbo);
+    if (fboTex) gl.deleteTexture(fboTex);
+    fboTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, hasFloatFBO ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, hasFloatFBO ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    fboW = w; fboH = h;
+  }
+
+  // Dramatic side-raking golden hour default (az=58 deg, el=6.5 deg -> fiery sunlit left canyon wall + deep sapphire shadow right!)
+  const state = {
+    biome: 0, fullPhysics: 1,
+    ozone: 1, aerial: 1, strata: 1, bounce: 1, clouds: 1, agx: 1,
+    elDeg: 6.5, azDeg: 58, mie: 0.85, hudVisible: true
+  };
+
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('biome') === 'alps') { state.biome = 1; state.elDeg = 2.0; state.azDeg = -64; state.mie = 0.65; }
+  if (qp.get('mode') === 'naive') {
+    state.fullPhysics = 0; state.ozone = 0; state.aerial = 0;
+    state.strata = 0; state.bounce = 0; state.clouds = 0; state.agx = 0;
+  }
+  if (qp.get('ozone') === '0') state.ozone = 0;
+  if (qp.get('el')) state.elDeg = parseFloat(qp.get('el'));
+  if (qp.get('az')) state.azDeg = parseFloat(qp.get('az'));
+  if (qp.get('hud') === '0') state.hudVisible = false;
+
+  const $ = id => document.getElementById(id);
+  function syncUI() {
+    $('btn-full').className = state.fullPhysics ? 'active' : '';
+    $('btn-naive').className = !state.fullPhysics ? 'active' : '';
+    $('btn-canyon').className = state.biome === 0 ? 'active-warm' : '';
+    $('btn-alps').className = state.biome === 1 ? 'active-warm' : '';
+    $('chk-ozone').checked = !!state.ozone;
+    $('chk-aerial').checked = !!state.aerial;
+    $('chk-strata').checked = !!state.strata;
+    $('chk-bounce').checked = !!state.bounce;
+    $('chk-clouds').checked = !!state.clouds;
+    $('chk-agx').checked = !!state.agx;
+    $('rng-el').value = Math.round(state.elDeg * 10); $('val-el').textContent = `${state.elDeg.toFixed(1)}°`;
+    $('rng-az').value = Math.round(state.azDeg); $('val-az').textContent = `${Math.round(state.azDeg)}°`;
+    $('rng-mie').value = Math.round(state.mie * 100); $('val-mie').textContent = `${state.mie.toFixed(2)}×`;
+    $('hud').classList.toggle('hidden', !state.hudVisible);
+    $('pill').classList.toggle('hidden', !state.hudVisible);
+  }
+
+  let dirty = true;
+  function render() {
+    if (!dirty) return;
+    dirty = false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(window.innerWidth * dpr);
+    const h = Math.floor(window.innerHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    ensureFBO(w, h);
+
+    const { prog, U } = getSceneProg(state.biome);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(prog);
+    gl.uniform2f(U.uRes, w, h);
+    gl.uniform2f(U.uSunAngles, state.azDeg * Math.PI / 180, state.elDeg * Math.PI / 180);
+    gl.uniform1f(U.uMieScale, state.mie);
+    gl.uniform1i(U.uFullPhysics, state.fullPhysics);
+    gl.uniform1f(U.uUseOzone, state.ozone);
+    gl.uniform1f(U.uUseAerial, state.aerial);
+    gl.uniform1f(U.uUseStrata, state.strata);
+    gl.uniform1f(U.uUseBounce, state.bounce);
+    gl.uniform1f(U.uUseClouds, state.clouds);
+    gl.uniform1i(U.uMarchSteps, 230);
+    gl.uniform1i(U.uShadowSteps, 34);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(progPost);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.uniform1i(UP.uSceneTex, 0);
+    gl.uniform2f(UP.uRes, w, h);
+    gl.uniform1f(UP.uUseAgX, state.agx);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function requestRender() { dirty = true; requestAnimationFrame(render); }
+
+  $('btn-full').onclick = () => {
+    state.fullPhysics = 1; state.ozone = 1; state.aerial = 1;
+    state.strata = 1; state.bounce = 1; state.clouds = 1; state.agx = 1;
+    syncUI(); requestRender();
+  };
+  $('btn-naive').onclick = () => {
+    state.fullPhysics = 0; state.ozone = 0; state.aerial = 0;
+    state.strata = 0; state.bounce = 0; state.clouds = 0; state.agx = 0;
+    syncUI(); requestRender();
+  };
+  $('btn-canyon').onclick = () => { state.biome = 0; state.elDeg = 6.5; state.azDeg = 58; state.mie = 0.85; syncUI(); requestRender(); };
+  $('btn-alps').onclick = () => { state.biome = 1; state.elDeg = 2.0; state.azDeg = -64; state.mie = 0.65; syncUI(); requestRender(); };
+  [['chk-ozone','ozone'],['chk-aerial','aerial'],['chk-strata','strata'],
+   ['chk-bounce','bounce'],['chk-clouds','clouds'],['chk-agx','agx']].forEach(([id, key]) => {
+    $(id).onchange = e => { state[key] = e.target.checked ? 1 : 0; requestRender(); };
+  });
+  $('rng-el').oninput = e => { state.elDeg = parseFloat(e.target.value) / 10; syncUI(); requestRender(); };
+  $('rng-az').oninput = e => { state.azDeg = parseFloat(e.target.value); syncUI(); requestRender(); };
+  $('rng-mie').oninput = e => { state.mie = parseFloat(e.target.value) / 100; syncUI(); requestRender(); };
+
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    state.azDeg = Math.max(-120, Math.min(120, state.azDeg + (e.clientX - lastX) * 0.28));
+    state.elDeg = Math.max(-2.0, Math.min(32.0, state.elDeg - (e.clientY - lastY) * 0.10));
+    lastX = e.clientX; lastY = e.clientY;
+    syncUI(); requestRender();
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'h') { state.hudVisible = !state.hudVisible; syncUI(); }
+  });
+  window.addEventListener('resize', requestRender);
+
+  syncUI();
+  render();
+})();
+</script>
+</body>
+</html>
