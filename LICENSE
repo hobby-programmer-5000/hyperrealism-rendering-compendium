@@ -1,0 +1,14 @@
+Dual License Notice
+===================
+
+This repository uses two licenses matched to asset type:
+
+1. Code, Shaders, Scripts, HTML Portals, and Agent Skill CLI:
+   Licensed under the MIT License. See `LICENSE-MIT` for full terms.
+   Applies to `studies/*.py`, `skill/`, `docs/**/*.html`, and all GLSL/Python/JS code.
+
+2. Research Guide, Verification Reports, Rendered Plates, and Video Animations:
+   Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+   See `LICENSE-CC-BY-4.0` for terms and attribution guidelines.
+   Applies to `docs/guide/`, `docs/studies/plates/*.png`, `docs/studies/videos/*.mp4`,
+   and markdown documentation.

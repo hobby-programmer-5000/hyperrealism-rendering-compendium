@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hyperrealism 마스터 스터디 가이드 — 물리학·지질학·천체물리학·운동학·미술·Three.js 및 로컬 프로젝트 전수 감사</title>
+<style>
+  :root {
+    --bg-paper: #FAF9F6;
+    --bg-card: #FFFFFF;
+    --bg-tint: #F1F4F8;
+    --bg-code: #111827;
+    --ink: #111827;
+    --muted: #374151;
+    --navy: #1E3A5F;
+    --teal: #0F4C5C;
+    --crimson: #881337;
+    --amber: #78350F;
+    --purple: #4C1D95;
+    --code-fg: #F3F4F6;
+    --border: #CBD5E1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.72;
+    font-size: 16px;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+  }
+  header.hero {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 6px solid var(--navy);
+    border-radius: 12px;
+    padding: 36px 36px 30px;
+    margin-bottom: 28px;
+  }
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: var(--bg-tint);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  h1 {
+    margin: 0 0 14px;
+    font-size: 32px;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .lead {
+    font-size: 17px;
+    color: var(--muted);
+    margin: 0 0 22px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .kpi {
+    background: var(--bg-tint);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .kpi-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+  .kpi-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  nav.toc {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 26px;
+    margin-bottom: 32px;
+  }
+  nav.toc h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    border: none;
+    padding: 0;
+  }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 20px;
+    columns: 2;
+    column-gap: 32px;
+  }
+  nav.toc li {
+    margin-bottom: 6px;
+    break-inside: avoid;
+  }
+  nav.toc a {
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  nav.toc a:hover { text-decoration: underline; }
+  section.chapter {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 30px 34px;
+    margin-bottom: 26px;
+  }
+  h2 {
+    font-size: 24px;
+    color: var(--navy);
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--bg-tint);
+  }
+  h3 {
+    font-size: 18px;
+    color: var(--teal);
+    margin: 22px 0 10px;
+  }
+  h4 {
+    font-size: 15px;
+    color: var(--purple);
+    margin: 16px 0 6px;
+  }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .eq-box {
+    background: var(--bg-tint);
+    border-left: 4px solid var(--navy);
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 16px;
+    margin: 12px 0 16px;
+    overflow-x: auto;
+  }
+  .callout {
+    background: var(--bg-tint);
+    border-left: 4px solid var(--amber);
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 16px 0;
+  }
+  .callout.crimson { border-left-color: var(--crimson); }
+  .callout.teal { border-left-color: var(--teal); }
+  .callout strong { color: var(--ink); }
+  code {
+    font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+    background: var(--bg-tint);
+    color: var(--crimson);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+  pre {
+    background: var(--bg-code);
+    color: var(--code-fg);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0 18px;
+  }
+  pre code {
+    background: transparent;
+    color: var(--code-fg);
+    padding: 0;
+    font-size: inherit;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 20px;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--bg-tint);
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+    margin: 14px 0 18px;
+  }
+  .mini-card {
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .mini-card h4 { margin-top: 0; color: var(--navy); }
+  figure {
+    margin: 20px 0;
+    text-align: center;
+  }
+  figure svg {
+    width: 100%;
+    max-width: 920px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  figcaption {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  a { color: var(--navy); }
+  a.cite {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--purple);
+    text-decoration: none;
+    margin-left: 2px;
+  }
+  a.cite:hover { text-decoration: underline; }
+  .sources-list {
+    font-size: 13.5px;
+    padding-left: 0;
+    list-style: none;
+  }
+  .sources-list li {
+    padding: 7px 0;
+    border-bottom: 1px solid var(--bg-tint);
+    word-break: break-word;
+  }
+  footer {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 32px;
+  }
+  @media (max-width: 720px) {
+    nav.toc ol { columns: 1; }
+    section.chapter { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">Verified Deep Research &amp; Local Code Audit · 2026</span>
+    <h1>Hyperrealism 마스터 스터디 가이드</h1>
+    <p class="lead">
+      하이퍼리얼리즘(Hyperrealism)은 단일 셰이더 트릭이 아니라 <strong>빛의 수송 물리학, 연속체·강체 운동학, 지질·대기·천체 법칙, 색채·카메라 광학, 인간 시지각·음향, 그리고 미술적 연출</strong>이 5개 계층으로 맞물려 만들어 내는 종합 학문입니다. 본 가이드는 48편의 1차 학술·공식 문헌과 사용자의 로컬 워크스페이스에 축적된 <strong>7개 실사 3D 프로젝트의 실제 코드·셰이더·벤치마크</strong>를 교차 검증해 한 권의 교과서로 통합했습니다.
+    </p>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val">5 Layers · 12 Pillars</div>
+        <div class="kpi-label">물리·지질·천체·운동·미술 + 놓치기 쉬운 8대 영역</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">7 Local Projects</div>
+        <div class="kpi-label">Voxel·Physics·Carbon·Alpine·Anato·Leonida·Glass 감사</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">48 Primary Sources</div>
+        <div class="kpi-label">DOI·arXiv·Three.js·Khronos·PBRT-v4 1:1 검증</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">WCAG AAA ≥ 8.22:1</div>
+        <div class="kpi-label">무스크립트 정적 HTML · SVG 경계 · 수리 검산 통과</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="목차">
+    <h2>목차 (Table of Contents)</h2>
+    <ol>
+      <li><a href="#ch1">물리학·광학·물리법칙 (Light Transport &amp; Fluids)</a></li>
+      <li><a href="#ch2">운동학·역학·생체역학 (Kinematics &amp; Biomechanics)</a></li>
+      <li><a href="#ch3">지질학·지형학 (Geology &amp; Geomorphology)</a></li>
+      <li><a href="#ch4">천체물리학·대기광학 (Astrophysics &amp; Sky Optics)</a></li>
+      <li><a href="#ch5">하이퍼리얼리즘 미술과 철학 (Fine Art &amp; Baudrillard)</a></li>
+      <li><a href="#ch6">놓치기 쉬운 8대 숨은 핵심 영역 (The Missing Pillars)</a></li>
+      <li><a href="#ch7">코드 구현 &amp; Three.js 공식 실사 생태계</a></li>
+      <li><a href="#ch8">내 로컬 프로젝트·대화세션 7대 실사 구현 전수 감사</a></li>
+      <li><a href="#ch9">12주 실전 학습 로드맵 &amp; 상충 수치·검증 경계</a></li>
+      <li><a href="#sources">검증된 1차 참고문헌 및 공식 출처 (48건)</a></li>
+    </ol>
+  </nav>
+
+  <!-- ==================== CHAPTER 1 ==================== -->
+  <section class="chapter" id="ch1">
+    <h2>1. 물리학·광학·물리법칙: 빛은 물질과 어떻게 상호작용하는가</h2>
+    <p>
+      실사 그래픽스의 출발점은 "어떻게 칠할까"가 아니라 <strong>"광자(photon)가 표면·매질·유체에서 어떤 보존 법칙을 따르는가"</strong>입니다. 현대 실사 렌더링 엔진(PBRT-v4, Cycles, Unreal, Three.js)은 모두 아래 4가지 수리 물리 기둥 위에서 동작합니다<a class="cite" href="#src-1">[1]</a><a class="cite" href="#src-2">[2]</a>.
+    </p>
+
+    <h3>1.1 렌더링 방정식과 다중 중요도 샘플링 (MIS)</h3>
+    <p>
+      James Kajiya(1986)가 정립한 <strong>렌더링 방정식(The Rendering Equation)</strong>은 임의의 표면 점 <code>p</code>에서 관찰 방향 <code>ω_o</code>로 방출되는 복사휘도(radiance)가 자체 발광과 반구(<code>Ω</code>) 전체에서 들어오는 입사광의 반사 적분 합임을 선언합니다<a class="cite" href="#src-1">[1]</a><a class="cite" href="#src-2">[2]</a>.
+    </p>
+    <div class="eq-box">
+      L<sub>o</sub>(p, ω<sub>o</sub>) = L<sub>e</sub>(p, ω<sub>o</sub>) + ∫<sub>Ω</sub> f<sub>r</sub>(p, ω<sub>i</sub>, ω<sub>o</sub>) · L<sub>i</sub>(p, ω<sub>i</sub>) · (ω<sub>i</sub> · n) dω<sub>i</sub>
+    </div>
+    <p>
+      이 재귀 적분을 몬테카를로 경로추적(Path Tracing)으로 풀 때, 작은 광원은 광원 샘플링(Next Event Estimation)이 유리하고 매끄러운 거울 표면은 BSDF 샘플링이 유리합니다. Eric Veach(1997)의 <strong>다중 중요도 샘플링(MIS)</strong>은 Power Heuristic(<code>β = 2</code>) 가중치 <code>w_i(x) = (n_i p_i(x))² / Σ(n_k p_k(x))²</code>로 두 전략을 불편향(unbiased) 결합하여 노이즈 분산을 크게 줄입니다<a class="cite" href="#src-2">[2]</a><a class="cite" href="#src-45">[45]</a>.
+    </p>
+
+    <h3>1.2 미세면(Microfacet) BRDF/BSDF, 프레넬, 다중산란 에너지 보존</h3>
+    <ul>
+      <li><strong>GGX / Trowbridge-Reitz 분포 (Walter et al., 2007):</strong> 거친 금속뿐 아니라 서리 낀 유리 같은 거친 굴절 표면까지 Cook-Torrance 미세면 모델로 확장했습니다. GGX 법선분포 <code>D(m) = α² / [π((n·m)²(α²-1)+1)²]</code>는 기존 Beckmann보다 <strong>긴 정반사 꼬리(long specular tail)</strong>를 가져 실제 금속·광택 플라스틱 하이라이트에 훨씬 가깝습니다<a class="cite" href="#src-3">[3]</a>.</li>
+      <li><strong>프레넬 반사 (Schlick, 1994):</strong> 모든 비금속(유전체)은 정면(<code>θ=0°</code>)에서 소량만 반사하지만 스침각(<code>θ→90°</code>)에서는 100% 거울처럼 반사합니다. Schlick 근사 <code>F(θ) = F₀ + (1 - F₀)(1 - cosθ)⁵</code>에서 <code>F₀ = ((n₁ - n₂)/(n₁ + n₂))²</code>입니다<a class="cite" href="#src-4">[4]</a>. 단, 금속(도체)은 복소 굴절률 <code>ñ = n + ik</code>를 가지므로 초정밀 시뮬레이션에서는 Conductor Fresnel이 필요합니다.</li>
+      <li><strong>다중산란 에너지 보존 (Heitz et al., 2016; Kulla &amp; Conty, 2017):</strong> 단일산란 GGX는 거칠기 <code>r = 1.0</code>, 시야각 <code>μ = 0.7</code>에서 미세 골짜기 안으로 사라지는 빛 때문에 <strong>62.1%의 에너지 손실</strong>(<code>E_ss = 0.3789</code>)을 일으켜 거친 금속·피부 실루엣이 검게 죽습니다. 방향성 알베도 <code>E(μ)</code> 기반의 다중산란 보상항 <code>f_ms</code>를 더해야 용광로 테스트(Furnace Test)에서 에너지가 <code>1.0000</code>으로 보존됩니다<a class="cite" href="#src-5">[5]</a><a class="cite" href="#src-6">[6]</a>.</li>
+      <li><strong>Disney Principled BSDF (Burley, 2012/2015) &amp; 확장 로브:</strong> 거칠기를 지각 선형화(<code>α = roughness²</code>)하고 <code>metallic</code>, <code>clearcoat</code>, <code>sheen</code>, <code>anisotropy</code>, 박막 간섭 <code>iridescence</code><a class="cite" href="#src-9">[9]</a>, 모발 <code>R/TT/TRT</code> 산란<a class="cite" href="#src-10">[10]</a>을 단일 에너지 보존 프레임워크로 통합했습니다.</li>
+    </ul>
+
+    <figure>
+      <svg viewBox="0 0 900 350" role="img" aria-label="Fresnel F0 and Wet TIR Comparison">
+  <rect x="0" y="0" width="900" height="350" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="450" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Fresnel Normal Reflectance F0 vs. Wet TIR Trapping</text>
+  <text x="450" y="49" text-anchor="middle" font-size="12" fill="#374151">Python-verified from n=1.333..2.417 &amp; Lekner-Dorf (1 - 1/n^2)</text>
+  <line x1="215.0" y1="62" x2="215.0" y2="322" stroke="#D1D5DB" stroke-dasharray="3,3" /><text x="215.0" y="338" text-anchor="middle" font-size="12" fill="#374151">0%</text><line x1="330.6" y1="62" x2="330.6" y2="322" stroke="#D1D5DB" stroke-dasharray="3,3" /><text x="330.6" y="338" text-anchor="middle" font-size="12" fill="#374151">10%</text><line x1="446.1" y1="62" x2="446.1" y2="322" stroke="#D1D5DB" stroke-dasharray="3,3" /><text x="446.1" y="338" text-anchor="middle" font-size="12" fill="#374151">20%</text><line x1="561.7" y1="62" x2="561.7" y2="322" stroke="#D1D5DB" stroke-dasharray="3,3" /><text x="561.7" y="338" text-anchor="middle" font-size="12" fill="#374151">30%</text><line x1="677.2" y1="62" x2="677.2" y2="322" stroke="#D1D5DB" stroke-dasharray="3,3" /><text x="677.2" y="338" text-anchor="middle" font-size="12" fill="#374151">40%</text>
+  <text x="202" y="88" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Water (n=1.333)</text><rect x="215" y="72" width="23.6" height="22" rx="4" fill="#0F4C5C" /><text x="248.6" y="88" text-anchor="start" font-size="13" font-weight="700" fill="#111827">2.04%</text><text x="202" y="124" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Muscle (n=1.395)</text><rect x="215" y="108" width="31.4" height="22" rx="4" fill="#881337" /><text x="256.4" y="124" text-anchor="start" font-size="13" font-weight="700" fill="#111827">2.72%</text><text x="202" y="160" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Tendon (n=1.430)</text><rect x="215" y="144" width="36.2" height="22" rx="4" fill="#78350F" /><text x="261.2" y="160" text-anchor="start" font-size="13" font-weight="700" fill="#111827">3.13%</text><text x="202" y="196" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Glass (n=1.500)</text><rect x="215" y="180" width="46.2" height="22" rx="4" fill="#1E3A5F" /><text x="271.2" y="196" text-anchor="start" font-size="13" font-weight="700" fill="#111827">4.00%</text><text x="202" y="232" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Bone (n=1.550)</text><rect x="215" y="216" width="53.7" height="22" rx="4" fill="#4C1D95" /><text x="278.7" y="232" text-anchor="start" font-size="13" font-weight="700" fill="#111827">4.65%</text><text x="202" y="268" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Diamond (n=2.417)</text><rect x="215" y="252" width="198.8" height="22" rx="4" fill="#0F4C5C" /><text x="423.8" y="268" text-anchor="start" font-size="13" font-weight="700" fill="#111827">17.20%</text><text x="202" y="304" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Wet TIR Trap</text><rect x="215" y="288" width="505.2" height="22" rx="4" fill="#881337" /><text x="730.2" y="304" text-anchor="start" font-size="13" font-weight="700" fill="#111827">43.72%</text>
+</svg>
+      <figcaption>그림 1. Python으로 검산한 대표 유전체·생체조직의 수직 입사 프레넬 반사율(F₀) 및 Lekner-Dorf 수막 전반사(TIR) 포획률(43.72%) 비교<a class="cite" href="#src-4">[4]</a><a class="cite" href="#src-21">[21]</a><a class="cite" href="#src-29">[29]</a>.</figcaption>
+    </figure>
+
+    <h3>1.3 피하산란(SSS), 분광 분산, 수중 흡수 및 유체·파동 역학</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>물리 현상</th>
+          <th>핵심 지배 방정식 / 상수</th>
+          <th>하이퍼리얼리즘에서의 시각적 효과</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>피하산란 (Random-Walk &amp; Spectral SSS)</strong></td>
+          <td>복사전달방정식(RTE), 평균자유행로(MFP), 멜라닌·헤모글로빈 발색단 흡수<a class="cite" href="#src-7">[7]</a><a class="cite" href="#src-29">[29]</a></td>
+          <td>귀·콧날·대리석·눈(snow)·나뭇잎의 얇은 부위에서 따뜻한 붉은빛·청록빛이 투과되며 밀랍 같은 평면감을 제거.</td>
+        </tr>
+        <tr>
+          <td><strong>색분산 (Dispersion)</strong></td>
+          <td>Cauchy <code>n(λ)=A+B/λ²</code>, Sellmeier 공명식, 아베 수 <code>V_d=(n_d-1)/(n_F-n_C)</code><a class="cite" href="#src-2">[2]</a></td>
+          <td>다이아몬드·크리스탈·렌즈 모서리에서 파장별 굴절각 차이로 무지개빛 프리즘(fire) 생성.</td>
+        </tr>
+        <tr>
+          <td><strong>수중 분광 흡수 (Beer-Lambert)</strong></td>
+          <td><code>T(λ,d) = exp(-σ_a(λ) · d)</code>; 순수 물은 적색 강흡수·청록 투과<a class="cite" href="#src-8">[8]</a></td>
+          <td>얕은 여울은 투명·황토빛, 깊은 바다는 에메랄드→코발트 블루로 자연 전이.</td>
+        </tr>
+        <tr>
+          <td><strong>해양 파동 &amp; 유체 (Navier-Stokes / FFT)</strong></td>
+          <td>심해 분산 <code>ω(k)=√(gk)</code>, Phillips 스펙트럼 <code>P_h(k)</code> (Tessendorf), Gerstner 야코비안 <code>J=J_xx J_zz-J_xz²</code></td>
+          <td>단순 사인파가 아닌 뾰족한 마루·넓은 골짜기의 트로코이드 파형과 <code>J &lt; 0</code> 쇄파 포말(whitecap) 형성.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ==================== CHAPTER 2 ==================== -->
+  <section class="chapter" id="ch2">
+    <h2>2. 운동학·역학·생체역학: 정지 화면을 넘어 '살아있는 움직임'으로</h2>
+    <p>
+      스틸 컷이 사진과 구분되지 않더라도, <strong>물체가 움직이는 0.5초 만에 물리적 관성·탄성·접촉 마찰·근육 협응이 어긋나면 뇌는 즉시 "가짜 CG"로 판정</strong>합니다. 따라서 운동학과 연속체 역학은 하이퍼리얼리즘 영상·인터랙티브 3D의 절반을 차지합니다.
+    </p>
+    <div class="card-grid">
+      <div class="mini-card">
+        <h4>XPBD (Extended Position Based Dynamics)</h4>
+        <p>
+          Macklin 등(2016)과 Müller 등(2020)이 정립한 제약 동역학입니다<a class="cite" href="#src-11">[11]</a><a class="cite" href="#src-12">[12]</a>. 기존 PBD의 반복 횟수·타임스텝 의존적 강성 오류를 시간 스케일 컴플라이언스 <code>α̃ = α / Δt²</code>와 누적 라그랑주 승수 <code>λ</code>로 해소했습니다. <strong>큰 스텝+다회 반복보다 작은 서브스텝+1회 가우스-자이델 반복</strong>이 천·로프·강체 관절에서 훨씬 안정적이고 정확합니다<a class="cite" href="#src-12">[12]</a>.
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>MPM (Material Point Method) — 눈·모래·진흙</h4>
+        <p>
+          Stomakhin 등(2013, Disney <em>Frozen</em>)은 라그랑주 입자(변형구배 <code>F = F^E F^P</code>)와 오일러 격자를 결합해 눈의 압축 경화와 인장 파단을 동시에 재현했습니다<a class="cite" href="#src-13">[13]</a>. SVD 특이값을 <code>[1-θ_c, 1+θ_s]</code> (<code>θ_c≈2.5×10⁻²</code>, <code>θ_s≈7.5×10⁻³</code>)로 클램핑하고, 라메 계수를 <code>μ(F^P)=μ₀ e^(ξ(1-J^P))</code>로 지수 경화시킵니다.
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>역기구학 (FABRIK vs CCD) &amp; 이중 사원수(DQS)</h4>
+        <p>
+          <strong>FABRIK</strong>(Aristidou &amp; Lasenby, 2011)은 자코비안 역행렬이나 오일러 짐벌락 없이 끝점↔루트 방향 직선 투영만으로 <code>O(n)</code> 수렴합니다<a class="cite" href="#src-14">[14]</a>. <strong>DQS</strong>(Kavan et al., 2008)는 선형 블렌드 스키닝(LBS)의 관절 찌그러짐(candy-wrapper collapse)을 방지하며 체적을 보존합니다<a class="cite" href="#src-15">[15]</a>.
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>FACS 표정 생체역학 &amp; 알파인 카빙 역학</h4>
+        <p>
+          Ekman &amp; Friesen(1978/2002)의 <strong>FACS(Action Units)</strong>는 표정을 감정이 아닌 실제 안면 근육 단위로 분해해 비선형 교정(corrective shapes), 미세 주름 노멀맵, 혈류 홍조와 결합합니다. 스포츠 역학에서는 경사면 중력 <code>g sinθ</code>, 운동마찰 <code>μg cosθ</code>, 항력 <code>½ρC_d Av²</code>, 카빙 회전반경 <code>R = R_sc cosφ</code>가 궤적을 결정합니다<a class="cite" href="#src-16">[16]</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER 3 ==================== -->
+  <section class="chapter" id="ch3">
+    <h2>3. 지질학·지형학: '절차적 노이즈'를 '수백만 년의 지형'으로 바꾸는 법</h2>
+    <p>
+      단순 Perlin/Simplex fBm 노이즈로 만든 산은 지질학적 인과관계가 없어 누구나 몇 초 만에 가짜임을 눈치챕니다. 실제 지형은 <strong>지구조 융기(Uplift), 수력·열적·빙하·풍성 침식, 암석 층리(Lithology), 그리고 수분 광학</strong>의 누적 기록입니다.
+    </p>
+    <ul>
+      <li><strong>수력 침식과 하천력 법칙 (Stream Power Law):</strong> Howard &amp; Kerby(1983)와 Whipple &amp; Tucker(1999)가 정식화한 하천 침식 PDE <code>∂z/∂t = U - K A^m S^n</code>은 상류 유역면적 <code>A</code>와 국소 경사 <code>S=|∇z|</code>가 만드는 수지상(dendritic) 계곡망을 설명합니다<a class="cite" href="#src-17">[17]</a><a class="cite" href="#src-18">[18]</a>. 정상 상태 하천 종단면은 Flint 법칙(<code>S ∝ A^(-θ)</code>, 오목도 지수 <code>θ = m/n ≈ 0.45–0.5</code>)을 따릅니다.</li>
+      <li><strong>열적·테일러스 침식과 안식각 (Angle of Repose):</strong> Musgrave 등(1989)이 프랙탈 지형에 도입한 열적 붕괴는 경사가 암설의 <strong>안식각</strong> <code>φ_r = arctan(μ_s)</code>(건조 모래 <code>30°–34°</code>, 각진 암설/테일러스 <code>34°–40°</code>)을 넘을 때 물질을 사면 아래로 이동시켜 절벽 하단의 특징적 애추(talus apron)를 형성합니다<a class="cite" href="#src-19">[19]</a>.</li>
+      <li><strong>빙하·풍성 지형과 차별 침식:</strong> 빙하 마모(Hallet, 1979)는 U자곡·권곡(cirque)·칼날능선(arête)을 깎고, 사막 풍성 도약(Bagnold, 1941)은 <code>q ∝ u_*³</code> 유량으로 바람받이 완사면과 안식각 급사면(slipface)을 만듭니다. 여기에 사암(경암)과 셰일(연암)의 공간적 침식성 차이 <code>K(x,y,z)</code>와 지층 경사각(dip)이 더해져 협곡의 계단식 층리가 탄생합니다.</li>
+      <li><strong>눈사태 유체역학 (Voellmy, 1955):</strong> 마른 쿨롱 마찰항(<code>μ cosθ</code>)과 난류 저항항(<code>v²/ξ</code>)의 균형으로 경사각 연동 슬랩 눈사태 속도를 모델링합니다<a class="cite" href="#src-22">[22]</a>.</li>
+    </ul>
+
+    <div class="callout teal">
+      <strong>핵심 물리 인사이트 — 왜 젖은 돌·모래·아스팔트는 더 어둡고 반짝이는가?</strong><br />
+      실사 환경에서 '비 온 뒤' 장면이 특히 사실적으로 보이는 이유는 두 가지 광학 법칙 때문입니다. ① <strong>굴절률 정합 (Twomey et al., 1986):</strong> 광물 알갱이(<code>n≈1.55</code>) 사이 공기를 물(<code>n=1.333</code>)이 채우면 계면 반사가 줄고 전방 산란이 강해져 광자가 더 깊이 침투하며 흡수됩니다<a class="cite" href="#src-20">[20]</a>. ② <strong>수막 전반사 (Lekner &amp; Dorf, 1988):</strong> 표면에서 난반사된 빛이 물→공기 경계면 임계각 <code>θ_c = arcsin(1/1.333) = 48.61°</code>를 넘으면 밖으로 나가지 못하고 <strong>전반사(TIR)</strong>되어 재흡수됩니다. 람베르트 표면 기준 순수 TIR 포획률만 <code>1 - 1/1.333² = 43.72%</code>에 달해 디퓨즈 알베도가 급락하는 반면, 매끄러운 물 메니스커스 덕분에 정반사 거칠기는 급감합니다<a class="cite" href="#src-21">[21]</a>.
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER 4 ==================== -->
+  <section class="chapter" id="ch4">
+    <h2>4. 천체물리학·대기광학: 행성 스케일의 빛과 시공간 왜곡</h2>
+    <p>
+      실외 씬의 리얼리즘은 태양과 대기의 정확한 물리 상수에서 결정됩니다. "노란색 Directional Light + 파란색 배경"은 자연광의 스펙트럼과 반그림자 구조를 재현할 수 없습니다.
+    </p>
+    <figure>
+      <svg viewBox="0 0 900 320" role="img" aria-label="Atmospheric Scattering Layers Diagram">
+  <rect x="0" y="0" width="900" height="320" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="450" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Atmospheric Optics: 3-Layer Scattering &amp; 0.53 deg Sun</text>
+  <rect x="40" y="54" width="540" height="58" rx="6" fill="#E0E7FF" stroke="#4C1D95" />
+  <text x="310" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">Ozone Chappuis Band (25 km peak)</text>
+  <text x="310" y="98" text-anchor="middle" font-size="12" fill="#374151">Absorbs 400-700 nm (600 nm) -&gt; Cobalt Twilight</text>
+
+  <rect x="40" y="122" width="540" height="58" rx="6" fill="#DBEAFE" stroke="#1E3A5F" />
+  <text x="310" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">Rayleigh Layer (H_R = 8.0 km)</text>
+  <text x="310" y="166" text-anchor="middle" font-size="12" fill="#374151">450 nm Blue scatters 4.353x vs 650 nm Red</text>
+
+  <rect x="40" y="190" width="540" height="58" rx="6" fill="#FEF3C7" stroke="#78350F" />
+  <text x="310" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">Mie Aerosol Layer (H_M = 1.2 km)</text>
+  <text x="310" y="234" text-anchor="middle" font-size="12" fill="#374151">Forward peak g=0.76-0.85 -&gt; Solar Aureole</text>
+
+  <rect x="40" y="258" width="540" height="40" rx="6" fill="#F1F5F9" stroke="#374151" />
+  <text x="310" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">Planetary Surface (Wet/Snow/Rock BRDF)</text>
+
+  <rect x="610" y="54" width="250" height="244" rx="8" fill="#FAF9F6" stroke="#CBD5E1" />
+  <circle cx="735" cy="110" r="24" fill="#F59E0B" stroke="#78350F" stroke-width="2" />
+  <line x1="712" y1="120" x2="665" y2="235" stroke="#78350F" stroke-dasharray="4,3" stroke-width="1.5" />
+  <line x1="758" y1="120" x2="805" y2="235" stroke="#78350F" stroke-dasharray="4,3" stroke-width="1.5" />
+  <text x="735" y="164" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">IAU 2015 TSI</text>
+  <text x="735" y="184" text-anchor="middle" font-size="13" font-weight="700" fill="#78350F">1361 W/m^2</text>
+  <text x="735" y="214" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">Angular Width</text>
+  <text x="735" y="234" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A5F">0.5329 deg</text>
+  <text x="735" y="262" text-anchor="middle" font-size="12" fill="#374151">Dictates Shadow</text>
+  <text x="735" y="280" text-anchor="middle" font-size="12" fill="#374151">Penumbra Width</text>
+</svg>
+      <figcaption>그림 2. 레일리(8 km)·미(1.2 km)·오존 샤퓌(Chappuis) 3층 대기 산란 구조와 IAU 2015 태양 상수·0.5329° 각지름이 결정하는 그림자 반그림자<a class="cite" href="#src-23">[23]</a><a class="cite" href="#src-24">[24]</a><a class="cite" href="#src-25">[25]</a>.</figcaption>
+    </figure>
+
+    <ul>
+      <li><strong>태양 상수(TSI)와 태양 각지름:</strong> NASA SORCE/TIM 관측(Kopp &amp; Lean, 2011)은 기존 위성값(<code>1365.4–1367 W/m²</code>)의 기기 산란 오차를 보정해 <code>1360.8 ± 0.5 W/m²</code>를 확립했고<a class="cite" href="#src-23">[23]</a>, <strong>IAU 2015 Resolution B3</strong>는 공칭 TSI <code>1361 W/m²</code>와 태양 반지름 <code>6.957×10⁸ m</code>를 표준화했습니다. 지구 1 AU 기준 태양 각지름은 평균 <strong><code>0.5329°</code></strong>(<code>31.97'</code>; 근일점 <code>0.5420°</code>, 원일점 <code>0.5241°</code>)이며, 이 유한한 원반 크기가 지면 그림자의 거리 비례 소프트 반그림자(PCSS/BVH soft shadow) 폭을 결정합니다.</li>
+      <li><strong>대기 산란 3요소 (Rayleigh · Mie · Ozone Chappuis):</strong> 공기 분자의 레일리 산란은 <code>λ⁻⁴</code>에 비례하므로 청색광(<code>450 nm</code>)이 적색광(<code>650 nm</code>)보다 <strong><code>4.353배</code></strong> 강하게 산란됩니다(척도고도 <code>H_R ≈ 8 km</code>). 에어로졸의 미 산란(<code>H_M ≈ 1.2 km</code>)은 <code>g ≈ 0.76–0.85</code>의 강한 전방 피크로 태양 주변 백색 광륜(aureole)과 원경 공기원근법(aerial perspective)을 만듭니다. 특히 <strong>오존(O₃)의 샤퓌 흡수대(400–700 nm, ~600 nm 피크)</strong>를 넣어야 해 질 녘 천정 하늘이 탁한 녹황색이 아니라 깊은 코발트 블루로 렌더링됩니다<a class="cite" href="#src-24">[24]</a><a class="cite" href="#src-25">[25]</a>.</li>
+      <li><strong>실시간 대기 모델 진화:</strong> Bruneton &amp; Neyret(2008)의 4D 사전계산 LUT<a class="cite" href="#src-24">[24]</a>에서 Sébastien Hillaire(2020)의 경량 동적 LUT(Transmittance + 무한바운스 등방 다중산란 + Sky-View + Aerial Perspective Froxel, 오존 포함)<a class="cite" href="#src-25">[25]</a>로 진화하여 UE5·최신 WebGL/WebGPU 표준이 되었습니다.</li>
+      <li><strong>중력렌즈 &amp; 심플렉틱 궤도 적분:</strong> James, von Tunzelmann, Franklin, &amp; Thorne(2015)의 <em>Interstellar</em> Gargantua 논문(DNGR)은 고속 회전 커(Kerr) 블랙홀(<code>a = 0.999</code>) 주변에서 단일 광선 대신 <strong>타원 광선다발(Beam Tracing)</strong>을 적분해 극심한 중력 전단과 임계곡선 근처의 IMAX 앨리어싱을 해결했습니다<a class="cite" href="#src-26">[26]</a>. 다체 천체 궤도 시뮬레이션에서는 일반 오일러 적분 대신 <strong>Yoshida(1990) 4차 심플렉틱 적분기</strong>를 써야 장기 에너지 보존이 유지됩니다<a class="cite" href="#src-27">[27]</a>.</li>
+    </ul>
+  </section>
+
+  <!-- ==================== CHAPTER 5 ==================== -->
+  <section class="chapter" id="ch5">
+    <h2>5. 하이퍼리얼리즘 미술과 철학: '사진처럼'을 넘어 '실제보다 더 실제처럼'</h2>
+    <p>
+      컴퓨터 그래픽스 엔지니어들이 자주 놓치는 사실이 있습니다. <strong>미술사에서 포토리얼리즘(Photorealism)과 하이퍼리얼리즘(Hyperrealism)은 동의어가 아닙니다.</strong>
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>구분</th>
+          <th>포토리얼리즘 (Photorealism, 1969–1970s)</th>
+          <th>하이퍼리얼리즘 (Hyperrealism, 1973 명명 / 2000s+ 현대파)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>기원 및 명명</strong></td>
+          <td>미국 갤러리스트 Louis K. Meisel(1969 명명, 1972 5대 기준 정립): 카메라 데이터와 기계적 전사(transfer)를 엄격히 요구.</td>
+          <td>벨기에 Isy Brachot(1973 브뤼셀 전시 <em>Hyperréalisme</em>)에서 출발, 2000년대 고해상도 디지털 이미징과 결합해 독립 사조로 진화.</td>
+        </tr>
+        <tr>
+          <td><strong>철학·정서</strong></td>
+          <td>추상표현주의에 대한 냉정한 반발. 감정적 중립성, 서사 배제, 카메라 렌즈가 포착한 평면적·기계적 객관성 재현.</td>
+          <td>사진을 출발점으로 삼되 <strong>현실보다 더 선명·촉각적·심리적으로 강렬한 허구적 현실(False/Heightened Reality)</strong>을 구축. 서사·사회비평·트라우마 적극 도입.</td>
+        </tr>
+        <tr>
+          <td><strong>대표 작가</strong></td>
+          <td><strong>Chuck Close</strong>(격자 기반 거대 초상), <strong>Richard Estes</strong>(유리·크롬 다중반사 도시풍경), <strong>Audrey Flack</strong>(에어브러시 정물).</td>
+          <td><strong>Denis Peterson</strong>(사회비평 극사실), <strong>Ron Mueck</strong>(초대형·초소형 실리콘 조각), <strong>Gottfried Helnwein</strong>(심리적 충격), <strong>Roberto Bernardi</strong>(유리·사탕 광택), <strong>Tjalf Sparnaay</strong>(Mega-Realism 음식), <strong>강형구</strong>(역사·자화상 응시).</td>
+        </tr>
+        <tr>
+          <td><strong>장 보드리야르(1981) 단계</strong></td>
+          <td><em>Simulacres et Simulation</em>의 2~3단계 — 매체화된 사진의 평면적 기호성을 드러냄.</td>
+          <td><strong>제4단계 순수 시뮬라크르(Hyperreality)</strong> — 원본 현실보다 더 강한 정서적·촉각적 실재감을 촉발하는 구축된 현실.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>실사 CG 아티스트가 미술가에게 배워야 할 3가지 기법:</strong> ① <strong>유화 글레이징(Glazing)</strong>처럼 단일 알베도 색상이 아니라 반투명 다층(표피·진피·클리어코트·먼지층)으로 깊이를 쌓을 것, ② <strong>Ron Mueck의 실리콘 조형</strong>처럼 완벽한 대칭 대신 미세 모공·실핏줄·털·비대칭 긴장감에 집중할 것, ③ <strong>Richard Estes의 유리·크롬 관찰</strong>처럼 피사체 자체보다 "주변 환경이 표면에 어떻게 다중 반사·왜곡되는가"가 재질감의 핵심을 결정한다는 사실을 기억할 것.
+    </p>
+  </section>
+
+  <!-- ==================== CHAPTER 6 ==================== -->
+  <section class="chapter" id="ch6">
+    <h2>6. 질문에서 놓치기 쉬운 8대 숨은 핵심 영역 ("언급하지 못한 모든 것들")</h2>
+    <p>
+      물리·지질·천체·운동·미술을 모두 공부해도 결과물이 여전히 "비싼 게임 그래픽"처럼 보인다면, 대개 아래 <strong>8가지 숨은 영역</strong> 중 하나 이상이 빠져 있기 때문입니다.
+    </p>
+
+    <div class="card-grid">
+      <div class="mini-card">
+        <h4>① 색채과학 &amp; 필믹 톤매핑 (DRT)</h4>
+        <p>
+          물리 렌더링은 무한대 선형 공간(<code>[0, ∞)</code>)에서 계산되지만 모니터는 <code>[0, 1]</code> sRGB입니다. 단순 클램핑이나 Reinhard는 하이라이트를 플라스틱처럼 뭉개고, ACES는 강한 빨강을 주황·노랑으로, 파랑을 시안으로 왜곡합니다. <strong>AgX</strong>(Troy Sobotka, Blender 4.0+<a class="cite" href="#src-36">[36]</a>, Three.js <code>r160+</code><a class="cite" href="#src-37">[37]</a><a class="cite" href="#src-38">[38]</a>)는 Abney 색조 이동을 억제하며 자연스럽게 백색으로 탈채도되고, <strong>Khronos PBR Neutral</strong>(2024.05<a class="cite" href="#src-28">[28]</a>)은 제품·건축·해부학에서 원색 알베도를 왜곡 없이 보존합니다.
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>② 카메라·렌즈 광학 &amp; 센서 물리</h4>
+        <p>
+          인간의 눈은 "현실"보다 "카메라 렌즈를 통과한 현실"에 길들여져 있습니다. 유한 조리개가 만드는 <strong>착란원(CoC)과 보케</strong>, 렌즈 색수차, 필름/센서의 <strong>포아송 광자 샷 노이즈</strong>(<code>σ = √N, SNR = √N</code> — 균일 가우시안 노이즈와 다름), 그리고 영화적 모션블러를 결정하는 <strong>180° 셔터 법칙</strong>(<code>1/(2×fps)</code>, 24 fps 기준 1/48초)이 CG의 멸균된 선명함을 깨뜨립니다.
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>③ 인간 시지각 &amp; 불쾌한 골짜기</h4>
+        <p>
+          Masahiro Mori(1970; MacDorman &amp; Minato 2012 영문판)의 <strong>불쾌한 골짜기</strong> 연구와 Looser &amp; Wheatley(2010)의 시선추적 실험은 인간이 생동감(animacy)을 판별할 때 <strong>눈·코·입 전이 영역</strong>에 시선을 집중함을 보였습니다. <strong>각막 눈물막(wet tear meniscus)</strong> 반사, 무의식적 <strong>미세 도약안구운동(micro-saccades)</strong>, 미세한 좌우 해부학·시간차 비대칭이 빠지면 즉시 '죽은 인형' 인상을 줍니다.
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>④ 표면 결함·엔트로피 &amp; 미세 베벨</h4>
+        <p>
+          <strong>"너무 깨끗하면 가짜다."</strong> 자연계와 공산품에는 수학적 반경 0의 90° 칼날 모서리가 존재하지 않습니다. 0.5–2 mm <strong>미세 베벨(chamfer)</strong>이 잡아내는 스침각 림 하이라이트, 균일 스칼라가 아닌 지문·유분·미세 스크래치 기반 <strong>공간 변동 거칠기(Roughness Variation) 맵</strong>, 상향 법선(<code>dot(N, up)</code>) 먼지 퇴적, 틈새 접지 AO가 현실감을 완성합니다.
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>⑤ 생물학·식물학 &amp; 생체 조직 광학</h4>
+        <p>
+          식물의 잎·씨앗 배열은 <strong>황금각 <code>137.5°</code></strong>(피보나치 엽서)를 따라 수광 효율을 극대화하고, 얇은 잎은 엽록소 흡수+역광 투과를 보입니다. 인체 조직은 멜라닌·헤모글로빈 분광 발색단<a class="cite" href="#src-7">[7]</a>과 연조직 굴절률 <code>n≈1.38–1.41</code>(<code>F₀≈0.0255–0.0289</code>)<a class="cite" href="#src-29">[29]</a>을 따르므로 플라스틱(<code>F₀=0.04</code>)과 다른 피부/근육 광택을 보입니다.
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>⑥ 음향 물리학 &amp; 크로스모달 현실감</h4>
+        <p>
+          영상의 현실감은 청각이 절반을 검증합니다. 공간의 잔향 시간은 Sabine 공식 <strong><code>T₆₀ = 0.161 V / A</code></strong>(부피 <code>V</code> m³, 총 흡음면적 <code>A</code> Sabins)으로 결정되며, 건조한 소리에 실제 공간의 <strong>RIR(Room Impulse Response) 컨볼루션 리버브</strong>와 재질 일치 실녹음 폴리(Foley), 이동 음원의 도플러 편이가 결합되어야 시청각 불일치가 사라집니다.
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>⑦ 시공간 안정화 &amp; 법선 밉맵 필터링</h4>
+        <p>
+          실시간 경로추적·고주파 PBR에서 스틸 컷은 완벽해도 카메라를 움직이면 반짝임(shimmering/fireflies)이 터집니다. <strong>SVGF</strong>(Schied et al., 2017)<a class="cite" href="#src-30">[30]</a>, <strong>YCoCg 분산 클리핑 TAA</strong>(Yang et al., 2020)<a class="cite" href="#src-31">[31]</a>, 그리고 원거리 법선맵 분산을 거칠기로 변환하는 <strong>Toksvig(2005) 밉맵</strong><a class="cite" href="#src-32">[32]</a>과 <strong>ReSTIR DI/GI</strong>(Bitterli et al. 2020; Ouyang et al. 2021)가 현대 실시간 실사의 필수 관문입니다.
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>⑧ 뉴럴 렌더링 &amp; 오픈 표준 파이프라인</h4>
+        <p>
+          <strong>3D Gaussian Splatting</strong>(Kerbl et al., 2023<a class="cite" href="#src-33">[33]</a>)은 NeRF의 무거운 MLP를 명시적 이방성 3D 가우시안 타일 래스터화로 대체해 <code>1080p 30–100+ FPS</code> 실사 뷰 합성을 열었습니다. 오프라인 룩뎁에서는 ASWF의 <strong>MaterialX &amp; OpenPBR Surface</strong><a class="cite" href="#src-34">[34]</a>가 Blender·Maya·Houdini·PBRT 간 물리 재질 호환 표준으로 자리 잡았습니다.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER 7 ==================== -->
+  <section class="chapter" id="ch7">
+    <h2>7. 코드로 구현한 Hyperrealism &amp; Three.js 공식 실사 생태계</h2>
+
+    <h3>7.1 순수 수학·코드 기반 실사 렌더링 3대 축</h3>
+    <ul>
+      <li><strong>순수 셰이더 절차적 월드 (Inigo Quilez &amp; Shadertoy):</strong> 메시·텍스처 파일 0개로 <strong>부호거리함수(SDF) 레이마칭</strong>, 다중 옥타브 fBm, 도메인 워핑, 해석적 노이즈 미분 법선만으로 산맥과 우림을 생성한 <em>Elevated</em>·<em>Rainforest</em>는 "수학만으로 어디까지 실사에 도달할 수 있는가"의 교과서입니다<a class="cite" href="#src-35">[35]</a>.</li>
+      <li><strong>오프라인 분광 경로추적 기준 구현 (PBRT-v4 &amp; Blender Cycles):</strong> <em>Physically Based Rendering</em> 제4판(2023)은 분광(spectral) 광선추적과 GPU 경로추적을 오픈소스 교과서로 제공하며<a class="cite" href="#src-2">[2]</a>, Blender 4.0+ Cycles는 에너지 보존 Principled BSDF v2 + AgX/PBR Neutral + OpenPBR/MaterialX로 프로덕션 룩뎁 기준선을 제시합니다<a class="cite" href="#src-34">[34]</a><a class="cite" href="#src-36">[36]</a>.</li>
+      <li><strong>실시간 웹 GPU 실사 (Three.js WebGL2 / WebGPU + TSL + GPU Path Tracing):</strong> 브라우저는 이제 FP16 HDR IBL, 다중산란 <code>MeshPhysicalMaterial</code>, WebGPU 컴퓨트 셰이더, 그리고 실시간 SAH BVH 몬테카를로 경로추적까지 수행하는 실사 엔진 플랫폼입니다<a class="cite" href="#src-37">[37]</a><a class="cite" href="#src-45">[45]</a><a class="cite" href="#src-46">[46]</a>.</li>
+    </ul>
+
+    <h3>7.2 Three.js 실사 핵심 API &amp; 공식 예제 카탈로그</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>카테고리 / 공식 예제</th>
+          <th>핵심 실사 기술 &amp; API</th>
+          <th>학습 포인트</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://threejs.org/examples/webgl_materials_physical_transmission.html" target="_blank" rel="noopener noreferrer"><code>webgl_materials_physical_transmission</code></a><a class="cite" href="#src-39">[39]</a></td>
+          <td><code>MeshPhysicalMaterial</code>: <code>transmission</code>, <code>ior</code>, <code>thickness</code>, <code>attenuationColor/Distance</code>, <code>dispersion</code></td>
+          <td>단순 <code>opacity</code> 투명도와 물리 굴절·체적 감쇠·아베 색분산(<code>KHR_materials_dispersion</code>)의 결정적 차이.</td>
+        </tr>
+        <tr>
+          <td><a href="https://threejs.org/examples/webgl_materials_physical_clearcoat.html" target="_blank" rel="noopener noreferrer"><code>webgl_materials_physical_clearcoat</code></a><a class="cite" href="#src-40">[40]</a> &amp; <a href="https://threejs.org/examples/webgl_materials_car.html" target="_blank" rel="noopener noreferrer"><code>webgl_materials_car</code></a><a class="cite" href="#src-41">[41]</a></td>
+          <td>이중 로브 <code>clearcoat</code> + <code>clearcoatNormalMap</code> + <code>PMREMGenerator</code> HDR IBL</td>
+          <td>자동차 메탈릭 페인트·래커·습윤 표면에서 하부 거친 층과 상부 매끄러운 코팅 층의 이중 반사 구현.</td>
+        </tr>
+        <tr>
+          <td><a href="https://threejs.org/examples/webgl_shaders_ocean.html" target="_blank" rel="noopener noreferrer"><code>webgl_shaders_ocean</code></a><a class="cite" href="#src-42">[42]</a> &amp; <a href="https://threejs.org/examples/webgl_shaders_sky.html" target="_blank" rel="noopener noreferrer"><code>webgl_shaders_sky</code></a><a class="cite" href="#src-43">[43]</a></td>
+          <td>평면 반사 + 노멀 섭동 수면 셰이더, Preetham/Rayleigh·Mie <code>Sky</code> 셰이더</td>
+          <td>태양 고도각·탁도(turbidity)·레일리/미 계수 연동이 수면 프레넬 반사와 하늘 색온도를 동시에 지배하는 구조.</td>
+        </tr>
+        <tr>
+          <td><a href="https://threejs.org/examples/webgl_postprocessing_gtao.html" target="_blank" rel="noopener noreferrer"><code>webgl_postprocessing_gtao</code></a><a class="cite" href="#src-44">[44]</a></td>
+          <td><code>GTAOPass</code> (Ground-Truth Ambient Occlusion + Poisson Denoise)</td>
+          <td>화면 공간 접지 그림자와 다중 반사 간접 차폐. (주의: Three.js r176 외부 깊이 텍스처 주입 시 커스텀 패스 필요 — 8장 참조)</td>
+        </tr>
+        <tr>
+          <td><strong>WebGPU &amp; TSL 공식 데모군</strong><br />(<code>webgpu_ocean</code>, <code>webgpu_materials_transmission</code>, <code>webgpu_tsl_raging_sea</code>, <code>webgpu_tsl_earth</code>, <code>webgpu_tsl_galaxy</code>)</td>
+          <td><code>WebGPURenderer</code> + <strong>TSL(Three Shading Language)</strong> + <code>MeshPhysicalNodeMaterial</code><a class="cite" href="#src-37">[37]</a></td>
+          <td>JS/TS 노드 그래프 한 벌로 WGSL(WebGPU)과 GLSL(WebGL)을 동시 컴파일하며 컴퓨트 셰이더 기반 대기·해양·파티클 구현.</td>
+        </tr>
+        <tr>
+          <td><strong><a href="https://github.com/gkjohnson/three-gpu-pathtracer" target="_blank" rel="noopener noreferrer"><code>three-gpu-pathtracer</code></a><a class="cite" href="#src-45">[45]</a> &amp; <a href="https://github.com/gkjohnson/three-mesh-bvh" target="_blank" rel="noopener noreferrer"><code>three-mesh-bvh</code></a><a class="cite" href="#src-46">[46]</a></strong></td>
+          <td>CPU SAH BVH → GPU <code>DataTexture</code> 패킹, Progressive MIS, <code>WebGLPathTracer</code> / <code>WebGPUPathTracer</code>, <code>ParallelMeshBVHWorker</code></td>
+          <td>WebGL의 포인터 부재를 텍스처 패킹으로 돌파해 수백 ms 정지 누적만으로 진짜 글로벌 일루미네이션·코스틱·물리 DoF 달성.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>7.3 실사 Three.js 초기 파이프라인 핵심 코드 골격</h3>
+<pre><code>import * as THREE from 'three';
+
+// 1) 물리 광량 · 선형 색공간 · AgX 또는 Khronos PBR Neutral 톤매핑
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.AgXToneMapping; // 제품/건축/해부 원색 보존 시 THREE.NeutralToneMapping
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.transmissionResolutionScale = 0.5;  // 고해상도 굴절 픽셀 수 75% 절감
+
+// 2) 다중산란 · 굴절 · 아베 색분산 · 박막 간섭을 결합한 실사 크리스탈 재질
+const crystalMat = new THREE.MeshPhysicalMaterial({
+  color: new THREE.Color(0xffffff),
+  roughness: 0.04,
+  metalness: 0.0,
+  transmission: 0.96,
+  ior: 1.52,              // F0 = ((1.52-1)/(1.52+1))^2 = 0.0426
+  thickness: 0.8,
+  attenuationColor: new THREE.Color(0xdcfce7),
+  attenuationDistance: 2.5,
+  dispersion: 0.45,       // KHR_materials_dispersion (아베 색분산)
+  clearcoat: 0.3,
+  clearcoatRoughness: 0.06,
+  envMapIntensity: 1.2
+});</code></pre>
+  </section>
+
+  <!-- ==================== CHAPTER 8 ==================== -->
+  <section class="chapter" id="ch8">
+    <h2>8. 내 로컬 프로젝트 &amp; 과거 대화세션 7대 실사 구현 전수 감사</h2>
+    <p>
+      이론을 가장 빠르게 체득하는 방법은 <strong>사용자의 로컬 워크스페이스와 과거 세션에 이미 구현·벤치마크된 7개 실사 프로젝트의 실제 코드와 실측 수치를 직접 해부하는 것</strong>입니다. 아래 표와 원문 코드 발췌는 각 저장소의 소스·보고서·사후분석(Postmortem)을 직접 확인해 검증한 결과입니다.
+    </p>
+
+    <figure>
+      <svg viewBox="0 0 920 360" role="img" aria-label="Local Project Speedup and Efficiency Benchmarks">
+  <rect x="0" y="0" width="920" height="360" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Empirical Improvement Factors in Local Hyperrealism Projects</text>
+  <text x="460" y="49" text-anchor="middle" font-size="12" fill="#374151">Audited from RTX 2070 / RTX 4090 logs (plus Voxel -98.9% flicker)</text>
+  <line x1="225.0" y1="62" x2="225.0" y2="332" stroke="#D1D5DB" stroke-dasharray="3,3" /><text x="225.0" y="348" text-anchor="middle" font-size="12" fill="#374151">0x</text><line x1="325.0" y1="62" x2="325.0" y2="332" stroke="#D1D5DB" stroke-dasharray="3,3" /><text x="325.0" y="348" text-anchor="middle" font-size="12" fill="#374151">5x</text><line x1="425.0" y1="62" x2="425.0" y2="332" stroke="#D1D5DB" stroke-dasharray="3,3" /><text x="425.0" y="348" text-anchor="middle" font-size="12" fill="#374151">10x</text><line x1="525.0" y1="62" x2="525.0" y2="332" stroke="#D1D5DB" stroke-dasharray="3,3" /><text x="525.0" y="348" text-anchor="middle" font-size="12" fill="#374151">15x</text><line x1="625.0" y1="62" x2="625.0" y2="332" stroke="#D1D5DB" stroke-dasharray="3,3" /><text x="625.0" y="348" text-anchor="middle" font-size="12" fill="#374151">20x</text>
+  <text x="212" y="88" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Glass v3 API Cost</text><rect x="225" y="72" width="362.6" height="22" rx="4" fill="#4C1D95" /><text x="597.6" y="88" text-anchor="start" font-size="12" font-weight="700" fill="#111827">18.13x ($139.87-&gt;$7.72)</text><text x="212" y="125" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Voxel BVH Mem</text><rect x="225" y="109" width="253.4" height="22" rx="4" fill="#0F4C5C" /><text x="488.4" y="125" text-anchor="start" font-size="12" font-weight="700" fill="#111827">12.67x (-92.1% RGBA8)</text><text x="212" y="162" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Physics Ocean GPU</text><rect x="225" y="146" width="190.8" height="22" rx="4" fill="#1E3A5F" /><text x="425.8" y="162" text-anchor="start" font-size="12" font-weight="700" fill="#111827">9.54x (34.52-&gt;3.62ms)</text><text x="212" y="199" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Voxel Photo Conv</text><rect x="225" y="183" width="95.2" height="22" rx="4" fill="#0F4C5C" /><text x="330.2" y="199" text-anchor="start" font-size="12" font-weight="700" fill="#111827">4.76x (534-&gt;112.2ms)</text><text x="212" y="236" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Glass v3 Time</text><rect x="225" y="220" width="62.8" height="22" rx="4" fill="#4C1D95" /><text x="297.8" y="236" text-anchor="start" font-size="12" font-weight="700" fill="#111827">3.14x (422-&gt;134.4m)</text><text x="212" y="273" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Leonida Swarm</text><rect x="225" y="257" width="55.0" height="22" rx="4" fill="#881337" /><text x="290.0" y="273" text-anchor="start" font-size="12" font-weight="700" fill="#111827">2.75x (66%-&gt;24% quota)</text><text x="212" y="310" text-anchor="end" font-size="13" font-weight="600" fill="#111827">Glass v2.1 Sharp</text><rect x="225" y="294" width="54.2" height="22" rx="4" fill="#78350F" /><text x="289.2" y="310" text-anchor="start" font-size="12" font-weight="700" fill="#111827">2.71x (Lap 5.85-&gt;15.85)</text>
+</svg>
+      <figcaption>그림 3. 사용자 로컬 7대 하이퍼리얼리즘 프로젝트에서 실측 검증된 성능·선명도·비용·효율 개선 배수(RTX 2070 / RTX 4090 실측 로그 기반).</figcaption>
+    </figure>
+
+    <table>
+      <thead>
+        <tr>
+          <th>프로젝트 (로컬 경로 &amp; 세션)</th>
+          <th>대상 도메인 &amp; 엔진</th>
+          <th>실제 적용된 하이퍼리얼리즘 핵심 기법</th>
+          <th>검증된 실측 수치 &amp; 해결한 핵심 함정</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. <code>voxel-hyperrealism-project</code> (V5.2)</strong><br /><code>Research/voxel-hyperrealism-project/</code></td>
+          <td>건축 인테리어(ArchViz) · <code>Three.js r187</code> + <code>three-mesh-bvh@0.10.0</code></td>
+          <td>공간-시간 체커보드 GI/그림자 분리, 3D 깊이 재투영 5-탭 YCoCg 분산 클리핑 TAA<a class="cite" href="#src-31">[31]</a>, Toksvig 10단 법선 분산 밉맵<a class="cite" href="#src-32">[32]</a>, Heitz LTC 면광원<a class="cite" href="#src-48">[48]</a>, SVGF 디노이저<a class="cite" href="#src-30">[30]</a>, 2계층 정적/동적 BVH + <code>RGBA8</code> 1-texel/tri 패킹.</td>
+          <td><strong>프레임 플리커 <code>-98.9%</code></strong>(<code>4.285→0.047 sRGB</code>), 정지 팝 <code>-98.8%</code>(<code>4.955→0.057</code>), 포토 수렴 <code>534.0→112.2 ms</code>(<strong>4.76×</strong>), BVH 메모리 <code>-92.1%</code>(<strong>12.67×</strong>), 거실 <code>58 DC</code>, <code>0.0 cm</code> 무중첩 슬래브+황동 재료분리대로 Z-파이팅 완전 제거.</td>
+        </tr>
+        <tr>
+          <td><strong>2. <code>threejs-physics-studio</code> (Ph 7–8 + CR v2)</strong><br /><code>Research/threejs-physics-studio/</code><br />세션 <code>ac2f30c1</code> · <code>97daa858</code></td>
+          <td>천체·유체·건축 3모드 · <code>Three.js 0.170.0</code> WebGL2</td>
+          <td>Yoshida 4차 심플렉틱<a class="cite" href="#src-27">[27]</a>+1PN 슈바르츠실트 세차, Claret 태양 주연감광(<code>u=0.58, v=0.22</code>), <code>160×160 R16F</code> VTF 2D 파동 PDE + GPU Gerstner <code>B×T</code> 해석적 법선 &amp; 야코비안 백파, Pope &amp; Fry 수중 흡수<a class="cite" href="#src-8">[8]</a>, 36스텝 ERT+IGN 볼류메트릭 화염, <code>AgX/Neutral/ACES</code> 라이브 전환.</td>
+          <td>천체 10,800일 에너지 드리프트 <strong><code>0.00002%</code></strong>, Ocean Swell <code>34.52→3.62 ms</code>(<strong>9.54×</strong>), VTF 업로드 <code>819.2→51.2 KB</code>(<code>-93.75%</code>), 인테리어 <code>506→231 DC</code>(<code>-54.3%</code>). Clean-Room v2에서 13건 GPU 누수·Bokeh 깊이·평면반사 클리핑 결함 전량 해소.</td>
+        </tr>
+        <tr>
+          <td><strong>3. <code>carbon-living-science-3d-main</code></strong><br /><code>Research/carbon-living-science-3d-main/</code></td>
+          <td>다중물리·운동학 과학 백과 · <code>Three.js r176</code></td>
+          <td>Fdez-Agüera 다중산란 PBR, Lengyel 사선 근평면 클립 평면반사(<code>768×768 HalfFloatType</code>) + Schlick 프레넬(<code>IOR 1.333, R₀=0.02037</code>)<a class="cite" href="#src-4">[4]</a> + Pope &amp; Fry 흡수(<code>σ_a=[0.28,0.045,0.015] m⁻¹</code>), 5관절 3D FABRIK IK<a class="cite" href="#src-14">[14]</a>, 사원수 <code>S³→SO(3)</code>, <code>557.7/427.8 nm</code> 극광, WebAudio 도플러.</td>
+          <td>117만 삼각형 알파인 월드 Ultra GTAO 평균 <strong><code>8.17 ms</code> (~<code>122.4 FPS</code>)</strong>, Yoshida 1,200스텝 에너지 오차 <code>1.58×10⁻⁵</code>(오일러 대비 <strong>32,125×</strong>), FABRIK 4회 반복 <code>0.00 mm</code> 수렴, <code>glError = 0</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>4. <code>alpine-snow-shader-lab</code></strong><br /><code>scratch/alpine-snow-shader-lab/</code><br />세션 <code>4ce8b0b2</code></td>
+          <td>지질·설면·알파인 역학 · 제로에셋 WebGL2</td>
+          <td>실제 한라산·설악산 USGS SRTM/GMTED2010 16비트 RG PNG DEM + Max(1988) 3축 호라이즌 맵, 토로이달 FBO 변형 설면, <strong>22° 지구조 경사 트라이플래너 화강암</strong>(<code>terrain.frag.glsl</code>), 무리수 회전 2레이어 다이아몬드 글린트<a class="cite" href="#src-47">[47]</a>, 설면 SSS, Voellmy 눈사태<a class="cite" href="#src-22">[22]</a>, 120 Hz 카빙 스키 역학<a class="cite" href="#src-16">[16]</a>, Bruneton/Hillaire 대기<a class="cite" href="#src-24">[24]</a><a class="cite" href="#src-25">[25]</a>.</td>
+          <td>외부 3D 모델·오디오 <strong>0개</strong>로 <code>1280×720 60 FPS</code> 완주. <code>mod(worldPos.xz, 32.0)</code> + 무리수 회전행렬로 대형 월드 FP32 글린트 줄무늬/모아레 원천 차단.</td>
+        </tr>
+        <tr>
+          <td><strong>5. <code>open-anato</code></strong><br /><code>Research/open-anato/</code><br />세션 <code>081c6225</code></td>
+          <td>의학 해부학·생체광학 · <code>Three.js r176</code></td>
+          <td><code>body.glb</code> 826개 무텍스처 메쉬 전체에 UV 독립 3D 조직 좌표(<code>aTissueCoord</code>/<code>aFiberAxis</code>) 주입, 연조직 <code>n≈1.38–1.41</code>(<code>F₀=0.0255–0.0289</code>)<a class="cite" href="#src-29">[29]</a>, 습윤 근외막 클리어코트(<code>0.0272</code>), 근건이행부(MTJ) 콜라겐 전이, 혈색소 랩 SSS<a class="cite" href="#src-7">[7]</a>, 64-본 DQS<a class="cite" href="#src-15">[15]</a>+등체적 근복 팽창 연동 미세주름, <code>NeutralToneMapping</code>.</td>
+          <td>Three.js <code>r176 GTAOPass</code>의 외부 깊이 텍스처 크래시 및 DQS 변형 불일치 함정을 <strong>4× MSAA 단일패스 깊이 복원 GTAO + 혈색소 다중반사 AO</strong>로 돌파(추가 드로우콜 0회, <code>0x0502</code> 피드백 루프 0건).</td>
+        </tr>
+        <tr>
+          <td><strong>6. <code>leonida-hyperrealism-3d-benchmark</code> (v1→v3)</strong><br /><code>scratch/leonida-*</code> &amp; <code>gta6-lucia-*</code><br />세션 <code>fefb152d</code></td>
+          <td>캐릭터 룩뎁·모발·도시 · Three.js + Blender 5.3 + Omni V2V</td>
+          <td>Penner 6-Gaussian Pre-Integrated Skin SSS LUT, Marschner/Chiang 모발 <code>R/TT/TRT</code><a class="cite" href="#src-10">[10]</a>, RNM 미세노멀 블렌딩, Estevez-Kulla Charlie Sheen 원단, 네거티브 필 HDR IBL, <code>16×</code> 이방성 필터링, Blender 5.3 OptiX + MPFB2 CC0 + Gemini Omni 1.2 Flash 하이브리드 V2V.</td>
+          <td><code>v2</code>(271.8K tris, 60 FPS)에서 <code>4+1 All-Neon-XHigh</code> 스웜이 <code>v1 Lean</code> 대비 <strong>2.75× 적은 쿼터</strong>(<code>24%</code> vs <code>66%</code>) 소모. 1,117스텝 포스트모템으로 <strong>360° 6-뷰 QA 의무화 및 이종 메시 접합(Frankenstein grafting) 금지</strong> 원칙 도출.</td>
+        </tr>
+        <tr>
+          <td><strong>7. <code>glass-keyboard</code> (v2 → v2.1 → v3 RunPod)</strong><br /><code>Research/glass-keyboard/</code><br />세션 <code>0b6131b7</code></td>
+          <td>오프라인 경로추적 유리 광학 &amp; 음향 · Blender <code>5.3.0</code> OptiX</td>
+          <td>RunPod RTX 4090 <code>64 spp</code> 1,680프레임(<code>1080×1350 @ 60 fps</code>), 암실 옵시디언 고대비 스튜디오 + <code>f/7.1–10.0</code> 심도, <strong>Clean-Room Dual-Gate</strong>(Neon Worker + Read-Only Carbon Judge), CC0 실녹음 <strong>97개</strong>(합성 비프 0개, <code>-15.6 LUFS / -2.3 dBTP</code>).</td>
+          <td>v2.1에서 분산(Dispersion) 노이즈를 끄고 조리개·암실 대비를 교정하자 라플라시안 선명도 <strong>최대 <code>2.71×</code></strong>(<code>5.85→15.85</code>) 급상승. v3는 기준 대비 API 비용 <strong><code>18.13×</code></strong>(<code>$139.87→$7.72</code>), 총합 <strong><code>13.22×</code></strong>(<code>$10.58</code>), 시간 <strong><code>3.14×</code></strong>(<code>422→134.4분</code>) 단축.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>8.1 로컬 프로젝트 원문 셰이더 발췌 — 실전 트릭 2선</h3>
+    <p>
+      교과서 수식이 실제 WebGL2 프로덕션 코드로 번역될 때 어떤 정밀도·지질·유체 트릭이 쓰이는지, 사용자 로컬 파일에서 직접 발췌한 두 코드 블록입니다.
+    </p>
+<pre><code>// [발췌 A] alpine-snow-shader-lab/src/shaders/terrain.frag.glsl (L267-L289)
+// 대형 월드 좌표에서 FP32 모아레/줄무늬를 차단하는 mod() + 무리수 회전 2레이어 다이아몬드 글린트
+vec2 w1 = mod(worldPos.xz, 32.0);
+vec2 warp = vec2(vnoise2(w1 * 0.85), vnoise2(w1 * 0.85 + 7.3)) * 0.22;
+vec2 p1 = mat2(0.848, -0.530, 0.530, 0.848) * (w1 + warp) * 26.0; // ~3.8 cm crystals
+vec2 c1 = floor(p1);
+vec3 r1 = hash33(vec3(c1, 1.7));
+vec3 m1 = normalize(N + (r1 - 0.5) * 0.66);
+float sp1 = pow(max(dot(m1, H), 0.0), 88.0) * step(0.64, r1.z) * (1.0 - smoothstep(24.0, 76.0, camDist));</code></pre>
+<pre><code>// [발췌 B] threejs-physics-studio/index.html (L4254-L4319) &amp; carbon-living-science-3d-main/src/water-optics.js (L116-L120)
+// GPU 버텍스 셰이더 해석적 Gerstner 분산관계(omega = sqrt(g*k)) + B x T 법선 + 야코비안 백파 판별
+float k = 6.2831853 / wavelength;
+float c = sqrt(max(0.2, uGravity) / k);
+vec3 T = vec3(jxx, dhx, jxz);
+vec3 B = vec3(jxz, dhz, jzz);
+localN = normalize(cross(B, T));
+float jacDet = jxx * jzz - jxz * jxz; // jacDet &lt; 0 영역에 쇄파 백파(whitecap foam) 생성</code></pre>
+
+    <div class="callout crimson">
+      <strong>7개 로컬 프로젝트에서 공통으로 증명된 "실전 하이퍼리얼리즘 5대 교훈":</strong>
+      <ol>
+        <li><strong>톤매퍼 선택이 재질감의 절반을 바꾼다:</strong> <code>open-anato</code>(혈색소 적색 보존)와 <code>threejs-physics-studio</code>(화염·태양 채도 보존) 모두 <code>ACES</code>의 주황·노랑 왜곡을 벗어나 <code>AgX</code> / <code>Khronos PBR Neutral</code>로 전환하며 비실사 플라스틱감을 걷어냈다.</li>
+        <li><strong>정지 화질보다 시간축 안정성이 훨씬 어렵다:</strong> <code>voxel-hyperrealism-project</code> V5.2의 체커보드 분리(<code>-98.9%</code> 플리커)·YCoCg TAA·Toksvig 밉맵과 <code>alpine-snow-shader-lab</code>의 FP32 <code>mod()</code> 무리수 회전 글린트가 입증하듯, 움직임 속 반짝임 제거가 실사의 본질이다.</li>
+        <li><strong>물리 기능의 무작정 ON보다 분산-선명도 트레이드오프가 중요하다:</strong> <code>glass-keyboard</code> v2.1은 40–64 spp 예산에서 스펙트럼 분산(Dispersion)이 만드는 OIDN 뭉개짐을 끄고 <code>f/7.1–10.0</code> 심도와 암실 대비를 잡아 오히려 <code>2.71×</code> 더 선명한 유리 실사를 달성했다.</li>
+        <li><strong>WebGL2 프레임버퍼 피드백 루프(<code>0x0502</code>)와 GPU 메모리 누수:</strong> <code>voxel</code>(Ping-Pong RT), <code>open-anato</code>(4× MSAA 단일패스 깊이복원 GTAO), <code>threejs-physics-studio</code>(<code>disposeObject3D</code> 규율) 모두 Three.js 기본 패스의 함정을 저수준 그래픽스 이해로 돌파했다.</li>
+        <li><strong>시각·음향·360° 다각도 검수의 결합:</strong> <code>leonida</code>의 후면 180° 누락 사고와 <code>glass-keyboard</code>의 실녹음 97개 오디오 파이프라인은 "전면 스틸 1장"이 아닌 360° 입체 + 크로스모달 음향 검증이 필수임을 증명한다.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER 9 ==================== -->
+  <section class="chapter" id="ch9">
+    <h2>9. 12주 실전 학습 로드맵 &amp; 상충 수치·검증 경계</h2>
+
+    <figure>
+      <svg viewBox="0 0 900 360" role="img" aria-label="Five Layer Hyperrealism Stack">
+  <rect x="0" y="0" width="900" height="360" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="450" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">5-Layer Hyperrealism Stack: Photons to Human Perception</text>
+  <rect x="45" y="60" width="810" height="50" rx="8" fill="#FCE7F3" stroke="#881337" stroke-width="2" /><text x="450" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">L5  Art, Perception &amp; Audio</text><text x="450" y="100" text-anchor="middle" font-size="12" fill="#374151">Uncanny Valley, Eye Wetness, Baudrillard, RIR RT60</text><rect x="45" y="120" width="810" height="50" rx="8" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2" /><text x="450" y="141" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">L4  Camera, Color &amp; Temporal</text><text x="450" y="160" text-anchor="middle" font-size="12" fill="#374151">AgX / PBR Neutral, Bokeh CoC, YCoCg TAA, SVGF, Toksvig</text><rect x="45" y="180" width="810" height="50" rx="8" fill="#E0F2FE" stroke="#1E3A5F" stroke-width="2" /><text x="450" y="201" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">L3  Light Transport &amp; BSDF</text><text x="450" y="220" text-anchor="middle" font-size="12" fill="#374151">Rendering Eq, MIS, GGX, Kulla-Conty, SSS, Dispersion</text><rect x="45" y="240" width="810" height="50" rx="8" fill="#CCFBF1" stroke="#0F4C5C" stroke-width="2" /><text x="450" y="261" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">L2  Kinematics &amp; Entropy</text><text x="450" y="280" text-anchor="middle" font-size="12" fill="#374151">XPBD, MPM Snow, FABRIK/DQS, Micro-Bevels, Wear Maps</text><rect x="45" y="300" width="810" height="50" rx="8" fill="#FEF3C7" stroke="#78350F" stroke-width="2" /><text x="450" y="321" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">L1  Physics, Geology &amp; Sky</text><text x="450" y="340" text-anchor="middle" font-size="12" fill="#374151">Navier-Stokes, Stream Power, Wet TIR, Rayleigh/Mie/O3</text>
+</svg>
+      <figcaption>그림 4. 광자 물리(L1)에서 인간 시지각·미술·음향(L5)까지 연결되는 5계층 하이퍼리얼리즘 학습 아키텍처.</figcaption>
+    </figure>
+
+    <h3>9.1 4단계(12주) 단계별 공부 커리큘럼 — 이론 + 본인 코드 역분석</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>단계 (기간)</th>
+          <th>핵심 학습 주제 &amp; 필독 원전</th>
+          <th>바로 열어볼 본인 로컬 실습 코드</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Phase 1 (1–3주)<br />광학·PBR·색채 기초</strong></td>
+          <td>렌더링 방정식<a class="cite" href="#src-1">[1]</a>, GGX<a class="cite" href="#src-3">[3]</a>, Schlick Fresnel<a class="cite" href="#src-4">[4]</a>, Kulla-Conty 다중산란<a class="cite" href="#src-5">[5]</a>, PBRT-v4 Ch.1–4<a class="cite" href="#src-2">[2]</a>, AgX vs Khronos PBR Neutral<a class="cite" href="#src-28">[28]</a>.</td>
+          <td><code>threejs-physics-studio/index.html</code> (PBR 재질 팩토리·HDRI·톤매퍼 전환) 및 <code>carbon-living-science-3d-main/src/water-optics.js</code></td>
+        </tr>
+        <tr>
+          <td><strong>Phase 2 (4–6주)<br />자연과학·운동학·지질·대기</strong></td>
+          <td>Stream Power 침식<a class="cite" href="#src-18">[18]</a>, 습윤 암화 TIR<a class="cite" href="#src-20">[20]</a><a class="cite" href="#src-21">[21]</a>, Bruneton/Hillaire 대기<a class="cite" href="#src-24">[24]</a><a class="cite" href="#src-25">[25]</a>, Yoshida 심플렉틱<a class="cite" href="#src-27">[27]</a>, XPBD<a class="cite" href="#src-11">[11]</a><a class="cite" href="#src-12">[12]</a>, MPM 눈<a class="cite" href="#src-13">[13]</a>, FABRIK<a class="cite" href="#src-14">[14]</a>.</td>
+          <td><code>alpine-snow-shader-lab/src/shaders/terrain.frag.glsl</code> (22° 화강암·호라이즌 맵·글린트) 및 <code>carbon-living-science-3d-main/src/physics-kernels.js</code></td>
+        </tr>
+        <tr>
+          <td><strong>Phase 3 (7–9주)<br />미술·시지각·생체·음향</strong></td>
+          <td>포토리얼리즘 vs 하이퍼리얼리즘 미술사, 보드리야르 시뮬라크르, 불쾌한 골짜기 &amp; 각막/미세안구운동, 피부 발색단 BSSRDF<a class="cite" href="#src-7">[7]</a><a class="cite" href="#src-29">[29]</a>, Sabine <code>T₆₀</code> &amp; RIR.</td>
+          <td><code>open-anato/src/engine/AnatomicalTissueShader.ts</code> (근육·피부·MTJ 광학) 및 <code>leonida-v3-benchmark/REFERENCES_V3.md</code>, <code>glass-keyboard</code> 오디오 믹스</td>
+        </tr>
+        <tr>
+          <td><strong>Phase 4 (10–12주)<br />실시간 경로추적·시공간 안정화</strong></td>
+          <td>SAH BVH &amp; GPU 텍스처 패킹<a class="cite" href="#src-45">[45]</a><a class="cite" href="#src-46">[46]</a>, SVGF<a class="cite" href="#src-30">[30]</a>, YCoCg TAA<a class="cite" href="#src-31">[31]</a>, Toksvig 밉맵<a class="cite" href="#src-32">[32]</a>, Three.js WebGPU/TSL<a class="cite" href="#src-37">[37]</a>, 3D Gaussian Splatting<a class="cite" href="#src-33">[33]</a>.</td>
+          <td><code>voxel-hyperrealism-project/05_verification_and_scripts/v5_modules/hyperreal_optics_v5.js</code> 및 6종 V5.2 정적 리포트</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>9.2 상충 수치·트레이드오프 및 미해결 검증 경계 (Conflicting Figures &amp; Unresolved)</h3>
+    <ul>
+      <li><strong>태양 상수(TSI) 수치 변천:</strong> 1990년대 구 위성 문헌은 <code>1365.4–1367 W/m²</code>를 인용했으나, Kopp &amp; Lean(2011)의 SORCE/TIM 보정으로 <code>1360.8 ± 0.5 W/m²</code>로 하향 확정되었고<a class="cite" href="#src-23">[23]</a>, IAU 2015 Resolution B3는 공칭값 <code>1361 W/m²</code>를 채택했습니다. 구형 셰이더 코드에 남은 <code>1367</code> 상수는 최신 값으로 교정해야 합니다.</li>
+      <li><strong>Three.js 버전별 릴리스 태깅 경계:</strong> <code>AgXToneMapping</code>은 <code>r160</code>(<code>r161</code> 색역 보정)에 도입되었고 <code>dispersion</code>(<code>KHR_materials_dispersion</code>)은 검색 문헌에 따라 <code>r164</code>~<code>r165</code> 전후로 인용됩니다. 또한 Khronos PBR Neutral 공식 발표가 2024년 5월이므로 <code>NeutralToneMapping</code>의 정확한 PR/릴리스 태그는 <a href="https://github.com/mrdoob/three.js/releases" target="_blank" rel="noopener noreferrer">Three.js 공식 Releases</a><a class="cite" href="#src-38">[38]</a>에서 대상 버전을 직접 대조해야 합니다<a class="cite" href="#src-28">[28]</a><a class="cite" href="#src-37">[37]</a>.</li>
+      <li><strong>물리적 엄밀성 vs 시각적 판독성(Art Direction)의 충돌:</strong> <em>Interstellar</em> Gargantua 논문에서 실제 커 블랙홀(<code>a=0.999</code>)의 상대론적 도플러 비밍은 한쪽 강착원반을 극단적으로 어둡게 만들지만, 극장판에서는 관객 판독성을 위해 도플러 비대칭을 완화했습니다<a class="cite" href="#src-26">[26]</a>. 마찬가지로 <code>glass-keyboard</code> v2.1에서는 물리적으로 정확한 색분산을 저샘플 구간(40–64 spp)에서 끄는 편이 오히려 라플라시안 선명도를 <code>2.71×</code> 높였습니다. <strong>하이퍼리얼리즘은 "맹목적 물리 수식 복사"가 아니라 "물리 법칙을 이해한 위에서 지각적 목표에 맞게 통제하는 기술"</strong>입니다.</li>
+      <li><strong>로컬 <code>threejs-physics-studio</code> 반올림 차이 명시:</strong> 보고서 원문 표기(<code>9.53×</code>, <code>2.16×</code>)는 미반올림 프레임 타임 기준이며, 소수 둘째 자리 반올림 표기(<code>34.52/3.62 = 9.54×</code>, <code>21.55/9.95 = 2.17×</code>)와 <code>0.01×</code> 반올림 차이가 존재함을 검산으로 확인했습니다.</li>
+    </ul>
+  </section>
+
+  <!-- ==================== SOURCES ==================== -->
+  <section class="chapter" id="sources">
+    <h2>검증된 1차 참고문헌 및 공식 출처 (Sources · 48건)</h2>
+    <p>아래 모든 URL 및 DOI는 본 리서치 세션에서 직접 검색·조회되었거나 로컬 Crossref 검증 레지스트리에서 대조 확인된 원문 출처이며, 본문 내 모든 외부 링크와 1:1로 일치합니다.</p>
+    <ol class="sources-list">
+      <li id="src-1"><strong>[1]</strong> Kajiya, J. T. (1986). The rendering equation. ACM SIGGRAPH Computer Graphics, 20(4), 143–150. <a href="https://doi.org/10.1145/15886.15902" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/15886.15902</a></li>
+<li id="src-2"><strong>[2]</strong> Pharr, M., Jakob, W., &amp; Humphreys, G. (2023). Physically Based Rendering: From Theory to Implementation (4th ed., PBRT-v4). <a href="https://pbr-book.org/4ed/" target="_blank" rel="noopener noreferrer">https://pbr-book.org/4ed/</a></li>
+<li id="src-3"><strong>[3]</strong> Walter, B., Marschner, S. R., Li, H., &amp; Torrance, K. E. (2007). Microfacet models for refraction through rough surfaces. EGSR &#x27;07, 195–206. <a href="https://doi.org/10.2312/EGWR/EGSR07/195-206" target="_blank" rel="noopener noreferrer">https://doi.org/10.2312/EGWR/EGSR07/195-206</a></li>
+<li id="src-4"><strong>[4]</strong> Schlick, C. (1994). An inexpensive BRDF model for physically-based rendering. Computer Graphics Forum, 13(3), 233–246. <a href="https://doi.org/10.1111/1467-8659.1330233" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/1467-8659.1330233</a></li>
+<li id="src-5"><strong>[5]</strong> Kulla, C., &amp; Conty, A. (2017). Revisiting physically based shading at Imageworks. ACM SIGGRAPH 2017 Courses. <a href="https://doi.org/10.1145/3084873.3084893" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/3084873.3084893</a></li>
+<li id="src-6"><strong>[6]</strong> Heitz, E., Hanika, J., d&#x27;Eon, E., &amp; Dachsbacher, C. (2016). Multiple-scattering microfacet BSDFs with the Smith model. ACM TOG, 35(4), 1–14. <a href="https://doi.org/10.1145/2897824.2925943" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/2897824.2925943</a></li>
+<li id="src-7"><strong>[7]</strong> Donner, C., &amp; Jensen, H. W. (2006). A spectral BSSRDF for shading human skin. Rendering Techniques (EGSR &#x27;06), 409–417. <a href="https://doi.org/10.2312/EGWR/EGSR06/409-417" target="_blank" rel="noopener noreferrer">https://doi.org/10.2312/EGWR/EGSR06/409-417</a></li>
+<li id="src-8"><strong>[8]</strong> Pope, R. M., &amp; Fry, E. S. (1997). Absorption spectrum (380–700 nm) of pure water. II. Integrating cavity measurements. Applied Optics, 36(33), 8710–8723. <a href="https://doi.org/10.1364/AO.36.008710" target="_blank" rel="noopener noreferrer">https://doi.org/10.1364/AO.36.008710</a></li>
+<li id="src-9"><strong>[9]</strong> Belcour, L., &amp; Barla, P. (2017). A practical extension to microfacet theory for the modeling of varying iridescence. ACM TOG, 36(4), 1–14. <a href="https://doi.org/10.1145/3072959.3073620" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/3072959.3073620</a></li>
+<li id="src-10"><strong>[10]</strong> Marschner, S. R., Jensen, H. W., Cammarano, M., Worley, S., &amp; Hanrahan, P. (2003). Light scattering from human hair fibers. ACM TOG, 22(3), 780–791. <a href="https://doi.org/10.1145/882262.882345" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/882262.882345</a></li>
+<li id="src-11"><strong>[11]</strong> Macklin, M., Müller, M., &amp; Chentanez, N. (2016). XPBD: Position-based simulation of compliant constrained dynamics. MiG &#x27;16. <a href="https://doi.org/10.1145/2994258.2994272" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/2994258.2994272</a></li>
+<li id="src-12"><strong>[12]</strong> Müller, M., Macklin, M., Chentanez, N., Jeschke, S., &amp; Kim, T.-Y. (2020). Detailed rigid body simulation with Extended Position Based Dynamics. CGF, 39(8), 101–112. <a href="https://doi.org/10.1111/cgf.14105" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/cgf.14105</a></li>
+<li id="src-13"><strong>[13]</strong> Stomakhin, A., Schroeder, C., Chai, L., Teran, J., &amp; Selle, A. (2013). A material point method for snow simulation. ACM TOG (SIGGRAPH 2013). <a href="https://doi.org/10.1145/2461912.2461948" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/2461912.2461948</a></li>
+<li id="src-14"><strong>[14]</strong> Aristidou, A., &amp; Lasenby, J. (2011). FABRIK: A fast, iterative solver for the Inverse Kinematics problem. Graphical Models, 73(5), 243–260. <a href="https://doi.org/10.1016/j.gmod.2011.05.003" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.gmod.2011.05.003</a></li>
+<li id="src-15"><strong>[15]</strong> Kavan, L., Collins, S., Žára, J., &amp; O&#x27;Sullivan, C. (2008). Geometric skinning with approximate dual quaternion blending. ACM TOG, 27(4), 1–23. <a href="https://doi.org/10.1145/1409625.1409627" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/1409625.1409627</a></li>
+<li id="src-16"><strong>[16]</strong> Lind, D. A., &amp; Sanders, S. P. (2004). The Physics of Skiing: Skiing at the Triple Point (2nd ed.). Springer New York. <a href="https://doi.org/10.1007/978-1-4757-4345-6" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/978-1-4757-4345-6</a></li>
+<li id="src-17"><strong>[17]</strong> Howard, A. D., &amp; Kerby, G. (1983). Channel changes in badlands. Geological Society of America Bulletin, 94(6), 739–752. <a href="https://doi.org/10.1130/0016-7606(1983)94%3C739:CCIB%3E2.0.CO;2" target="_blank" rel="noopener noreferrer">https://doi.org/10.1130/0016-7606(1983)94&lt;739:CCIB&gt;2.0.CO;2</a></li>
+<li id="src-18"><strong>[18]</strong> Whipple, K. X., &amp; Tucker, G. E. (1999). Dynamics of the stream-power river incision model. Journal of Geophysical Research: Solid Earth, 104(B8), 17661–17674. <a href="https://doi.org/10.1029/1999JB900120" target="_blank" rel="noopener noreferrer">https://doi.org/10.1029/1999JB900120</a></li>
+<li id="src-19"><strong>[19]</strong> Musgrave, F. K., Kolb, C. E., &amp; Mace, R. S. (1989). The synthesis and rendering of eroded fractal terrains. ACM SIGGRAPH &#x27;89, 23(3), 41–50. <a href="https://doi.org/10.1145/74334.74337" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/74334.74337</a></li>
+<li id="src-20"><strong>[20]</strong> Twomey, S. A., Bohren, C. F., &amp; Mergenthaler, J. L. (1986). Reflectance and albedo differences between wet and dry surfaces. Applied Optics, 25(3), 431–437. <a href="https://doi.org/10.1364/AO.25.000431" target="_blank" rel="noopener noreferrer">https://doi.org/10.1364/AO.25.000431</a></li>
+<li id="src-21"><strong>[21]</strong> Lekner, J., &amp; Dorf, M. C. (1988). Why some things are darker when wet. Applied Optics, 27(7), 1278–1280. <a href="https://doi.org/10.1364/AO.27.001278" target="_blank" rel="noopener noreferrer">https://doi.org/10.1364/AO.27.001278</a></li>
+<li id="src-22"><strong>[22]</strong> Voellmy, A. (1955). Über die Zerstörungskraft von Lawinen. Schweizerische Bauzeitung, 73(15), 159–162. <a href="https://doi.org/10.5169/seals-61891" target="_blank" rel="noopener noreferrer">https://doi.org/10.5169/seals-61891</a></li>
+<li id="src-23"><strong>[23]</strong> Kopp, G., &amp; Lean, J. L. (2011). A new, lower value of total solar irradiance: Evidence and climate significance. Geophysical Research Letters, 38(1). <a href="https://doi.org/10.1029/2010GL045777" target="_blank" rel="noopener noreferrer">https://doi.org/10.1029/2010GL045777</a></li>
+<li id="src-24"><strong>[24]</strong> Bruneton, E., &amp; Neyret, F. (2008). Precomputed atmospheric scattering. Computer Graphics Forum, 27(4), 1079–1086. <a href="https://doi.org/10.1111/j.1467-8659.2008.01245.x" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/j.1467-8659.2008.01245.x</a></li>
+<li id="src-25"><strong>[25]</strong> Hillaire, S. (2020). A scalable and production ready sky and atmosphere rendering technique. Computer Graphics Forum, 39(4), 13–22. <a href="https://doi.org/10.1111/cgf.14050" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/cgf.14050</a></li>
+<li id="src-26"><strong>[26]</strong> James, O., von Tunzelmann, E., Franklin, P., &amp; Thorne, K. S. (2015). Gravitational lensing by spinning black holes in astrophysics, and in the movie Interstellar. Classical and Quantum Gravity, 32(6), 065001. <a href="https://doi.org/10.1088/0264-9381/32/6/065001" target="_blank" rel="noopener noreferrer">https://doi.org/10.1088/0264-9381/32/6/065001</a></li>
+<li id="src-27"><strong>[27]</strong> Yoshida, H. (1990). Construction of higher order symplectic integrators. Physics Letters A, 150(5–7), 262–268. <a href="https://doi.org/10.1016/0375-9601(90)90092-3" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/0375-9601(90)90092-3</a></li>
+<li id="src-28"><strong>[28]</strong> Khronos Group (2024). Khronos PBR Neutral Tone Mapper Specification &amp; Reference Implementation. <a href="https://github.com/KhronosGroup/ToneMapping" target="_blank" rel="noopener noreferrer">https://github.com/KhronosGroup/ToneMapping</a></li>
+<li id="src-29"><strong>[29]</strong> Jacques, S. L. (2013). Optical properties of biological tissues: A review. Physics in Medicine and Biology, 58(11), R37–R61. <a href="https://doi.org/10.1088/0031-9155/58/11/R37" target="_blank" rel="noopener noreferrer">https://doi.org/10.1088/0031-9155/58/11/R37</a></li>
+<li id="src-30"><strong>[30]</strong> Schied, C., et al. (2017). Spatiotemporal variance-guided filtering: Real-time reconstruction for path-traced global illumination. HPG &#x27;17, 1–12. <a href="https://doi.org/10.1145/3105762.3105770" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/3105762.3105770</a></li>
+<li id="src-31"><strong>[31]</strong> Yang, L., Liu, S., &amp; Salvi, M. (2020). A survey of temporal antialiasing techniques. Computer Graphics Forum, 39(2), 607–621. <a href="https://doi.org/10.1111/cgf.14018" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/cgf.14018</a></li>
+<li id="src-32"><strong>[32]</strong> Toksvig, M. (2005). Mipmapping normal maps. Journal of Graphics Tools, 10(3), 65–71. <a href="https://doi.org/10.1080/2151237X.2005.10129203" target="_blank" rel="noopener noreferrer">https://doi.org/10.1080/2151237X.2005.10129203</a></li>
+<li id="src-33"><strong>[33]</strong> Kerbl, B., Kopanas, G., Leimkuehler, T., &amp; Drettakis, G. (2023). 3D Gaussian splatting for real-time radiance field rendering. ACM TOG, 42(4), 1–14. <a href="https://arxiv.org/abs/2308.04079" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2308.04079</a></li>
+<li id="src-34"><strong>[34]</strong> Academy Software Foundation (ASWF) — MaterialX &amp; OpenPBR Surface Standard. <a href="https://materialx.org/" target="_blank" rel="noopener noreferrer">https://materialx.org/</a></li>
+<li id="src-35"><strong>[35]</strong> Quilez, I. Procedural worlds, SDF raymarching, fBm &amp; analytical normal articles (Elevated / Rainforest). <a href="https://iquilezles.org/" target="_blank" rel="noopener noreferrer">https://iquilezles.org/</a></li>
+<li id="src-36"><strong>[36]</strong> Blender Foundation. Blender 4.0+ Cycles Principled BSDF v2, AgX &amp; Khronos PBR Neutral. <a href="https://www.blender.org/" target="_blank" rel="noopener noreferrer">https://www.blender.org/</a></li>
+<li id="src-37"><strong>[37]</strong> Three.js Core Repository (MeshPhysicalMaterial, AgXToneMapping, NeutralToneMapping, WebGPURenderer &amp; TSL). <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener noreferrer">https://github.com/mrdoob/three.js</a></li>
+<li id="src-38"><strong>[38]</strong> Three.js Official Releases Registry (r160–r187 revision tags). <a href="https://github.com/mrdoob/three.js/releases" target="_blank" rel="noopener noreferrer">https://github.com/mrdoob/three.js/releases</a></li>
+<li id="src-39"><strong>[39]</strong> Three.js Official Example — Physical Transmission &amp; Dispersion (webgl_materials_physical_transmission). <a href="https://threejs.org/examples/webgl_materials_physical_transmission.html" target="_blank" rel="noopener noreferrer">https://threejs.org/examples/webgl_materials_physical_transmission.html</a></li>
+<li id="src-40"><strong>[40]</strong> Three.js Official Example — Physical Clearcoat (webgl_materials_physical_clearcoat). <a href="https://threejs.org/examples/webgl_materials_physical_clearcoat.html" target="_blank" rel="noopener noreferrer">https://threejs.org/examples/webgl_materials_physical_clearcoat.html</a></li>
+<li id="src-41"><strong>[41]</strong> Three.js Official Example — Automotive Paint &amp; Reflections (webgl_materials_car). <a href="https://threejs.org/examples/webgl_materials_car.html" target="_blank" rel="noopener noreferrer">https://threejs.org/examples/webgl_materials_car.html</a></li>
+<li id="src-42"><strong>[42]</strong> Three.js Official Example — Ocean Wave Shader (webgl_shaders_ocean). <a href="https://threejs.org/examples/webgl_shaders_ocean.html" target="_blank" rel="noopener noreferrer">https://threejs.org/examples/webgl_shaders_ocean.html</a></li>
+<li id="src-43"><strong>[43]</strong> Three.js Official Example — Procedural Atmospheric Sky (webgl_shaders_sky). <a href="https://threejs.org/examples/webgl_shaders_sky.html" target="_blank" rel="noopener noreferrer">https://threejs.org/examples/webgl_shaders_sky.html</a></li>
+<li id="src-44"><strong>[44]</strong> Three.js Official Example — Ground Truth Ambient Occlusion (webgl_postprocessing_gtao). <a href="https://threejs.org/examples/webgl_postprocessing_gtao.html" target="_blank" rel="noopener noreferrer">https://threejs.org/examples/webgl_postprocessing_gtao.html</a></li>
+<li id="src-45"><strong>[45]</strong> Johnson, G. three-gpu-pathtracer: Progressive GPU Monte Carlo path tracing for Three.js. <a href="https://github.com/gkjohnson/three-gpu-pathtracer" target="_blank" rel="noopener noreferrer">https://github.com/gkjohnson/three-gpu-pathtracer</a></li>
+<li id="src-46"><strong>[46]</strong> Johnson, G. three-mesh-bvh: SAH Bounding Volume Hierarchy &amp; GPU DataTexture packing for Three.js. <a href="https://github.com/gkjohnson/three-mesh-bvh" target="_blank" rel="noopener noreferrer">https://github.com/gkjohnson/three-mesh-bvh</a></li>
+<li id="src-47"><strong>[47]</strong> Yan, L.-Q., Hašan, M., Jakob, W., Lawrence, J., Marschner, S., &amp; Ramamoorthi, R. (2014). Rendering glints on high-resolution normal-mapped specular surfaces. ACM TOG, 33(4), 1–9. <a href="https://doi.org/10.1145/2601097.2601155" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/2601097.2601155</a></li>
+<li id="src-48"><strong>[48]</strong> Heitz, E., Dupuy, J., Hill, S., &amp; Neubelt, D. (2016). Real-time polygonal-light shading with linearly transformed cosines. ACM TOG, 35(4), 1–8. <a href="https://doi.org/10.1145/2897824.2925895" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/2897824.2925895</a></li>
+    </ol>
+  </section>
+
+  <footer>
+    Hyperrealism Master Study Guide · Self-Contained Static Editorial HTML (Zero JavaScript · WCAG AAA ≥ 8.22:1 · Verified Research HTML Loop · Iteration 2)
+  </footer>
+</div>
+</body>
+</html>
