@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>20-Study Verification Gallery &amp; CUDA MP4 Cinema — Hyperrealism Compendium</title>
+<title>30-Study Verification Gallery &amp; CUDA MP4 Cinema — Hyperrealism Compendium</title>
 <style>
   :root { --bg: #070a10; --surface: #0f1520; --surface-2: #162030; --border: #25334a; --ink: #eef3fa; --muted: #9eb0c8; --accent: #38bdf8; }
   * { box-sizing: border-box; }
@@ -55,24 +55,30 @@
     </div>
   </nav>
 
-  <h1>20-Study Visual Verification Gallery &amp; CUDA Cinema</h1>
+  <h1>30-Study Visual Verification Gallery &amp; CUDA Cinema</h1>
   <p class="lead">
-    Every study isolates physical mechanisms across four side-by-side panels (A to D). Click any
-    plate to inspect full resolution, or filter by domain below.
+    Every study isolates physical mechanisms or real-time WebGL/Three.js/WebGPU porting pitfalls across
+    four side-by-side panels (A to D). Click any plate to inspect full resolution, or filter by domain below.
   </p>
 
-  <h2>CUDA Physics Animations (5 MP4 Films)</h2>
+  <h2>CUDA Physics Animations (10 MP4 Films)</h2>
   <div class="video-grid">
     <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study05_blackhole_flyby.mp4"></video><div class="meta"><strong>Study #05 — Schwarzschild Black Hole Flyby</strong>150-frame RK4 geodesic lensing &amp; g⁴ Doppler beaming (Taichi CUDA).</div></div>
     <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study09_thinfilm_bubbles.mp4"></video><div class="meta"><strong>Study #09 — 31-Wavelength Airy Soap Bubbles</strong>120-frame gravity thinning &amp; Marangoni iridescence (Taichi CUDA).</div></div>
     <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study12_underwater_caustics.mp4"></video><div class="meta"><strong>Study #12 — Underwater Dispersive Caustics</strong>120-frame 1.96M-photon caustics, god-rays &amp; Snell's Window (Taichi CUDA).</div></div>
     <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study15_neon_rain_asphalt.mp4"></video><div class="meta"><strong>Study #15 — Wet Porous Asphalt &amp; Rain Ripples</strong>120-frame Jensen porosity darkening &amp; capillary raindrop rings (Taichi CUDA).</div></div>
     <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study20_aurora_orbit.mp4"></video><div class="meta"><strong>Study #20 — Orbital Aurora &amp; Saturnian Rings</strong>120-frame 3D magnetospheric aurora curtains &amp; ring umbra (Taichi CUDA).</div></div>
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study23_clouds_bilateral_loop.mp4"></video><div class="meta"><strong>Study #23 — Volumetric Clouds &amp; Bilateral Fix</strong>120-frame sunset silver-lining cumulus &amp; alpine cloud shadows (PyTorch CUDA).</div></div>
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study24_caustics_porting_lab.mp4"></video><div class="meta"><strong>Study #24 — Ocean Caustics &amp; Snell God-Rays</strong>120-frame RGB dispersive Jacobian caustics &amp; 48.6° Snell's Window (Taichi CUDA).</div></div>
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study27_ozone_twilight_timelapse.mp4"></video><div class="meta"><strong>Study #27 — Stratospheric Ozone Sunset Timelapse</strong>120-frame Chappuis ozone civil twilight + roughness-cone SSR (PyTorch CUDA).</div></div>
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study28_maccormack_ink_vorticity.mp4"></video><div class="meta"><strong>Study #28 — Semi-Lagrangian vs MacCormack Fluid</strong>120-frame split-screen 3.51× vorticity-preserving ink plumes (PyTorch CUDA).</div></div>
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study29_dispersive_laser_tir_loop.mp4"></video><div class="meta"><strong>Study #29 — Dispersive RGB Laser TIR Tank</strong>120-frame depth-6 recursive Fresnel Snell split &amp; Gaussian Tyndall beams (PyTorch CUDA).</div></div>
   </div>
 
-  <h2>All 20 A/B Comparison Plates</h2>
+  <h2>All 30 A/B Comparison Plates</h2>
   <div class="filters" id="filters">
-    <button class="fbtn active" data-cat="all">All 20 Studies</button>
+    <button class="fbtn active" data-cat="all">All 30 Studies</button>
+    <button class="fbtn" data-cat="porting">Hyper3D Porting Lab (#21–#30)</button>
     <button class="fbtn" data-cat="optics">Optics &amp; Dispersion</button>
     <button class="fbtn" data-cat="astro">Atmosphere &amp; Astrophysics</button>
     <button class="fbtn" data-cat="materials">Fluids, Bio &amp; Materials</button>
@@ -106,6 +112,16 @@ const studies = [
   { id: "18", cat: "camera",    engine: "Cycles OptiX", title: "Camera Optics, Bokeh & Sensor (cm-m)",       desc: "Pinhole vs 85mm f/1.2, 2x anamorphic CA, halation & Poisson shot noise." },
   { id: "19", cat: "camera",    engine: "Cycles OptiX", title: "Surface Entropy & Leica Brassing (mm-cm)",   desc: "0mm CAD vs 1.6mm micro-bevels, fingerprints, upward dust & brass wear." },
   { id: "20", cat: "astro",     engine: "Taichi CUDA",  title: "Orbital Limb, 3D Aurora & Rings (1000km)",   desc: "Rayleigh/Mie twilight, 557.7/630.0/427.8nm curtains & Cassini rings." },
+  { id: "21", cat: "porting",   engine: "Taichi CUDA",  title: "HDR 8-bit Clamp, Reinhard2 & AgX Traps",     desc: "postprocessing UnsignedByte clamp, SCREEN noise lift (+0.03), agxLook fix & 16-stop EV ramp." },
+  { id: "22", cat: "porting",   engine: "Taichi CUDA",  title: "lygia WebGL Traps, Turquin GGX & Water F0",  desc: "Rough gold +20.0% multi-scatter recovery, Belcour Airy thin-film & underwater F0=0.0035." },
+  { id: "23", cat: "porting",   engine: "PyTorch CUDA", title: "Cloud HG Bug & Bilateral Ridge Halo Fix",    desc: "Shaders_Clouds1 g=0.85 fix & Joint Bilateral eliminating 0.6215 ridge staircase halo (+4x zoom)." },
+  { id: "24", cat: "porting",   engine: "Taichi CUDA",  title: "Ocean Grid Aliasing & Dispersive Caustics",  desc: "threejs-caustics metal water & WaterThreeJS 10m grid aliasing vs RGB Jacobian caustics & Snell window." },
+  { id: "25", cat: "porting",   engine: "Cycles OptiX", title: "Realistic-Render AO & Pathtracer Bias Lab",  desc: "LDR/wood metal=0.25/muddy AO & filterGlossy=1 bias vs 384 spp MNEE caustics + 48mm f/1.4 bokeh." },
+  { id: "26", cat: "porting",   engine: "Cycles OptiX", title: "Cauchy Dispersion, Random-Walk SSS & Normal",desc: "Fake glass vs 5-band Cauchy prism (1.42× chroma), backlit Random-Walk jade & valid terminator." },
+  { id: "27", cat: "porting",   engine: "PyTorch CUDA", title: "Ozone Chappuis, gtaoMultiBounce & Cone SSR", desc: "Stratospheric ozone zenith (+15.1% B/R), colored multi-bounce AO & roughness-cone glossy SSR." },
+  { id: "28", cat: "porting",   engine: "PyTorch CUDA", title: "MacCormack Fluid, YCoCg TAA & 7-Blade Bokeh",desc: "3.51× vorticity ink filaments, -60.1% TAA wake ghosting & 7-blade 1.65× anamorphic optical bokeh." },
+  { id: "29", cat: "porting",   engine: "PyTorch CUDA", title: "Recursive Fresnel Laser & Planck T⁴ Lava",   desc: "Depth-6 dispersive RGB laser Tyndall tree (20 segments) & 850–3250K incandescent basalt fissures." },
+  { id: "30", cat: "porting",   engine: "PyTorch CUDA", title: "Fujii EON, Charlie Sheen, untile & Porosity",desc: "Charlie velvet sheen (+38.0%), Fujii EON sandstone (+6.6%), stochastic untile & wet rain puddles." },
 ];
 
 const grid = document.getElementById("plateGrid");
