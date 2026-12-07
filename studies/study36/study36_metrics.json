@@ -1,0 +1,13 @@
+{
+  "study": 36,
+  "total_splats": 32022,
+  "surface_surfels": 31682,
+  "naive_floaters": 340,
+  "far_field_jitter_flicker_naive_3dgs": 0.00144,
+  "far_field_jitter_flicker_2dgs_nomip": 0.00178,
+  "far_field_jitter_flicker_2dgs_mip": 0.00164,
+  "temporal_shimmer_reduction_pct": 7.82,
+  "sky_floater_std_naive": 0.07328,
+  "sky_floater_std_2dgs_mip": 0.07714,
+  "elapsed_sec": 46.39
+}

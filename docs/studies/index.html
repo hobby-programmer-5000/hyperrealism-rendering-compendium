@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>35-Study Verification Gallery &amp; CUDA MP4 Cinema — Hyperrealism Compendium</title>
+<title>37-Study Verification Gallery &amp; CUDA MP4 Cinema — Hyperrealism Compendium</title>
 <style>
   :root { --bg: #070a10; --surface: #0f1520; --surface-2: #162030; --border: #25334a; --ink: #eef3fa; --muted: #9eb0c8; --accent: #38bdf8; }
   * { box-sizing: border-box; }
@@ -55,13 +55,13 @@
     </div>
   </nav>
 
-  <h1>35-Study Visual Verification Gallery &amp; CUDA Cinema</h1>
+  <h1>37-Study Visual Verification Gallery &amp; CUDA Cinema</h1>
   <p class="lead">
     Every study isolates physical mechanisms or real-time WebGL/Three.js/WebGPU porting pitfalls across
     four side-by-side panels (A to D). Click any plate to inspect full resolution, or filter by domain below.
   </p>
 
-  <h2>CUDA Physics Animations (10 MP4 Films)</h2>
+  <h2>CUDA Physics Animations (11 MP4 Films)</h2>
   <div class="video-grid">
     <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study05_blackhole_flyby.mp4"></video><div class="meta"><strong>Study #05 — Schwarzschild Black Hole Flyby</strong>150-frame RK4 geodesic lensing &amp; g⁴ Doppler beaming (Taichi CUDA).</div></div>
     <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study09_thinfilm_bubbles.mp4"></video><div class="meta"><strong>Study #09 — 31-Wavelength Airy Soap Bubbles</strong>120-frame gravity thinning &amp; Marangoni iridescence (Taichi CUDA).</div></div>
@@ -73,12 +73,13 @@
     <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study27_ozone_twilight_timelapse.mp4"></video><div class="meta"><strong>Study #27 — Stratospheric Ozone Sunset Timelapse</strong>120-frame Chappuis ozone civil twilight + roughness-cone SSR (PyTorch CUDA).</div></div>
     <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study28_maccormack_ink_vorticity.mp4"></video><div class="meta"><strong>Study #28 — Semi-Lagrangian vs MacCormack Fluid</strong>120-frame split-screen 3.51× vorticity-preserving ink plumes (PyTorch CUDA).</div></div>
     <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study29_dispersive_laser_tir_loop.mp4"></video><div class="meta"><strong>Study #29 — Dispersive RGB Laser TIR Tank</strong>120-frame depth-6 recursive Fresnel Snell split &amp; Gaussian Tyndall beams (PyTorch CUDA).</div></div>
+    <div class="vcard"><video controls loop muted playsinline preload="metadata" src="./videos/study36_2dgs_mipsplat_flyout.mp4"></video><div class="meta"><strong>Study #36 — 2DGS + Mip-Splatting Split Fly-Out</strong>120-frame pullback comparing Naive 3DGS floaters/dilation vs zero-floater 2DGS + Mip-Splatting (PyTorch CUDA).</div></div>
   </div>
 
-  <h2>All 35 A/B Comparison Plates</h2>
+  <h2>All 37 A/B Comparison Plates</h2>
   <div class="filters" id="filters">
-    <button class="fbtn active" data-cat="all">All 35 Studies</button>
-    <button class="fbtn" data-cat="worlds">Ecosystems &amp; Worlds (#31–#35)</button>
+    <button class="fbtn active" data-cat="all">All 37 Studies</button>
+    <button class="fbtn" data-cat="worlds">Ecosystems, Worlds &amp; 2DGS (#31–#37)</button>
     <button class="fbtn" data-cat="porting">Hyper3D Porting Lab (#21–#30)</button>
     <button class="fbtn" data-cat="optics">Optics &amp; Dispersion</button>
     <button class="fbtn" data-cat="astro">Atmosphere &amp; Astrophysics</button>
@@ -128,6 +129,8 @@ const studies = [
   { id: "33", cat: "worlds",    engine: "Cycles OptiX", title: "Multi-Scale Twilight Lake Shrine (cm→km)",   desc: "Wet mossy quay, 2050K stone & pier lanterns, rippled lake Torii & height-exponential alpine mist." },
   { id: "34", cat: "worlds",    engine: "Cycles OptiX", title: "Cloister, Octagonal Tower & Solarpunk Alley",desc: "2,700+ clay roof tiles, quoins, mullions, steel trusses, 12K woody vines & 4× 35m crop (8.61× gain)." },
   { id: "35", cat: "worlds",    engine: "CUDA + OptiX", title: "360K-Droplet Eroded Alpine World & Spruces", desc: "PyTorch CUDA hydraulic/thermal erosion, 2,600 16-whorl spruces & 1080p 4× 650m summit crop (20.83× gain)." },
+  { id: "36", cat: "worlds",    engine: "PyTorch CUDA", title: "2DGS Surfels & CVPR 2024 Mip-Splatting (+MP4)", desc: "32K oriented courtyard surfels, zero floaters, exact 3D+2D Mip box filter (-7.8% shimmer) & 4× split proof." },
+  { id: "37", cat: "worlds",    engine: "WebGL2 Live",  title: "Real-Time 60 FPS GPU-Eroded Alpine World",   desc: "16-bit 360K-droplet eroded heightfield, 16-step horizon shadows, 2,400 instanced spruces & LEADR AA." },
 ];
 
 const grid = document.getElementById("plateGrid");

@@ -181,8 +181,15 @@ scenes `#31–#33`). Check the matching engine section before writing code.
   empty sky and trigger false-negative RLVR ratios (`0.78x` on sky vs `20.83x` on the actual `650 m`
   eroded twin summit). Render the hero panel at `1920x1080` and downsample cleanly with `LANCZOS` so
   the `4x` crop inspects native optical pixels rather than blocky nearest-neighbor upscales.
-- **Neural/Hybrid World Splat Pipelines (`World Labs` / `YVO3D` / `LichtFeld`):** Combine pure PBR
-  modular meshes up close (`< 15 m`, avoiding mushy `splat -> mesh` conversion) with `2DGS` surfels
-  (depth distortion + normal consistency loss for zero floaters), `Mip-Splatting` (3D smoothing +
-  2D Mip box filter for alias-free distance stability), `Hierarchical 3DGS` spatial chunk LOD trees
-  for `km`-scale worlds, and `Toksvig` / `LEADR` slope-variance specular AA on far PBR terrain.
+- **Neural/Hybrid World Splat Pipelines (`World Labs` / `YVO3D` / `LichtFeld` / `#36`):** Combine pure
+  PBR modular meshes up close (`< 15 m`, avoiding mushy `splat -> mesh` conversion) with `2DGS`
+  surfels (depth distortion + normal consistency loss for zero floaters), `Mip-Splatting` (exact
+  CVPR 2024 training-frequency 3D smoothing `s_3d * (z_train / z)^2`—never raw `(k * focal / z)^2`,
+  which injects massive multi-pixel blur—plus `0.10–0.14 px^2` 2D Mip box filter with analytic
+  opacity attenuation `sqrt(det_3d / det_f)`), `Hierarchical 3DGS` spatial chunk LOD trees, and
+  `Toksvig` / `LEADR` slope-variance specular AA (`dot(dFdx(N), dFdx(N)) + dot(dFdy(N), dFdy(N))`).
+- **WebGL2 16-bit RG-packed heightmap contour stairs & valley mist washout (`#37`):** Never sample a
+  16-bit `RG`-packed height PNG with hardware `gl.LINEAR` (byte rollover `255 -> 0` creates vertical
+  stair-step spikes); bind with `gl.NEAREST` and decode 4 `texelFetch` corners manually in GLSL.
+  Compute valley mist height falloff from `worldPos.y` (not `0.5 * (worldPos.y + camPos.y)`) so tall
+  far-field snow peaks keep crisp contrast while low basins retain aerial mist.

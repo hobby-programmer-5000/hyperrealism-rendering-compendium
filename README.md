@@ -1,10 +1,10 @@
 # Hyperrealism Rendering Compendium
 
-Physically based hyperrealism study guide, 35 empirically audited A/B rendering studies (`#01` to `#20`
+Physically based hyperrealism study guide, 37 empirically audited A/B rendering studies (`#01` to `#20`
 Core Physics Compendium spanning `380 nm` thin-film interference to `100,000+ km` planetary rings,
-`#21` to `#30` Hyper3D Real-Time Porting-Pitfall Lab, `#31` to `#33` Living Ecosystems, Multi-Object
-Still Life & `cm -> m -> km` World-Building, and `#34` to `#35` World-Grade Far-Field Anti-Collapse
-& GPU Hydraulic Erosion), 10 CUDA physics animations, 3 live WebGL2 browser studies,
+`#21` to `#30` Hyper3D Real-Time Porting-Pitfall Lab, `#31` to `#35` Living Ecosystems, Multi-Object
+Still Life & World-Grade Far-Field Anti-Collapse, and `#36` to `#37` CUDA 2DGS/Mip-Splatting &
+Live 60 FPS WebGL2 Eroded World), 11 CUDA physics animations, 4 live WebGL2 browser studies,
 and a reusable `hyperrealism-rendering` agent skill.
 
 ![Study #16 Glacial Ice and Study #20 Orbital Aurora Preview](docs/studies/plates/study16_ab_comparison.png)
@@ -17,8 +17,8 @@ GitHub Pages serves the `docs/` tree as separate category portals under one doma
 | :--- | :--- |
 | [`/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/) | Main compendium portal linking all sections |
 | [`/guide/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/guide/) | Master Study Guide (48 verified primary sources, WCAG AAA static HTML) |
-| [`/webgl/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/webgl/) | Interactive Real-Time WebGL2 Trilogy (Studies `#01` to `#03`, playable in browser) |
-| [`/studies/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/studies/) | Full 35-Study `2x2` A/B verification gallery (20 Core + 10 Porting Lab + 5 World/Ecosystem & Far-Field Anti-Collapse studies) and 10 CUDA MP4 animations |
+| [`/webgl/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/webgl/) | Interactive Real-Time WebGL2 Quartet (Studies `#01` to `#03` + `#37` 60 FPS GPU-Eroded Alpine World, playable in browser) |
+| [`/studies/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/studies/) | Full 37-Study `2x2` A/B verification gallery (20 Core + 10 Porting Lab + 7 Worlds/2DGS/WebGL2) and 11 CUDA MP4 animations |
 | [`/skill/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/skill/) | `hyperrealism-rendering` agent skill installation and CLI reference |
 
 ## Repository Layout
@@ -28,10 +28,10 @@ hyperrealism-rendering-compendium/
 ├── docs/                                # GitHub Pages root
 │   ├── index.html                       # Main portal
 │   ├── guide/index.html                 # 48-source Master Study Guide
-│   ├── webgl/                           # Live interactive WebGL2 studies (#01-#03)
-│   ├── studies/                         # 35-Study gallery, 2x2 plates, and 10 MP4 videos
+│   ├── webgl/                           # Live interactive WebGL2 studies (#01-#03, #37)
+│   ├── studies/                         # 37-Study gallery, 2x2 plates, and 11 MP4 videos
 │   └── skill/index.html                 # Skill documentation page
-├── studies/                             # 32 RTX 4090 Python scripts (Mitsuba, Taichi, PyTorch CUDA, Blender OptiX)
+├── studies/                             # 34 RTX 4090 Python scripts (Mitsuba, Taichi, PyTorch CUDA, Blender OptiX)
 ├── skill/hyperrealism-rendering/        # Reusable Antigravity skill + uv CLI + references
 ├── CONTRIBUTORS.md                      # Explicit human and AI role division
 ├── LICENSE                              # Dual-license index
@@ -39,7 +39,7 @@ hyperrealism-rendering-compendium/
 └── LICENSE-CC-BY-4.0                    # CC BY 4.0 (guide, rendered plates, videos)
 ```
 
-## Thirty-Five-Study Coverage (`#01` to `#35`)
+## Thirty-Seven-Study Coverage (`#01` to `#37`)
 
 | Wave | Studies | Scales & Domains | Engines |
 | :--- | :---: | :--- | :--- |
@@ -52,6 +52,7 @@ hyperrealism-rendering-compendium/
 | Porting Lab I–III | `#21` to `#30` | `postprocessing` HDR/AgX, `lygia`/Turquin/underwater `F0`, bilateral cloud halos (+MP4), ocean aliasing (+MP4), path-tracer bias, Cauchy/SSS/terminator, ozone/`gtaoMultiBounce`/SSR (+MP4), MacCormack/TAA/bokeh (+MP4), laser Tyndall & Planck lava (+MP4), EON/Charlie/`untile`/porosity | Taichi CUDA, PyTorch CUDA, Blender 4.2 OptiX |
 | Wave 8 (Worlds) | `#31` to `#33` | Bioluminescent jellyfish & coral reef ecosystem, 14-material Dutch Golden Age candlelit still life, `cm -> m -> km` rain-wet twilight mountain lake shrine | Blender 4.2 OptiX (`448 spp`) |
 | Wave 9 (Far-Field Worlds) | `#34` to `#35` | Historic cloister, LichtFeld octagonal tower & overgrown solarpunk alley (`8.61x` far-field gain), 360K-droplet GPU hydraulic erosion alpine massif + 2,600 multi-branch conifers (`20.83x` far-field gain) | PyTorch 2.8 CUDA + Blender 4.2 OptiX (`448 spp` + `4x` crops) |
+| Wave 10 (2DGS + Live World) | `#36` to `#37` | PyTorch CUDA 2DGS oriented surfels + CVPR 2024 Mip-Splatting (`32K` surfels, `-7.8%` shimmer, zero floaters, +MP4), live 60 FPS WebGL2 360K-droplet eroded Alpine world (`2,400` instanced spruces, 16-step horizon shadows, LEADR AA) | PyTorch 2.8 CUDA, Interactive WebGL2 |
 
 ## Installing the `hyperrealism-rendering` Skill
 

@@ -1,9 +1,9 @@
-# Thirty-Five-Study Empirical Recipe Catalog (`#01` to `#35`)
+# Thirty-Seven-Study Empirical Recipe Catalog (`#01` to `#37`)
 
-Summary of all 35 verified hyperrealism studies (`#01–#20` Core Physics Compendium, `#21–#30` Hyper3D
-Real-Time Porting-Pitfall Lab, `#31–#33` Living Ecosystems, Multi-Object Still Life & World-Building,
-and `#34–#35` World-Grade Far-Field Anti-Collapse & GPU Hydraulic Erosion), with their target engine,
-4-regime A/B structure, and key visual audit fixes (`v1 -> vN`).
+Summary of all 37 verified hyperrealism studies (`#01–#20` Core Physics Compendium, `#21–#30` Hyper3D
+Real-Time Porting-Pitfall Lab, `#31–#35` Living Ecosystems, Multi-Object Still Life & Far-Field
+Anti-Collapse Worlds, and `#36–#37` CUDA 2DGS/Mip-Splatting & Live 60 FPS WebGL2 Eroded World), with
+their target engine, 4-regime A/B structure, and key visual audit fixes (`v1 -> vN`).
 
 ## Part 1: Core Multi-Scale Physics Compendium (`#01` to `#20`)
 
@@ -54,3 +54,5 @@ and `#34–#35` World-Grade Far-Field Anti-Collapse & GPU Hydraulic Erosion), wi
 | `33` | Full World (`cm->km`) | Rain-Wet Twilight Mountain Lake Shrine & Stone Quay | Blender OptiX | Unified `cm` quay -> `m` Torii/pier -> `km` 4 mountain ridges (`MAE=0.1790`) | 5-octave crags (`140x20`), 3-tier pines, height-exponential mist (`z=0..54m`), weathered bump (`v1->v2`) |
 | `34` | World (`1m->42m`) | Historic Cloister, Octagonal Tower & Solarpunk Alley | Blender OptiX | `2,700+` clay roof tiles, quoins, mullions, steel trusses, `12K` woody vines/leaves (`8.61x` far-field gain) | Replaced bare wall with LichtFeld octagonal tower, curved ovate leaves on stems, puddles, `f/11` `4x` crop (`v1->v2`) |
 | `35` | World (`40m->840m`) | GPU Hydraulically Eroded Alpine Massif & Spruce Valley | PyTorch CUDA + OptiX | `360,448`-droplet Beyer erosion + 32 thermal steps + `2,600` 16-whorl Alpine spruces (`20.83x` far-field gain) | Replaced zebra `sin(h)` strata with aperiodic granite fractures, 35mm river view, native 1080p `4x` 650m summit crop (`v1->v3`) |
+| `36` | Neural Splat (`6m->38m`) | 2DGS Surface-Aligned Surfels & Mip-Splatting Lab (+MP4) | PyTorch 2.8 CUDA | Naive 3DGS + 340 floaters -> 2DGS zero-floater surfels -> CVPR 2024 3D+2D Mip filter (`-7.8%` shimmer) -> `4x` split proof | Fixed `s_3d` over-blur (`12.2 -> 0.09*(10/z)^2`), discrete floaters, unclamped tile radius, clean inset labels (`v1->v2`) |
+| `37` | Live WebGL2 (`40m->840m`) | Real-Time 60 FPS GPU-Eroded Alpine World & LEADR AA | Interactive WebGL2 | Sine+cones -> 16-bit eroded massif + 16-step horizon shadows -> `+2,400` instanced spruces + LEADR AA -> `8.5 deg` Alpenglow | Manual bilinear `texelFetch` 16-bit decode, `worldPos.y` low-basin mist (`3.5x` clearer), 4-oct fBM lake, tree shadows (`v1->v2`) |

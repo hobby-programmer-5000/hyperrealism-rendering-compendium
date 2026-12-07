@@ -125,9 +125,9 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
   for D3D11 FXC, WebGL/Three.js/WebGPU porting (`#21–#30`), Blender 4.2 Cycles OptiX, Taichi 1.7 CUDA,
   PyTorch CUDA, Mitsuba 3, and Windows PowerShell 5.1.
 - [references/twenty_study_recipe_catalog.md](./references/twenty_study_recipe_catalog.md):
-  Compact lookup of all 35 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
-  + `#31–#33` living ecosystems, multi-object still life, and `cm->m->km` world-building + `#34–#35`
-  world-grade far-field anti-collapse architecture and GPU hydraulic erosion).
+  Compact lookup of all 37 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
+  + `#31–#35` ecosystems, still life, and far-field anti-collapse worlds + `#36–#37` PyTorch CUDA
+  2DGS/Mip-Splatting and real-time 60 FPS WebGL2 GPU-eroded Alpine world).
 
 ## Common Mistakes
 
