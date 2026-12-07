@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>hyperrealism-rendering Agent Skill — Hyperrealism Compendium</title>
+<style>
+  :root { --bg: #070a10; --surface: #0f1520; --code: #0b111b; --border: #25334a; --ink: #eef3fa; --muted: #9eb0c8; --accent: #38bdf8; --green: #34d399; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.65; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 22px 72px; }
+  nav.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; font-weight: 600; }
+  .nav-links a { color: var(--muted); }
+  .nav-links a.active, .nav-links a:hover { color: var(--ink); text-decoration: none; }
+  h1 { margin: 28px 0 10px; font-size: 32px; }
+  h2 { margin: 32px 0 12px; font-size: 21px; }
+  .lead { color: var(--muted); margin: 0 0 22px; }
+  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; }
+  pre { background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 13px; color: #dbeafe; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: 0.92em; color: var(--green); }
+  pre code { color: #dbeafe; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+  th { background: #141d2c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <strong>Hyperrealism Rendering Compendium</strong>
+    <div class="nav-links">
+      <a href="../">Home</a>
+      <a href="../guide/">/guide/</a>
+      <a href="../webgl/">/webgl/</a>
+      <a href="../studies/">/studies/</a>
+      <a class="active" href="./">/skill/</a>
+    </div>
+  </nav>
+
+  <h1><code>hyperrealism-rendering</code> Agent Skill</h1>
+  <p class="lead">
+    Distills all 48 primary sources and 20 audited rendering studies into a progressive-disclosure
+    Antigravity skill with a deterministic <code>uv run</code> CLI and verified engine pitfall references.
+  </p>
+
+  <div class="box">
+    <h2>Quick Installation</h2>
+    <p>Copy <code>skill/hyperrealism-rendering/</code> from the repository into your global or workspace skills directory:</p>
+    <pre><code>git clone https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium.git
+cp -r hyperrealism-rendering-compendium/skill/hyperrealism-rendering ~/.gemini/config/skills/</code></pre>
+  </div>
+
+  <div class="box">
+    <h2>CLI Subcommands (<code>scripts/hyperrealism_cli.py</code>)</h2>
+    <table>
+      <thead><tr><th>Subcommand</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>physics</code></td><td>Evaluate Sellmeier n(λ), exact Fresnel &amp; Schlick F₀, critical angles, Planck blackbody RGB, Airy thin-film reflectance, atmosphere constants, and Sabine T₆₀.</td></tr>
+        <tr><td><code>route</code></td><td>Probe local Chrome, Blender, NVIDIA GPU, Taichi, and Mitsuba installations and route to the optimal rendering engine.</td></tr>
+        <tr><td><code>capture-web</code></td><td>Capture deterministic headless Chrome D3D11 WebGL2 screenshots via direct <code>file:///</code> URIs with Windows crashpad pipe-deadlock protection.</td></tr>
+        <tr><td><code>compose-plate</code></td><td>Assemble 4 panel PNGs into a high-resolution 2×2 A/B verification plate using <code>uv run --with pillow</code>.</td></tr>
+      </tbody>
+    </table>
+    <pre><code>uv run skill/hyperrealism-rendering/scripts/hyperrealism_cli.py physics --topic sellmeier --wavelength-nm 486.1 --output physics.json
+uv run skill/hyperrealism-rendering/scripts/hyperrealism_cli.py route --domain "glacial ice with trapped air bubbles" --scale mm --realtime no --output route.json
+uv run --with pillow skill/hyperrealism-rendering/scripts/hyperrealism_cli.py compose-plate --inputs a.png,b.png,c.png,d.png --labels "A|B|C|D" --title "Verification" --output plate.png</code></pre>
+  </div>
+
+  <div class="box">
+    <h2>Skill Files in Repository</h2>
+    <ul>
+      <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/SKILL.md"><code>skill/hyperrealism-rendering/SKILL.md</code></a> — Main workflow, routing table, and common mistakes (anti-slop score: 0)</li>
+      <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/scripts/hyperrealism_cli.py"><code>scripts/hyperrealism_cli.py</code></a> — Deterministic 4-command CLI</li>
+      <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/references/physics_laws_and_constants.md"><code>references/physics_laws_and_constants.md</code></a> — Optical and physical reference equations</li>
+      <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/references/engine_pitfalls_and_fixes.md"><code>references/engine_pitfalls_and_fixes.md</code></a> — Verified fixes for D3D11 FXC, Blender 4.2, Taichi LLVM, and Mitsuba 3</li>
+      <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/references/twenty_study_recipe_catalog.md"><code>references/twenty_study_recipe_catalog.md</code></a> — All 20 A/B study recipes and audit fixes</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

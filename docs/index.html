@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hyperrealism Rendering Compendium — 20 Physical Studies &amp; Agent Skill</title>
+<style>
+  :root {
+    --bg: #070a10;
+    --surface: #0f1520;
+    --surface-2: #151e2e;
+    --border: #25334a;
+    --ink: #eef3fa;
+    --muted: #9eb0c8;
+    --accent: #38bdf8;
+    --accent-2: #34d399;
+    --warm: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% 0%, #122138 0%, var(--bg) 55%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 72px; }
+  nav.top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 14px; padding: 14px 18px; background: rgba(15, 21, 32, 0.85);
+    border: 1px solid var(--border); border-radius: 12px; backdrop-filter: blur(8px);
+    position: sticky; top: 12px; z-index: 20;
+  }
+  .brand { font-weight: 800; letter-spacing: 0.02em; color: var(--ink); font-size: 15px; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; font-weight: 600; }
+  .nav-links a { color: var(--muted); }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); text-decoration: none; }
+  header.hero {
+    margin: 32px 0 28px;
+    padding: 36px 32px;
+    background: linear-gradient(135deg, rgba(20, 32, 50, 0.92), rgba(10, 15, 24, 0.96));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .eyebrow {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent); background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28); padding: 4px 10px; border-radius: 999px;
+  }
+  h1 { margin: 14px 0 12px; font-size: clamp(28px, 4vw, 42px); line-height: 1.18; }
+  .lead { margin: 0 0 22px; color: var(--muted); max-width: 78ch; font-size: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi-val { font-size: 22px; font-weight: 800; color: var(--ink); }
+  .kpi-lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  h2 { margin: 38px 0 14px; font-size: 22px; }
+  .dir-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card {
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); text-decoration: none; }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; padding: 3px 8px; border-radius: 6px; margin-bottom: 10px;
+    background: rgba(52, 211, 153, 0.14); color: var(--accent-2); width: fit-content;
+  }
+  .tag.blue { background: rgba(56, 189, 248, 0.14); color: var(--accent); }
+  .tag.warm { background: rgba(245, 158, 11, 0.14); color: var(--warm); }
+  .card h3 { margin: 0 0 8px; font-size: 19px; color: var(--ink); }
+  .card p { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+  .cta { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+  .showcase { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .shot {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .shot img { width: 100%; height: auto; display: block; }
+  .shot figcaption { padding: 12px 14px; font-size: 13.5px; color: var(--muted); }
+  .shot strong { color: var(--ink); display: block; margin-bottom: 3px; }
+  footer {
+    margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    font-size: 13px; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <div class="brand">Hyperrealism Rendering Compendium</div>
+    <div class="nav-links">
+      <a class="active" href="./">Home</a>
+      <a href="./guide/">/guide/</a>
+      <a href="./webgl/">/webgl/</a>
+      <a href="./studies/">/studies/</a>
+      <a href="./skill/">/skill/</a>
+      <a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium">GitHub Repo</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <span class="eyebrow">380 nm Thin-Film Optics to 100,000+ km Orbital Rings</span>
+    <h1>Hyperrealism Rendering Compendium</h1>
+    <p class="lead">
+      A physically grounded rendering archive combining a 48-source study guide, 3 live browser WebGL2
+      studies, 17 RTX 4090 offline GPU studies (Mitsuba 3, Taichi CUDA, Blender 4.2 Cycles OptiX),
+      5 CUDA physics animations, and a reusable Antigravity agent skill.
+    </p>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-val">20 Studies</div><div class="kpi-lbl">Each verified via 4-regime 2×2 A/B plates</div></div>
+      <div class="kpi"><div class="kpi-val">48 Sources</div><div class="kpi-lbl">DOI, arXiv, PBRT-v4 &amp; Three.js specs</div></div>
+      <div class="kpi"><div class="kpi-val">5 MP4 Films</div><div class="kpi-lbl">Black hole, bubbles, caustics, rain, aurora</div></div>
+      <div class="kpi"><div class="kpi-val">1 Agent Skill</div><div class="kpi-lbl">Anti-slop verified SKILL.md + uv CLI</div></div>
+    </div>
+  </header>
+
+  <h2>Directory Portals</h2>
+  <div class="dir-grid">
+    <a class="card" href="./guide/">
+      <div>
+        <span class="tag blue">/guide/</span>
+        <h3>Master Study Guide</h3>
+        <p>Five-layer physical framework covering light transport, kinematics, geology, planetary atmosphere, fine art perception, and 48 verified primary citations.</p>
+      </div>
+      <span class="cta">Open Master Guide →</span>
+    </a>
+
+    <a class="card" href="./webgl/">
+      <div>
+        <span class="tag">/webgl/</span>
+        <h3>Live WebGL2 Trilogy</h3>
+        <p>Run Studies #01 to #03 directly in your browser: water droplets on glass, Grand Canyon Rayleigh/Mie/Ozone atmosphere, and Gullstrand human eye macro.</p>
+      </div>
+      <span class="cta">Launch Interactive Demos →</span>
+    </a>
+
+    <a class="card" href="./studies/">
+      <div>
+        <span class="tag warm">/studies/</span>
+        <h3>20-Study Gallery &amp; MP4 Cinema</h3>
+        <p>Browse all 20 high-resolution 2×2 A/B verification plates by domain and watch all 5 CUDA-simulated physical MP4 animations inline.</p>
+      </div>
+      <span class="cta">Explore All 20 Studies →</span>
+    </a>
+
+    <a class="card" href="./skill/">
+      <div>
+        <span class="tag blue">/skill/</span>
+        <h3>hyperrealism-rendering Skill</h3>
+        <p>Install the reusable Antigravity skill with deterministic physics CLI, local GPU router, headless Chrome D3D11 capturer, and 20-study pitfall references.</p>
+      </div>
+      <span class="cta">View Skill Docs &amp; CLI →</span>
+    </a>
+  </div>
+
+  <h2>Featured Visual Verification Plates</h2>
+  <div class="showcase">
+    <figure class="shot">
+      <a href="./studies/#study-04"><img src="./studies/plates/study04_ab_comparison.png" alt="Study 04 Spectral Caustics" loading="lazy" /></a>
+      <figcaption><strong>Study #04 — 25-Wavelength Sellmeier Caustics</strong>Mitsuba 3 CUDA spectral dispersion across SF11 prism, crystal tumbler, and diamond.</figcaption>
+    </figure>
+    <figure class="shot">
+      <a href="./studies/#study-16"><img src="./studies/plates/study16_ab_comparison.png" alt="Study 16 Glacial Ice and Jade" loading="lazy" /></a>
+      <figcaption><strong>Study #16 — Glacial Ice (140 Air Bubbles) &amp; Jade</strong>Blender 4.2 OptiX Warren &amp; Brandt blue absorption, relative IOR 0.764 TIR bubbles, and Random-Walk SSS jadeite.</figcaption>
+    </figure>
+    <figure class="shot">
+      <a href="./studies/#study-19"><img src="./studies/plates/study19_ab_comparison.png" alt="Study 19 Surface Entropy and Leica Brassing" loading="lazy" /></a>
+      <figcaption><strong>Study #19 — Surface Entropy &amp; Leica Brassing</strong>Sterile 0mm CAD vs 1.6mm micro-bevels, fingerprint roughness, upward dust, and worn brass edges.</figcaption>
+    </figure>
+    <figure class="shot">
+      <a href="./studies/#study-20"><img src="./studies/plates/study20_ab_comparison.png" alt="Study 20 Orbital Aurora and Saturnian Rings" loading="lazy" /></a>
+      <figcaption><strong>Study #20 — Orbital Limb, 3D Aurora &amp; Saturnian Rings</strong>Taichi CUDA Rayleigh-Mie horizon, 557.7/630.0/427.8 nm aurora curtains, and Cassini gap rings.</figcaption>
+    </figure>
+  </div>
+
+  <footer>
+    <div>Contributors: <strong>HobbyProgrammer5000</strong> (Lead &amp; Governance) &amp; <strong>Antigravity / Gemini</strong> (Co-Author).</div>
+    <div>Dual License: Code/Skill <strong>MIT</strong> · Guide/Media <strong>CC BY 4.0</strong></div>
+  </footer>
+</div>
+</body>
+</html>
