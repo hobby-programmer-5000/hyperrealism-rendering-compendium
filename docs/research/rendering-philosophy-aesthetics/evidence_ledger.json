@@ -1,0 +1,193 @@
+{
+  "topic": "Rendering Philosophy, Visual Perception, Aesthetics, and Expressive Judgment: Operationalizing Visual Taste and Appropriateness in Rendering Systems",
+  "compiled_utc": "2026-12-08T01:24:00Z",
+  "sources": [
+    {
+      "id": "src-1",
+      "url": "https://doi.org/10.1117/12.473899",
+      "doi": "10.1117/12.473899",
+      "title": "James A. Ferwerda (2003) — Three Varieties of Realism in Computer Graphics, Proc. SPIE 5007",
+      "authority_tier": 1,
+      "data_period": "2003",
+      "published_date": "2003-06-01",
+      "retrieved_utc": "2026-12-08T01:21:23Z",
+      "excerpt": "Distinguishes three varieties of realism in computer graphics: physical realism (same visual stimulation as the scene), photorealism (same visual response as the scene), and functional realism (same visual information to execute a visual task)."
+    },
+    {
+      "id": "src-2",
+      "url": "https://doi.org/10.1145/508530.508550",
+      "doi": "10.1145/508530.508550",
+      "title": "Frédo Durand (2002) — An Invitation to Discuss Computer Depiction, ACM NPAR '02, pp. 111-124",
+      "authority_tier": 1,
+      "data_period": "2002",
+      "published_date": "2002-06-03",
+      "retrieved_utc": "2026-12-08T01:20:47Z",
+      "excerpt": "Frames rendering as computer depiction and visual communication mediated by artist intent, picture medium, and the human visual system rather than passive radiometric reproduction."
+    },
+    {
+      "id": "src-3",
+      "url": "https://doi.org/10.1016/j.visres.2013.11.004",
+      "doi": "10.1016/j.visres.2013.11.004",
+      "title": "Roland W. Fleming (2014) — Visual Perception of Materials and Their Properties, Vision Research, Vol. 94",
+      "authority_tier": 1,
+      "data_period": "2014",
+      "published_date": "2014-01-01",
+      "retrieved_utc": "2026-12-08T01:21:24Z",
+      "excerpt": "Reviews evidence that human observers judge material appearance via statistical image cues such as highlight shape, specular edge contrast, and luminance histograms rather than inverting exact physical BRDF equations."
+    },
+    {
+      "id": "src-4",
+      "url": "https://doi.org/10.1038/35058500",
+      "doi": "10.1038/35058500",
+      "title": "Laurent Itti & Christof Koch (2001) — Computational Modelling of Visual Attention, Nature Reviews Neuroscience, Vol. 2",
+      "authority_tier": 1,
+      "data_period": "2001",
+      "published_date": "2001-03-01",
+      "retrieved_utc": "2026-12-08T01:21:38Z",
+      "excerpt": "Models bottom-up visual salience maps driven by luminance intensity contrast, color opponency, and local orientation, explaining how uncontrolled visual contrast hijacks human gaze."
+    },
+    {
+      "id": "src-5",
+      "url": "https://doi.org/10.1177/0301006620908207",
+      "doi": "10.1177/0301006620908207",
+      "title": "Aaron Hertzmann (2020) — Why Do Line Drawings Work? A Realism Hypothesis, Perception, 49(4), pp. 439-451",
+      "authority_tier": 1,
+      "data_period": "2020",
+      "published_date": "2020-04-01",
+      "retrieved_utc": "2026-12-08T01:21:36Z",
+      "excerpt": "Proposes that simple occluding contours and abstracted shading engage the brain's realistic 3D image perception machinery directly, explaining why selective omission conveys form powerfully."
+    },
+    {
+      "id": "src-6",
+      "url": "https://doi.org/10.1145/3418054",
+      "doi": "10.1145/3418054",
+      "title": "Xi Wang, Zoya Bylinskii, Aaron Hertzmann & Robert Pepperell (2020) — Toward Quantifying Ambiguities in Artistic Images, ACM TAP, 17(4), Art. 13",
+      "authority_tier": 1,
+      "data_period": "2020",
+      "published_date": "2020-10-01",
+      "retrieved_utc": "2026-12-08T01:19:55Z",
+      "excerpt": "Quantifies controlled visual indeterminacy and ambiguity in artistic imagery, showing how deliberate incompleteness sustains active perceptual interpretation."
+    },
+    {
+      "id": "src-7",
+      "url": "https://doi.org/10.1109/MRA.2012.2192811",
+      "doi": "10.1109/MRA.2012.2192811",
+      "title": "Masahiro Mori (1970 / 2012 trans. MacDorman & Kageki) — The Uncanny Valley, IEEE Robotics & Automation Magazine, 19(2)",
+      "authority_tier": 1,
+      "data_period": "2012",
+      "published_date": "2012-06-01",
+      "retrieved_utc": "2026-12-08T01:21:38Z",
+      "excerpt": "Demonstrates that approaching near-human realism while missing subtle coherence in motion, expression, or material cues produces eerie revulsion rather than affinity."
+    },
+    {
+      "id": "src-8",
+      "url": "https://media.disneyanimation.com/uploads/production/publication_asset/48/asset/s2012_pbs_disney_brdf_notes_v3.pdf",
+      "title": "Brent Burley (2012) — Physically-Based Shading at Disney, SIGGRAPH 2012 Course Notes",
+      "authority_tier": 1,
+      "data_period": "2012",
+      "published_date": "2012-08-01",
+      "retrieved_utc": "2026-12-08T01:21:28Z",
+      "excerpt": "Establishes the five Disney Principled Shading design principles: intuitive rather than raw physical parameters, minimal controls, 0-to-1 plausible range, artist-override freedom beyond strict physics, and robust combinability."
+    },
+    {
+      "id": "src-9",
+      "url": "https://github.com/sobotka/AgX",
+      "title": "Troy James Sobotka — AgX Picture Formation & Display Rendering Transform (GitHub Repository)",
+      "authority_tier": 1,
+      "data_period": "2023",
+      "published_date": "2023-09-01",
+      "retrieved_utc": "2026-12-08T01:21:59Z",
+      "excerpt": "Formulates picture formation as an aesthetic and psychophysical bridge from scene-referred linear radiance to display-referred perception, preventing Notorious-Six hue skews through primary rotations and highlight desaturation."
+    },
+    {
+      "id": "src-10",
+      "url": "https://chrisbrejon.com/cg-cinematography/",
+      "title": "Christophe Brejon — CG Cinematography: Lighting, Composition, Gestalt Theory & Storytelling",
+      "authority_tier": 1,
+      "data_period": "2023",
+      "published_date": "2023-06-01",
+      "retrieved_utc": "2026-12-08T01:20:53Z",
+      "excerpt": "Bridges physically based CG pipelines and classical cinematography: storytelling-first lighting, Chapter 3 Gestalt psychology (proximity, closure, focal emphasis), value hierarchy, and light motivation."
+    },
+    {
+      "id": "src-11",
+      "url": "https://www.gdcvault.com/play/1023002/Low-Complexity-High-Fidelity-INSIDE",
+      "title": "Mikkel Gjøl & Mikkel Svendsen / Playdead (2016) — Low Complexity, High Fidelity: The Rendering of INSIDE, GDC 2016",
+      "authority_tier": 1,
+      "data_period": "2016",
+      "published_date": "2016-03-17",
+      "retrieved_utc": "2026-12-08T01:22:01Z",
+      "excerpt": "Demonstrates how artistic restraint, separated diffuse/specular/bounce authoring, silhouette clarity, local shadowed volumetrics, and gradient dithering produce extraordinary fidelity with low geometric complexity."
+    },
+    {
+      "id": "src-12",
+      "url": "https://www.rogerdeakins.com/",
+      "title": "Roger Deakins, ASC, BSC — Motivated Lighting and Lighting for Dark Sequences",
+      "authority_tier": 1,
+      "data_period": "2023",
+      "published_date": "2023-01-01",
+      "retrieved_utc": "2026-12-08T01:22:04Z",
+      "excerpt": "Advocates single-source simplicity, strict in-world motivation through practical fixtures, minimal fill light, and embracing dark shadows as active narrative space."
+    },
+    {
+      "id": "src-13",
+      "url": "https://gurneyjourney.blogspot.com/2011/09/part-1-gamut-masking-method.html",
+      "title": "James Gurney (2011) — The Gamut Masking Method & Color and Light Realist Principles",
+      "authority_tier": 1,
+      "data_period": "2011",
+      "published_date": "2011-09-12",
+      "retrieved_utc": "2026-12-08T01:22:07Z",
+      "excerpt": "Introduces gamut masking to restrain color harmony, stresses that value does all the work while color gets all the credit, and classifies hard, soft, and lost edges (shapewelding) to guide viewer focus."
+    },
+    {
+      "id": "src-14",
+      "url": "https://www.3drender.com/",
+      "title": "Jeremy Birn — Digital Lighting and Rendering & 3drender.com Visual Hierarchy Principles",
+      "authority_tier": 1,
+      "data_period": "2014",
+      "published_date": "2014-01-01",
+      "retrieved_utc": "2026-12-08T01:23:14Z",
+      "excerpt": "Synthesizes Pixar lighting pedagogy with Sharon Calahan's storytelling-through-lighting approach: pick one primary focal point, build deliberate value contrast, avoid scattered fill lights, and subordinate non-essential background detail."
+    },
+    {
+      "id": "src-15",
+      "url": "https://www.routledge.com/The-Visual-Story-Creating-the-Visual-Structure-of-Film-TV-and-Digital-Media/Block/p/book/9781138014152",
+      "title": "Bruce Block (2020) — The Visual Story: Creating the Visual Structure of Film, TV, and Digital Media (3rd Ed., Routledge)",
+      "authority_tier": 1,
+      "data_period": "2020",
+      "published_date": "2020-09-30",
+      "retrieved_utc": "2026-12-08T01:23:10Z",
+      "excerpt": "Formulates visual structure via the Principle of Contrast and Affinity across seven visual components (Space, Line, Shape, Tone, Color, Movement, Rhythm) aligned directly to story intensity."
+    },
+    {
+      "id": "src-16",
+      "url": "https://livingstone.hms.harvard.edu/",
+      "title": "Margaret S. Livingstone (2002 / 2014 / 2022) — Vision and Art: The Biology of Seeing & Harvard Neurobiology Lab",
+      "authority_tier": 1,
+      "data_period": "2022",
+      "published_date": "2022-05-01",
+      "retrieved_utc": "2026-12-08T01:21:57Z",
+      "excerpt": "Shows that the dorsal 'Where' stream (depth, spatial localization, figure-ground segregation) is colorblind and driven solely by luminance contrast, whereas the ventral 'What' stream processes hue and object identity."
+    },
+    {
+      "id": "src-17",
+      "url": "https://yalebooks.yale.edu/book/9780300179354/interaction-of-color/",
+      "title": "Josef Albers (1963 / 2013) — Interaction of Color (Yale University Press)",
+      "authority_tier": 1,
+      "data_period": "2013",
+      "published_date": "2013-06-25",
+      "retrieved_utc": "2026-12-08T01:23:07Z",
+      "excerpt": "Demonstrates empirically that color is the most relative medium in visual art: identical chromatic values shift perceptually depending on neighboring hues, luminance context, and spatial proportion."
+    },
+    {
+      "id": "src-18",
+      "url": "https://www.ucpress.edu/books/art-and-visual-perception/paper",
+      "title": "Rudolf Arnheim (1954 / 1974) — Art and Visual Perception: A Psychology of the Creative Eye (University of California Press)",
+      "authority_tier": 1,
+      "data_period": "1974",
+      "published_date": "1974-01-01",
+      "retrieved_utc": "2026-12-08T01:23:07Z",
+      "excerpt": "Applies Gestalt psychology to visual art, showing that perception is an active organizing process governed by structural balance, visual weight, tension, figure-ground dynamics, and simplicity."
+    }
+  ]
+}

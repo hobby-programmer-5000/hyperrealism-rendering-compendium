@@ -12,9 +12,10 @@ description: >-
 
 # Hyperrealism Rendering
 
-Implements physically grounded rendering and multi-regime visual verification from `380 nm`
-thin-film optics to `100,000+ km` planetary scales. Every task follows conservation laws, engine
-routing, 4-regime A/B ablation, and mandatory pixel inspection before completion.
+Implements physically grounded rendering, aesthetic art-direction judgment, and multi-regime visual
+verification from `380 nm` thin-film optics to `100,000+ km` planetary scales. Every task starts
+with appropriateness and visual-restraint judgment (Stage 0), then applies conservation laws, engine
+routing, 4-regime A/B ablation, deterministic perceptual critique, and mandatory pixel inspection.
 
 ## Dependencies (All Optional, Standalone Compatible)
 
@@ -58,8 +59,21 @@ the user** to choose between (a) a local WebGL2 or CPU preview fallback, or (b) 
 GPU instance (such as RunPod). If using RunPod, never touch, stop, edit, or terminate any existing
 unrelated user Pod, and download every output to local disk immediately after each render.
 
-## Five-Step Verification Workflow
+## Six-Step Art-Directed Verification Workflow
 
+0. **Run the Stage 0 Art-Direction & Appropriateness Gate before coding.** Read
+   [references/aesthetic_judgment_and_philosophy.md](./references/aesthetic_judgment_and_philosophy.md)
+   and explicitly decide five things before writing shaders or placing lights:
+   - *Realism Target (Ferwerda 2003):* Physical (scientific optics), Photoreal (cinematic narrative),
+     or Functional (interactive clarity).
+   - *0.5-Second Focal Read (Livingstone / Gurney):* One dominant silhouette readable in grayscale
+     value contrast before any color is added.
+   - *70/20/10 Visual Rest Budget (Itti & Koch / Playdead):* Keep ~70% of the frame quiet (shadow,
+     mist, smooth surfaces, lost edges) so the 10% hero focal zone commands attention.
+   - *Motivated Key Light & Gamut Mask (Deakins / Gurney):* Anchor lighting to physical in-world
+     sources with minimal fill and a cohesive limited hue wedge.
+   - *Explicit Suppression List:* Name the tempting effects (chromatic aberration, lens flare, wet
+     puddles, heavy bloom, god-rays, uniform micro-noise) deliberately kept **OFF** for this scene.
 1. **Ground the physics first.** Look up exact constants (`IOR`, `F0`, `Sellmeier`, `Planck`,
    `Rayleigh/Mie`, `PROSPECT`, `Sabine`) via `hyperrealism_cli.py physics` and
    [references/physics_laws_and_constants.md](./references/physics_laws_and_constants.md). Never
@@ -76,10 +90,12 @@ unrelated user Pod, and download every output to local disk immediately after ea
      physical regime (e.g., autumn senescence, copper flame, Leica brassing, planetary rings).
 4. **Capture or render to files.** For HTML/WebGL2 deliverables, run `capture-web`. For offline
    renders, save individual panel PNGs and combine them with `compose-plate`. Keep stdout short.
-5. **Run mandatory visual self-audit (`v1 -> vN`).** Inspect the composed `2x2` plate and the hero
-   panel with `read_file`. Check for clipped highlights, cropped silhouettes, shader grid seams,
-   flat lighting, or unnatural procedural stripes. If defects appear, fix the underlying geometry
-   or equation, re-render, and re-inspect before declaring completion.
+5. **Run deterministic perceptual critique + mandatory visual self-audit (`v1 -> vN`).** Execute
+   `hyperrealism_cli.py critique --image hero.png --intent <mode> --output critique.json` and
+   inspect the composed `2x2` plate and hero panel with `read_file`. Check value range (Squint
+   Test), 70/30 visual rest, focal salience concentration, Notorious-Six highlight clipping, edge
+   clutter, and visual artifacts. If defects appear, fix the underlying geometry, lighting, or
+   restraint rules, re-render, and re-inspect before declaring completion.
 
 ## Utility Scripts
 
@@ -117,7 +133,21 @@ redirection to prevent Windows `chrome_crashpad_handler` pipe deadlocks.
 uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" compose-plate --inputs "a.png,b.png,c.png,d.png" --labels "A. Naive,B. Partial,C. Full,D. Variant" --title "Study Comparison" --output "ab_plate.png"
 ```
 
+### `critique`: Deterministic Perceptual Aesthetics & Appropriateness Audit
+
+```bash
+uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" critique --image "hero.png" --intent moody --output "critique.json"
+```
+
+Evaluates five literature-backed perceptual metrics (Squint Test value range, 70/30 Areas of Rest,
+focal salience concentration, Gamut/AgX Notorious-Six highlight clipping, and interior-vs-border
+edge discipline) and returns a `0-100` score plus targeted art-direction diagnostics.
+
 ## Reference Library (Load On Demand)
+
+- [references/aesthetic_judgment_and_philosophy.md](./references/aesthetic_judgment_and_philosophy.md):
+  Stage 0 Art-Direction Gate, Ferwerda/Durand/Burley/Sobotka/Livingstone/Deakins/Gurney synthesis,
+  10-effect appropriateness (`ACTIVATE` vs `SUPPRESS`) matrix, and perceptual critique protocol.
 
 - [references/physics_laws_and_constants.md](./references/physics_laws_and_constants.md): Verified
   equations and tables across optics, fluids, acoustics, biology, atmosphere, and camera sensors.
@@ -170,3 +200,8 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
    sample the transmission FBO crisp (never pre-blur, which erases caustics), apply RGB IOR dispersion,
    and run only high-threshold (`~0.9`) post-frame bloom; keep primary beauty shading at native resolution
    while running Fast GTAO (`0.5x`/`0.25x`) and bloom at reduced resolution.
+10. **Tech-Demo Syndrome (activating every optical effect without motivation).** Never layer chromatic
+    aberration, artificial lens flares, wet floor puddles, flat fill lights, and uniform micro-noise
+    onto a scene just because the engine supports them. Preserve ~70% low-frequency Areas of Rest,
+    establish grayscale value hierarchy first, and suppress any effect whose removal does not hurt
+    the scene's story, depth, or physical truth.

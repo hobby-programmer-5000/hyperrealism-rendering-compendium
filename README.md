@@ -8,8 +8,9 @@ Custom GLSL Alpine World, `#38` to `#40` PhysGaussian MLS-MPM+3DGS, Differentiab
 Live WebGL2 FABRIK Creature+XPBD, `#41` to `#43` X Field-Study Applied Lab, and `#44` to `#48` Wave 13
 Grand Finale: WebGL2 Boids Schooling & Predator Shark, Sub-1ms 3D VXGI + Smoke Alpha Shadows,
 Procedural Ruin & Rusty Rebar OptiX, 31-Wavelength Bragg Structural Color & Acoustic Faraday Cymatics),
-16 CUDA physics animations, 7 live WebGL2 browser studies, 2 WCAG AAA verified research reports, and a
-reusable `hyperrealism-rendering` agent skill.
+16 CUDA physics animations, 7 live WebGL2 browser studies, 3 WCAG AAA verified research reports, and an
+aesthetically intelligent `hyperrealism-rendering` agent skill (v2.0 with Stage 0 Art-Direction Gate
+and deterministic `critique` perceptual analyzer).
 
 ![Study #16 Glacial Ice and Study #20 Orbital Aurora Preview](docs/studies/plates/study16_ab_comparison.png)
 
@@ -25,7 +26,8 @@ GitHub Pages serves the `docs/` tree as separate category portals under one doma
 | [`/studies/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/studies/) | Full 48-Study `2x2` A/B verification gallery and 16 CUDA MP4 animations |
 | [`/research/world-interaction-aesthetics/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/research/world-interaction-aesthetics/) | Verified Research Compendium I: World Interaction & Aesthetic Judgment (26 sources, 10 DOIs, WCAG AAA) |
 | [`/research/x-blender-threejs-photorealism/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/research/x-blender-threejs-photorealism/) | Verified Research Compendium II: X `'blender'` & `'threejs'` Photorealism Field Study (21 sources, 6 adopted skill rules, WCAG AAA) |
-| [`/skill/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/skill/) | `hyperrealism-rendering` agent skill installation and CLI reference |
+| [`/research/rendering-philosophy-aesthetics/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/research/rendering-philosophy-aesthetics/) | Verified Research Compendium III: Rendering Philosophy, Visual Perception, Aesthetic Restraint & Skill Intelligence (18 primary sources, 7 DOIs, 10-effect appropriateness matrix, WCAG AAA) |
+| [`/skill/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/skill/) | `hyperrealism-rendering` v2.0 agent skill (Stage 0 Art-Direction Gate + 5-command CLI including perceptual `critique`) |
 
 ## Repository Layout
 

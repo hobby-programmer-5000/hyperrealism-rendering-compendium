@@ -42,8 +42,8 @@
 
   <h1><code>hyperrealism-rendering</code> Agent Skill</h1>
   <p class="lead">
-    Distills all 48 primary sources, 2 WCAG AAA verified research reports (including the 21-source X Blender/Three.js field audit), and 48 audited rendering studies (<code>#01–#20</code> Core Physics + <code>#21–#30</code> Hyper3D Porting Lab + <code>#31–#48</code> Worlds, 2DGS, PhysGaussian, Creature/XPBD, X Field-Study &amp; Wave 13 Frontier Labs)
-    into a zero-dependency, progressive-disclosure Antigravity skill with a standard-library Python CLI (<code>uv run</code> or <code>python3</code>) and verified engine pitfall references.
+    Distills all 48 primary sources, 3 WCAG AAA verified research reports (including the 18-source Rendering Philosophy &amp; Aesthetic Restraint synthesis and 21-source X Blender/Three.js field audit), and 48 audited rendering studies (<code>#01–#20</code> Core Physics + <code>#21–#30</code> Hyper3D Porting Lab + <code>#31–#48</code> Worlds, 2DGS, PhysGaussian, Creature/XPBD, X Field-Study &amp; Wave 13 Frontier Labs)
+    into a zero-dependency, aesthetically intelligent Antigravity skill (v2.0) with a 5-command Python CLI (<code>physics</code>, <code>route</code>, <code>capture-web</code>, <code>compose-plate</code>, and perceptual <code>critique</code>).
   </p>
 
   <div class="box">
@@ -62,18 +62,21 @@ cp -r hyperrealism-rendering-compendium/skill/hyperrealism-rendering ~/.gemini/c
         <tr><td><code>route</code></td><td>Probe local Chrome, Blender, NVIDIA GPU, Taichi, and Mitsuba installations and route to the optimal rendering engine.</td></tr>
         <tr><td><code>capture-web</code></td><td>Capture deterministic headless Chrome D3D11 WebGL2 screenshots via direct <code>file:///</code> URIs with Windows crashpad pipe-deadlock protection.</td></tr>
         <tr><td><code>compose-plate</code></td><td>Assemble 4 panel PNGs into a high-resolution 2×2 A/B verification plate using <code>uv run --with pillow</code>.</td></tr>
+        <tr><td><code>critique</code></td><td>Run deterministic perceptual aesthetics &amp; appropriateness audit (Squint Test value range, 70/30 visual rest, focal salience, Gamut/Notorious-Six clipping, interior-vs-border edge balance).</td></tr>
       </tbody>
     </table>
     <pre><code>uv run skill/hyperrealism-rendering/scripts/hyperrealism_cli.py physics --topic sellmeier --wavelength-nm 486.1 --output physics.json
 uv run skill/hyperrealism-rendering/scripts/hyperrealism_cli.py route --domain "glacial ice with trapped air bubbles" --scale mm --realtime no --output route.json
+uv run --with pillow skill/hyperrealism-rendering/scripts/hyperrealism_cli.py critique --image hero.png --intent moody --output critique.json
 uv run --with pillow skill/hyperrealism-rendering/scripts/hyperrealism_cli.py compose-plate --inputs a.png,b.png,c.png,d.png --labels "A|B|C|D" --title "Verification" --output plate.png</code></pre>
   </div>
 
   <div class="box">
     <h2>Skill Files in Repository</h2>
     <ul>
-      <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/SKILL.md"><code>skill/hyperrealism-rendering/SKILL.md</code></a> — Main workflow, routing table, and common mistakes (anti-slop score: 0)</li>
-      <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/scripts/hyperrealism_cli.py"><code>scripts/hyperrealism_cli.py</code></a> — Deterministic 4-command CLI</li>
+      <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/SKILL.md"><code>skill/hyperrealism-rendering/SKILL.md</code></a> — Main Stage 0 Art-Direction Gate, 6-step workflow, routing table, and common mistakes (anti-slop score: 0)</li>
+      <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/scripts/hyperrealism_cli.py"><code>scripts/hyperrealism_cli.py</code></a> — Deterministic 5-command CLI (including perceptual <code>critique</code>)</li>
+      <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/references/aesthetic_judgment_and_philosophy.md"><code>references/aesthetic_judgment_and_philosophy.md</code></a> — Stage 0 Art-Direction Gate, 10-effect appropriateness matrix, and primary aesthetic/perceptual literature</li>
       <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/references/physics_laws_and_constants.md"><code>references/physics_laws_and_constants.md</code></a> — Optical and physical reference equations</li>
       <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/references/engine_pitfalls_and_fixes.md"><code>references/engine_pitfalls_and_fixes.md</code></a> — Verified fixes for D3D11 FXC, Three.js/WebGPU porting (<code>#21–#30</code>), worlds/2DGS/MPM/XPBD (<code>#31–#40</code>), X Blender 5.x &amp; Three.js field rules, Wave 13 VXGI/Bragg/Cymatics/Boids (<code>#44–#48</code>), Blender 4.2, Taichi LLVM, PyTorch CUDA, and Mitsuba 3</li>
       <li><a href="https://github.com/hobby-programmer-5000/hyperrealism-rendering-compendium/blob/main/skill/hyperrealism-rendering/references/twenty_study_recipe_catalog.md"><code>references/twenty_study_recipe_catalog.md</code></a> — All 48 A/B study recipes, RLVR telemetry, and audit fixes</li>

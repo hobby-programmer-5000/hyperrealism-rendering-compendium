@@ -517,6 +517,237 @@ def cmd_compose_plate(args: argparse.Namespace) -> None:
 
 
 # ---------------------------------------------------------------------------
+# 5. Deterministic Perceptual Aesthetics & Appropriateness Critique Engine
+# ---------------------------------------------------------------------------
+
+def cmd_critique(args: argparse.Namespace) -> None:
+    """Evaluate luminance squint structure, 70/30 visual rest, salience focus, gamut restraint, and edge balance."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print(
+            "Error: Pillow is required for `critique`. Run with `uv run --with pillow ...` "
+            "or install Pillow (`pip install pillow`).",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    img_path = Path(args.image)
+    if not img_path.exists():
+        print(f"Error: Image not found: {img_path}", file=sys.stderr)
+        sys.exit(1)
+
+    intent = args.intent.lower()
+    im = Image.open(img_path).convert("RGB")
+    orig_w, orig_h = im.size
+
+    # 1. Squint Test (Livingstone dorsal 'Where' stream & Gurney 3-value grouping): 64x36 grayscale
+    sq_w, sq_h = 64, 36
+    sq_luma = [v / 255.0 for v in im.resize((sq_w, sq_h), Image.Resampling.BILINEAR).convert("L").getdata()]
+    sq_sorted = sorted(sq_luma)
+    n_sq = len(sq_sorted)
+    p05 = sq_sorted[int(0.05 * (n_sq - 1))]
+    p50 = sq_sorted[int(0.50 * (n_sq - 1))]
+    p95 = sq_sorted[int(0.95 * (n_sq - 1))]
+    mean_luma = sum(sq_luma) / n_sq
+    value_range = p95 - p05
+    shadow_pct = sum(1 for v in sq_luma if v < 0.25) / n_sq
+    mid_pct = sum(1 for v in sq_luma if 0.25 <= v <= 0.75) / n_sq
+    high_pct = sum(1 for v in sq_luma if v > 0.75) / n_sq
+    clipped_white_pct = sum(1 for v in sq_luma if v >= 0.98) / n_sq
+
+    # 2 & 3 & 5. Working 320x180 luma grid for 70/30 Rest Area Ratio, Focal Salience, and Border vs Interior Edges
+    aw, ah = 320, 180
+    luma_im = im.resize((aw, ah), Image.Resampling.BILINEAR).convert("L")
+    l_pix = [v / 255.0 for v in luma_im.getdata()]
+
+    gx_tiles, gy_tiles = 8, 8
+    tile_sum = [0.0] * (gx_tiles * gy_tiles)
+    tile_cnt = [0] * (gx_tiles * gy_tiles)
+    interior_sum, interior_cnt = 0.0, 0
+    border_sum, border_cnt = 0.0, 0
+
+    bx0, bx1 = int(aw * 0.10), int(aw * 0.90)
+    by0, by1 = int(ah * 0.10), int(ah * 0.90)
+
+    for y in range(ah - 1):
+        row_off = y * aw
+        next_off = (y + 1) * aw
+        ty = min(gy_tiles - 1, (y * gy_tiles) // ah)
+        for x in range(aw - 1):
+            v00 = l_pix[row_off + x]
+            g = abs(l_pix[row_off + x + 1] - v00) + abs(l_pix[next_off + x] - v00)
+            tx = min(gx_tiles - 1, (x * gx_tiles) // aw)
+            tidx = ty * gx_tiles + tx
+            tile_sum[tidx] += g
+            tile_cnt[tidx] += 1
+            if bx0 <= x < bx1 and by0 <= y < by1:
+                interior_sum += g
+                interior_cnt += 1
+            else:
+                border_sum += g
+                border_cnt += 1
+
+    tile_means = [tile_sum[i] / max(tile_cnt[i], 1) for i in range(gx_tiles * gy_tiles)]
+    mean_grad = sum(tile_means) / len(tile_means)
+    rest_thresh = max(0.024, mean_grad * 0.65)
+    rest_tiles = sum(1 for g in tile_means if g < rest_thresh)
+    rest_area_ratio = rest_tiles / len(tile_means)
+
+    sorted_tiles = sorted(tile_means, reverse=True)
+    top_k = max(1, int(round(len(sorted_tiles) * 0.20)))
+    total_energy = sum(sorted_tiles) + 1e-9
+    top20_energy_share = sum(sorted_tiles[:top_k]) / total_energy
+
+    interior_grad = interior_sum / max(interior_cnt, 1)
+    border_grad = border_sum / max(border_cnt, 1)
+    border_to_interior_ratio = border_grad / max(interior_grad, 1e-6)
+
+    # 4. Gamut Restraint & Sobotka 'Notorious Six' Neon Clip Audit (320x180 HSV)
+    hsv_pix = list(im.resize((aw, ah), Image.Resampling.BILINEAR).convert("HSV").getdata())
+    n_hsv = len(hsv_pix)
+    sats = [s / 255.0 for (_, s, _) in hsv_pix]
+    sats_sorted = sorted(sats)
+    mean_sat = sum(sats) / n_hsv
+    p90_sat = sats_sorted[int(0.90 * (n_hsv - 1))]
+    high_sat_pct = sum(1 for s in sats if s > 0.65) / n_hsv
+    neon_clip_pct = sum(1 for (_, s, v) in hsv_pix if (v / 255.0) > 0.90 and (s / 255.0) > 0.75) / n_hsv
+
+    # Score the 5 perceptual pillars (total 100 pts)
+    pillars: dict[str, dict[str, Any]] = {}
+    recommendations: list[str] = []
+
+    # Pillar 1: Squint Value Range (25 pts)
+    p1_pts = 25
+    p1_notes: list[str] = []
+    if value_range < 0.35:
+        p1_pts -= 12
+        p1_notes.append(f"Flat tonal range (p95-p05={value_range:.2f} < 0.35); deepen shadows or motivate one stronger key light (Deakins/Gurney).")
+    if intent == "moody" and mean_luma > 0.60:
+        p1_pts -= 10
+        p1_notes.append(f"Moody intent looks over-exposed or double-gamma washed (mean_luma={mean_luma:.2f} > 0.60); verify single-pass AgX and cut ambient fill.")
+    if clipped_white_pct > 0.05:
+        p1_pts -= 8
+        p1_notes.append(f"White highlight clipping ({clipped_white_pct*100:.1f}% >= 5%); use AgX highlight roll-off.")
+    p1_pts = max(0, p1_pts)
+    pillars["squint_value_structure"] = {
+        "score": p1_pts,
+        "max_score": 25,
+        "status": "PASS" if p1_pts >= 20 else "WARN",
+        "metrics": {
+            "mean_luma": round(mean_luma, 4),
+            "p05": round(p05, 4),
+            "p50": round(p50, 4),
+            "p95": round(p95, 4),
+            "value_range": round(value_range, 4),
+            "shadow_mid_high_pct": [round(shadow_pct, 3), round(mid_pct, 3), round(high_pct, 3)],
+            "clipped_white_pct": round(clipped_white_pct, 4),
+        },
+        "notes": p1_notes,
+    }
+    recommendations.extend(p1_notes)
+
+    # Pillar 2: 70/30 Rest Area Ratio (25 pts)
+    p2_pts = 25
+    p2_notes: list[str] = []
+    if rest_area_ratio < 0.35:
+        p2_pts -= 14
+        p2_notes.append(f"Low visual rest ({rest_area_ratio*100:.1f}% < 35%, 'CG Soup'); quiet secondary textures/shadows to protect 70/30 Areas of Rest.")
+    elif rest_area_ratio > 0.94:
+        p2_pts -= 10
+        p2_notes.append(f"Overly empty/flat frame ({rest_area_ratio*100:.1f}% rest tiles); check focal silhouette readability.")
+    pillars["visual_rest_70_30"] = {
+        "score": p2_pts,
+        "max_score": 25,
+        "status": "PASS" if p2_pts >= 20 else "WARN",
+        "metrics": {
+            "rest_area_ratio": round(rest_area_ratio, 4),
+            "mean_tile_gradient": round(mean_grad, 5),
+        },
+        "notes": p2_notes,
+    }
+    recommendations.extend(p2_notes)
+
+    # Pillar 3: Focal Salience Concentration (20 pts)
+    p3_pts = 20
+    p3_notes: list[str] = []
+    if top20_energy_share < 0.36:
+        p3_pts -= 12
+        p3_notes.append(f"Diffuse salience (top-20% tiles hold {top20_energy_share*100:.1f}% < 36%); concentrate highest contrast on one primary focal point (Itti/Koch, Calahan).")
+    pillars["focal_salience_focus"] = {
+        "score": p3_pts,
+        "max_score": 20,
+        "status": "PASS" if p3_pts >= 16 else "WARN",
+        "metrics": {
+            "top20_energy_share": round(top20_energy_share, 4),
+        },
+        "notes": p3_notes,
+    }
+    recommendations.extend(p3_notes)
+
+    # Pillar 4: Gamut & Sobotka Notorious-Six Restraint (15 pts)
+    p4_pts = 15
+    p4_notes: list[str] = []
+    if neon_clip_pct > 0.02 and intent != "spectral":
+        p4_pts -= 9
+        p4_notes.append(f"High-luma saturated neon clipping ({neon_clip_pct*100:.2f}% > 2%); route highlights through AgX path-to-white desaturation (Sobotka).")
+    if high_sat_pct > 0.42 and intent != "spectral":
+        p4_pts -= 6
+        p4_notes.append(f"Broad unmasked saturation ({high_sat_pct*100:.1f}% pixels > 0.65 sat); apply Gurney Gamut Masking unless full-spectrum optics are intended.")
+    p4_pts = max(0, p4_pts)
+    pillars["gamut_and_agx_restraint"] = {
+        "score": p4_pts,
+        "max_score": 15,
+        "status": "PASS" if p4_pts >= 12 else "WARN",
+        "metrics": {
+            "mean_sat": round(mean_sat, 4),
+            "p90_sat": round(p90_sat, 4),
+            "high_sat_pct": round(high_sat_pct, 4),
+            "notorious_six_clip_pct": round(neon_clip_pct, 4),
+        },
+        "notes": p4_notes,
+    }
+    recommendations.extend(p4_notes)
+
+    # Pillar 5: Interior vs Perimeter Edge Discipline (15 pts)
+    p5_pts = 15
+    p5_notes: list[str] = []
+    if border_to_interior_ratio > 1.25:
+        p5_pts -= 10
+        p5_notes.append(f"Perimeter edge clutter (border/interior gradient ratio={border_to_interior_ratio:.2f} > 1.25); soften outer boundaries into Lost Edges (Gurney).")
+    pillars["interior_vs_edge_discipline"] = {
+        "score": p5_pts,
+        "max_score": 15,
+        "status": "PASS" if p5_pts >= 12 else "WARN",
+        "metrics": {
+            "interior_grad": round(interior_grad, 5),
+            "border_grad": round(border_grad, 5),
+            "border_to_interior_ratio": round(border_to_interior_ratio, 4),
+        },
+        "notes": p5_notes,
+    }
+    recommendations.extend(p5_notes)
+
+    total_score = sum(p["score"] for p in pillars.values())
+    verdict = "PASS" if total_score >= 80 else ("REVIEW" if total_score >= 60 else "REDESIGN")
+
+    report = {
+        "image": str(img_path),
+        "resolution": f"{orig_w}x{orig_h}",
+        "intent": intent,
+        "aesthetic_score": total_score,
+        "max_score": 100,
+        "verdict": verdict,
+        "pillars": pillars,
+        "recommendations": recommendations,
+    }
+    out_path = Path(args.output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(f"Critique {verdict} ({total_score}/100) written to: {out_path}")
+
+
+# ---------------------------------------------------------------------------
 # Main CLI Entrypoint
 # ---------------------------------------------------------------------------
 
@@ -567,6 +798,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_comp.add_argument("--panel-height", type=int, default=600)
     p_comp.add_argument("--output", required=True, help="Output plate PNG path")
     p_comp.set_defaults(func=cmd_compose_plate)
+
+    p_crit = sub.add_parser("critique", help="Run deterministic perceptual aesthetics & appropriateness critique")
+    p_crit.add_argument("--image", required=True, help="Rendered PNG image to critique")
+    p_crit.add_argument(
+        "--intent",
+        default="auto",
+        choices=["auto", "moody", "natural", "studio", "macro", "spectral"],
+        help="Artistic intent profile controlling exposure and gamut expectations",
+    )
+    p_crit.add_argument("--output", required=True, help="Output JSON critique report path")
+    p_crit.set_defaults(func=cmd_critique)
 
     return parser
 
