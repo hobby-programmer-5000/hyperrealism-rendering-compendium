@@ -1,8 +1,8 @@
 # Engine Pitfalls and Verified Fixes
 
-Empirical bugs encountered and resolved across 30 hyperrealism studies (`#01` to `#30`, including
-the 10-study Hyper3D WebGL/Three.js/WebGPU Porting Lab `#21` to `#30`). Check the matching engine
-section before writing code.
+Empirical bugs encountered and resolved across 33 hyperrealism studies (`#01` to `#33`, covering
+core single-scale physics `#01–#20`, Hyper3D porting labs `#21–#30`, and multi-object/ecosystem/world
+scenes `#31–#33`). Check the matching engine section before writing code.
 
 ## 1. Windows Headless Chrome WebGL2 and D3D11 FXC
 
@@ -148,3 +148,18 @@ section before writing code.
   When porting GLSL to PyTorch CUDA (e.g., to bypass Taichi 1.7 LLVM-15 Driver 595 PTX alignment faults),
   never use `torch.frac(x)` for GLSL `fract(x)` — `torch.frac(-1.3) = -0.3`, breaking negative UV quadrants;
   always write `x - torch.floor(x)`.
+
+## 7. Multi-Object, Living Organism & World-Scale Traps (Studies `#31` to `#33`)
+
+- **Internal Fill-Light Specular Orbs Inside Translucent Organisms (`#31`):** Placing a point light inside
+  a refractive jellyfish bell or translucent creature creates an artificial white specular orb on the inner
+  wall. Set `light_obj.visible_glossy = False` and `light_obj.visible_transmission = False` so it illuminates
+  the surrounding habitat without leaking into glass/mesoglea specular lobes.
+- **Multi-Object Contact & Draped Cloth Z-Clipping (`#32`):** Draped procedural cloth (`z = 0.005 + sin(...)`)
+  clips through the underlying tabletop (`z = 0`) at negative sine troughs. Shift sine terms strictly
+  non-negative (`0.5 + 0.5 * sin(...)`) with `z_base >= 0.010`, and slice cut produce via clean `bmesh`
+  hemispheres rather than overlapping scaled spheres and cylinders.
+- **Uniform Volume Boxes Muddying World Skies (`#33`):** A uniform-density 3D fog box washes out the
+  upper twilight zenith into dusty grey. Modulate `Principled Volume` density via world `Position.Z`
+  (`MapRange` smoothstep from dense lake-level mist to near-zero above `50 m`) so distant mountain
+  valleys gain luminous aerial perspective while the zenith stays deep cobalt.

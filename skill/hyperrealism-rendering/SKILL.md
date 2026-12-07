@@ -125,8 +125,8 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
   for D3D11 FXC, WebGL/Three.js/WebGPU porting (`#21–#30`), Blender 4.2 Cycles OptiX, Taichi 1.7 CUDA,
   PyTorch CUDA, Mitsuba 3, and Windows PowerShell 5.1.
 - [references/twenty_study_recipe_catalog.md](./references/twenty_study_recipe_catalog.md):
-  Compact lookup of all 30 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab)
-  with scale, engine, telemetry, and 4-regime specs.
+  Compact lookup of all 33 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
+  + `#31–#33` living ecosystems, multi-object still life, and `cm->m->km` world-building).
 
 ## Common Mistakes
 
@@ -146,3 +146,8 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
    submerged dielectrics use `F0 = ((n_obj - 1.333) / (n_obj + 1.333))^2` (`~0.0035`), never `0.04`.
 6. **Using PyTorch `torch.frac(x)` as a drop-in for GLSL `fract(x)`.** `torch.frac(-1.3) = -0.3`
    breaks negative UV quadrants and tile hashes; always compute `x - torch.floor(x)`.
+7. **Building multi-object or world-scale scenes with single-object habits.** Always hide internal
+   bioluminescent helper point lights from glossy/transmission rays (`visible_glossy = False`), keep
+   draped cloth strictly above tabletop `z`, slice cut organic fruit with clean `bmesh` hemispheres,
+   and use height-exponential mist (`z = 0..54 m`) rather than uniform fog cubes so the sky zenith
+   stays crisp.

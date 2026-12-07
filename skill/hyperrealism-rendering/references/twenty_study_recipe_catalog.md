@@ -1,8 +1,8 @@
-# Thirty-Study Empirical Recipe Catalog (`#01` to `#30`)
+# Thirty-Three-Study Empirical Recipe Catalog (`#01` to `#33`)
 
-Summary of all 30 verified hyperrealism studies (`#01` to `#20` Core Physics Compendium spanning
-`380 nm` to `100,000+ km`, plus `#21` to `#30` Hyper3D Real-Time Porting-Pitfall Lab), with their
-target engine, 4-regime A/B structure, and key visual audit fixes (`v1 -> vN`).
+Summary of all 33 verified hyperrealism studies (`#01–#20` Core Physics Compendium, `#21–#30` Hyper3D
+Real-Time Porting-Pitfall Lab, and `#31–#33` Living Ecosystems, Multi-Object Still Life & World-Building),
+with their target engine, 4-regime A/B structure, and key visual audit fixes (`v1 -> vN`).
 
 ## Part 1: Core Multi-Scale Physics Compendium (`#01` to `#20`)
 
@@ -43,3 +43,11 @@ target engine, 4-regime A/B structure, and key visual audit fixes (`v1 -> vN`).
 | `28` | `caustic-volume` / `PhysicalCamera` | Semi-Lagrangian ink diffusion, unclamped TAA ghosting, symmetric DoF (+MP4) | PyTorch CUDA | MacCormack+vorticity enstrophy `3.51x`; YCoCg TAA wake ghosting `-60.1%`; 7-blade 1.65x bokeh | Caught CFL blowup (`eps_vort=1.65`); bounded to `dt=0.58, eps_vort=0.42` (`v1->v2`) |
 | `29` | `caustic-volume` / `GeometryPainter` | 1-bounce laser line, 4-stop banded lava vs depth-6 Fresnel Tyndall + Planck $T^4$ (+MP4) | PyTorch CUDA | `1 -> 7 -> 20` dispersive RGB laser segments + `850-3250K` Planck $T^4$ fissures | Calibrated lava temp `6000K -> 3250K`; steepened prism entry for RGB fan (`v1->v2`) |
 | `30` | `pathtracer` / `lygia` / `RoomEnv` | Lambert diffuse, zero velvet sheen, periodic tiling, grey IBL | PyTorch CUDA | Charlie velvet sheen `+38.0%`; Fujii EON sandstone `+6.6%`; `untile` + wet porosity | Replaced `torch.frac` with GLSL `x - torch.floor(x)` for negative UV quadrants (`v1->v2`) |
+
+## Part 3: Beyond Single Objects — Living Ecosystems, Multi-Object GI & World-Building (`#31` to `#33`)
+
+| # | Tier | Topic | Engine | Quantitative Proof / Telemetry | Key Audit Fix (`v1 -> vN`) |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| `31` | Living Ecosystem | Bioluminescent Jellyfish (3 Medusae) & Coral Reef | Blender OptiX | Contrast `0.5843 -> 0.8667`; cyan-blue ratio `2.064`; 3D volumetric god-rays | Disabled `visible_glossy` on internal fill light; added reef bump & tighter shafts (`v1->v2`) |
+| `32` | Multi-Object GI | 14-Material Dutch Golden Age Candlelit Still Life | Blender OptiX | 14 coupled materials; dynamic spread `0.6588 -> 0.8471`; wine caustics + wax/citrus/grape SSS | Eliminated linen z-clip; clean `bmesh` 10-segment citrus cut + fine peel pores (`v1->v2`) |
+| `33` | Full World (`cm->km`) | Rain-Wet Twilight Mountain Lake Shrine & Stone Quay | Blender OptiX | Unified `cm` quay -> `m` Torii/pier -> `km` 4 mountain ridges (`MAE=0.1790`) | 5-octave crags (`140x20`), 3-tier pines, height-exponential mist (`z=0..54m`), weathered bump (`v1->v2`) |
