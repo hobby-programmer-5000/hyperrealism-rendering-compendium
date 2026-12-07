@@ -16,16 +16,19 @@ Implements physically grounded rendering and multi-regime visual verification fr
 thin-film optics to `100,000+ km` planetary scales. Every task follows conservation laws, engine
 routing, 4-regime A/B ablation, and mandatory pixel inspection before completion.
 
-## Dependencies
+## Dependencies (All Optional, Standalone Compatible)
+
+This skill works standalone with zero companion skills installed. The CLI uses Python 3 standard
+library modules for `physics`, `route`, and `capture-web` (and Pillow only for `compose-plate`).
 
 | Skill | Requirement | Purpose |
 | :--- | :--- | :--- |
-| `uv` | Required | Verifies `uv` is installed before running `scripts/hyperrealism_cli.py`. |
+| `uv` | Optional | Runs `scripts/hyperrealism_cli.py` with automatic Pillow injection (`uv run --with pillow`). If `uv` is absent, run `python3 scripts/hyperrealism_cli.py ...` directly. |
 | `perf-debug-engineering` | Optional | Handles GPU Roofline profiling, shader occupancy tuning, or memory bandwidth debugging after visual verification passes. |
 
 ## Quick Start
 
-1. Probe local engines and select the target stack:
+1. Probe local engines and select the target stack (use `python3` if `uv` is unavailable):
    ```bash
    uv run "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyperrealism_cli.py" route --domain "glacial ice with trapped air bubbles" --scale mm --realtime no --output route.json
    ```
