@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Study #40 — Procedural Hunting Centipede (FABRIK IK) + Coupled Bending Grass &amp; XPBD Cloth (WebGL2)</title>
+<style>
+  :root {
+    --bg: #07090d;
+    --panel: rgba(10, 14, 22, 0.80);
+    --border: rgba(120, 196, 255, 0.22);
+    --text: #e6eef8;
+    --muted: #8ea3be;
+    --cyan: #58e1ff;
+    --amber: #f5b34c;
+    --green: #69e29c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+  #hud {
+    position: fixed; top: 14px; left: 14px; width: 328px; padding: 14px 16px;
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 36px rgba(0,0,0,0.48);
+    z-index: 10; font-size: 12px; line-height: 1.45; user-select: none;
+  }
+  #hud.hidden { display: none; }
+  .title { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: #f6fbff; display: flex; justify-content: space-between; align-items: center; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(88,225,255,0.16); color: var(--cyan); border: 1px solid rgba(88,225,255,0.34); }
+  .subtitle { color: var(--muted); font-size: 11px; margin-top: 3px; margin-bottom: 10px; }
+  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .mode-btn {
+    background: rgba(255,255,255,0.05); color: #cbd8e8; border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 7px; padding: 6px 4px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .mode-btn:hover { background: rgba(88,225,255,0.12); border-color: rgba(88,225,255,0.4); }
+  .mode-btn.active { background: linear-gradient(135deg, rgba(88,225,255,0.28), rgba(245,179,76,0.22)); color: #fff; border-color: var(--cyan); }
+  .toggles { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .toggle-btn {
+    flex: 1; min-width: 90px; background: rgba(255,255,255,0.04); color: #b7c8dd; border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 6px; padding: 5px 8px; font-size: 11px; cursor: pointer; text-align: center;
+  }
+  .toggle-btn.on { border-color: var(--green); color: #d8ffea; background: rgba(105,226,156,0.14); }
+  .telemetry {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;
+    padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.07);
+    font-family: "JetBrains Mono", "Consolas", monospace; font-size: 11px;
+  }
+  .metric-label { color: var(--muted); font-size: 10px; display: block; }
+  .metric-val { color: #f1f7ff; font-weight: 700; }
+  .metric-val.cyan { color: var(--cyan); }
+  .metric-val.amber { color: var(--amber); }
+  .metric-val.green { color: var(--green); }
+  .hint { margin-top: 8px; color: var(--muted); font-size: 10.5px; }
+  #modeDesc { margin-bottom: 8px; padding: 6px 9px; border-radius: 7px; background: rgba(88,225,255,0.08); border-left: 2.5px solid var(--cyan); font-size: 11px; color: #dbe9f9; }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+<div id="hud">
+  <div class="title">
+    <span>Study #40 · Living ↔ Object World</span>
+    <span class="badge" id="fpsBadge">60 FPS</span>
+  </div>
+  <div class="subtitle">18-Seg FABRIK 36-Leg Centipede + 2,400 Bending Grass + Live XPBD Cloth</div>
+  <div class="modes">
+    <button class="mode-btn" data-mode="0">A · Rigid</button>
+    <button class="mode-btn" data-mode="1">B · FABRIK</button>
+    <button class="mode-btn" data-mode="2">C · Coupled</button>
+    <button class="mode-btn" data-mode="3">D · Hero</button>
+  </div>
+  <div id="modeDesc">Mode C: Full Living ↔ Object Coupling (36-Leg FABRIK IK + 1,800 Bending Grass + Live XPBD Cloth Curtain + LiDAR).</div>
+  <div class="toggles">
+    <button class="toggle-btn on" id="btnLidar">LiDAR Fan</button>
+    <button class="toggle-btn on" id="btnCloth">XPBD Cloth</button>
+    <button class="toggle-btn" id="btnAuto">Auto Lure</button>
+  </div>
+  <div class="telemetry">
+    <div><span class="metric-label">CREATURE SPEED</span><span class="metric-val cyan" id="valSpeed">0.0 cm/s</span></div>
+    <div><span class="metric-label">HUNT STATE</span><span class="metric-val amber" id="valState">LOCK-ON</span></div>
+    <div><span class="metric-label">BENT GRASS</span><span class="metric-val green" id="valGrass">0 / 1800</span></div>
+    <div><span class="metric-label">CLOTH PEAK DISP</span><span class="metric-val cyan" id="valCloth">0.0 cm</span></div>
+  </div>
+  <div class="hint">Move cursor on soil to lure · Right-drag orbit · Scroll zoom · Keys 1–4 switch A/B/C/D</div>
+</div>
+
+<script>
+"use strict";
+
+// ============================================================================
+// Study #40: Procedural Hunting Centipede (18 Segs, 36 3-Joint FABRIK IK Legs)
+//            + 1,800 Hardware-Instanced Physically Bending Forest Grass Blades
+//            + Live 24x16 XPBD Draped Reactive Linen Cloth Curtain
+//            + Ground-Projected Cyan LiDAR Fan & Wet Forest Floor Micro-Normals
+// Zero external dependencies. Strict WebGL2 / D3D11 FXC compliant.
+// ============================================================================
+
+const params = new URLSearchParams(window.location.search);
+const SHOW_HUD = params.get("hud") !== "0";
+let MODE = parseInt(params.get("mode") ?? "2", 10);
+if (Number.isNaN(MODE) || MODE < 0 || MODE > 3) MODE = 2;
+
+const hudEl = document.getElementById("hud");
+if (!SHOW_HUD) hudEl.classList.add("hidden");
+
+const canvas = document.getElementById("glcanvas");
+const gl = canvas.getContext("webgl2", {
+  antialias: true,
+  alpha: false,
+  depth: true,
+  preserveDrawingBuffer: true,
+  powerPreference: "high-performance"
+});
+if (!gl) {
+  document.body.innerHTML = "<div style='padding:24px;color:#fff'>WebGL2 unavailable</div>";
+  throw new Error("WebGL2 unavailable");
+}
+
+// ============================================================================
+// 1. Minimal Math & Deterministic PRNG
+// ============================================================================
+let rngState = 20260401;
+function rand() {
+  rngState = (rngState * 1664525 + 1013904223) >>> 0;
+  return rngState / 4294967296;
+}
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+function mix(a, b, t) { return a + (b - a) * t; }
+function smoothstep(e0, e1, x) {
+  const t = clamp((x - e0) / (e1 - e0), 0.0, 1.0);
+  return t * t * (3.0 - 2.0 * t);
+}
+
+function mat4Identity() {
+  return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+}
+function mat4Perspective(fovy, aspect, near, far) {
+  const f = 1.0 / Math.tan(fovy * 0.5);
+  const nf = 1.0 / (near - far);
+  const m = new Float32Array(16);
+  m[0] = f / aspect; m[5] = f; m[10] = (far + near) * nf; m[11] = -1.0; m[14] = 2.0 * far * near * nf;
+  return m;
+}
+function mat4LookAt(eye, center, up) {
+  let zx = eye[0]-center[0], zy = eye[1]-center[1], zz = eye[2]-center[2];
+  let zl = Math.hypot(zx, zy, zz) || 1; zx/=zl; zy/=zl; zz/=zl;
+  let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+  let xl = Math.hypot(xx, xy, xz) || 1; xx/=xl; xy/=xl; xz/=xl;
+  let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+  const m = new Float32Array(16);
+  m[0]=xx; m[1]=yx; m[2]=zx; m[3]=0;
+  m[4]=xy; m[5]=yy; m[6]=zy; m[7]=0;
+  m[8]=xz; m[9]=yz; m[10]=zz; m[11]=0;
+  m[12]=-(xx*eye[0]+xy*eye[1]+xz*eye[2]);
+  m[13]=-(yx*eye[0]+yy*eye[1]+yz*eye[2]);
+  m[14]=-(zx*eye[0]+zy*eye[1]+zz*eye[2]);
+  m[15]=1;
+  return m;
+}
+function mat4Mul(a, b) {
+  const out = new Float32Array(16);
+  for (let c = 0; c < 4; c++) {
+    for (let r = 0; r < 4; r++) {
+      out[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    }
+  }
+  return out;
+}
+function mat4Invert(m) {
+  const out = new Float32Array(16);
+  const a00=m[0],a01=m[1],a02=m[2],a03=m[3],a10=m[4],a11=m[5],a12=m[6],a13=m[7];
+  const a20=m[8],a21=m[9],a22=m[10],a23=m[11],a30=m[12],a31=m[13],a32=m[14],a33=m[15];
+  const b00=a00*a11-a01*a10, b01=a00*a12-a02*a10, b02=a00*a13-a03*a10;
+  const b03=a01*a12-a02*a11, b04=a01*a13-a03*a11, b05=a02*a13-a03*a12;
+  const b06=a20*a31-a21*a30, b07=a20*a32-a22*a30, b08=a20*a33-a23*a30;
+  const b09=a21*a32-a22*a31, b10=a21*a33-a23*a31, b11=a22*a33-a23*a32;
+  let det = b00*b11 - b01*b10 + b02*b09 + b03*b08 - b04*b07 + b05*b06;
+  if (Math.abs(det) < 1e-9) return mat4Identity();
+  det = 1.0 / det;
+  out[0]=(a11*b11-a12*b10+a13*b09)*det; out[1]=(a02*b10-a01*b11-a03*b09)*det;
+  out[2]=(a31*b05-a32*b04+a33*b03)*det; out[3]=(a22*b04-a21*b05-a23*b03)*det;
+  out[4]=(a12*b08-a10*b11-a13*b07)*det; out[5]=(a00*b11-a02*b08+a03*b07)*det;
+  out[6]=(a32*b02-a30*b05-a33*b01)*det; out[7]=(a20*b05-a22*b02+a23*b01)*det;
+  out[8]=(a10*b10-a11*b08+a13*b06)*det; out[9]=(a01*b08-a00*b10-a03*b06)*det;
+  out[10]=(a30*b04-a31*b02+a33*b00)*det; out[11]=(a21*b02-a20*b04-a23*b00)*det;
+  out[12]=(a11*b07-a10*b09-a12*b06)*det; out[13]=(a00*b09-a01*b07+a02*b06)*det;
+  out[14]=(a31*b01-a30*b03-a32*b00)*det; out[15]=(a20*b03-a21*b01+a22*b00)*det;
+  return out;
+}
+
+// ============================================================================
+// 2. Sculpted Forest Floor Heightfield + Wet River Pebbles
+// ============================================================================
+const WORLD_HALF = 13.5;
+const PEBBLES = [];
+
+function baseSoilHeight(x, z) {
+  let h = 0.0;
+  h += 0.22 * Math.sin(x * 0.42 + 0.6) * Math.cos(z * 0.36 - 0.3);
+  h += 0.13 * Math.sin(x * 0.95 - z * 0.72 + 1.1);
+  h += 0.055 * Math.cos(x * 1.9 + z * 1.65 - 0.5);
+  h += 0.025 * Math.sin(x * 3.6 - z * 3.1);
+  const ridge = 0.26 * Math.exp(-((x + 2.4)*(x + 2.4) + (z + 0.5)*(z + 0.5)) * 0.18);
+  const dip = -0.16 * Math.exp(-((x - 2.3)*(x - 2.3) + (z - 1.1)*(z - 1.1)) * 0.24);
+  const rFade = 1.0 - smoothstep(5.5, 11.5, Math.hypot(x, z));
+  return (h + ridge + dip) * rFade;
+}
+
+// Generate 38 wet river pebbles & flat mossy stones
+(function buildPebbles() {
+  // Strategic stepping stones along the centipede's central path for unmistakable IK contact
+  const fixed = [
+    [-1.4,  0.55, 0.46, 0.19, 0.36, 0.35],
+    [-0.5, -0.45, 0.52, 0.22, 0.40, -0.4],
+    [ 0.65, 0.42, 0.44, 0.18, 0.35, 0.80],
+    [ 1.70,-0.32, 0.58, 0.25, 0.46, -0.2],
+    [-2.40,-0.75, 0.62, 0.26, 0.48, 0.55],
+    [ 2.55, 0.85, 0.50, 0.21, 0.38, -0.7],
+    [ 0.10, 1.45, 0.56, 0.23, 0.42, 0.15],
+    [-1.10,-1.55, 0.48, 0.20, 0.39, 1.10]
+  ];
+  for (const f of fixed) {
+    const [x, z, rx, ry, rz, yaw] = f;
+    PEBBLES.push({ x, y: baseSoilHeight(x, z) + ry * 0.32, z, rx, ry, rz, yaw, moss: 0.35 + rand() * 0.45 });
+  }
+  for (let i = 0; i < 30; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = 1.6 + rand() * 4.9;
+    const x = Math.cos(a) * rad;
+    const z = Math.sin(a) * rad * 0.86;
+    const rx = 0.22 + rand() * 0.44;
+    const rz = rx * (0.65 + rand() * 0.45);
+    const ry = 0.09 + rand() * 0.15;
+    PEBBLES.push({ x, y: baseSoilHeight(x, z) + ry * 0.28, z, rx, ry, rz, yaw: rand() * Math.PI, moss: rand() });
+  }
+})();
+
+function terrainHeightWithPebbles(x, z) {
+  let h = baseSoilHeight(x, z);
+  for (let i = 0; i < PEBBLES.length; i++) {
+    const p = PEBBLES[i];
+    const dx = x - p.x, dz = z - p.z;
+    const maxR = p.rx > p.rz ? p.rx : p.rz;
+    if (dx*dx + dz*dz > maxR*maxR) continue;
+    const c = Math.cos(-p.yaw), s = Math.sin(-p.yaw);
+    const lx = (dx * c - dz * s) / p.rx;
+    const lz = (dx * s + dz * c) / p.rz;
+    const r2 = lx*lx + lz*lz;
+    if (r2 < 1.0) {
+      const py = p.y + p.ry * Math.sqrt(1.0 - r2);
+      if (py > h) h = py;
+    }
+  }
+  return h;
+}
+
+function terrainNormal(x, z) {
+  const e = 0.05;
+  const hx = terrainHeightWithPebbles(x + e, z) - terrainHeightWithPebbles(x - e, z);
+  const hz = terrainHeightWithPebbles(x, z + e) - terrainHeightWithPebbles(x, z - e);
+  const nx = -hx, ny = 2.0 * e, nz = -hz;
+  const len = Math.hypot(nx, ny, nz) || 1;
+  return [nx / len, ny / len, nz / len];
+}
+
+// ============================================================================
+// 3. Procedural Hunting Centipede: 18 Segments + 36 3-Joint FABRIK IK Legs
+// ============================================================================
+const NUM_SEGS = 18;
+const SEG_SPACING = 0.235;
+const SEG_RADII = new Float32Array(NUM_SEGS);
+for (let i = 0; i < NUM_SEGS; i++) {
+  const t = i / (NUM_SEGS - 1);
+  // Anatomical house-centipede profile: defined head, muscular mid-thorax, tapered tail
+  const profile = i === 0 ? 0.145 : (0.115 + 0.068 * Math.sin(Math.pow(t, 0.72) * Math.PI));
+  SEG_RADII[i] = profile;
+}
+
+const spine = [];
+const legs = []; // 36 legs (left & right for all 18 segments, head pair acts as maxillipeds/front legs)
+const antennae = [[], []]; // 2 antennae × 7 joints each
+
+const LEG_L1 = 0.34; // Femur
+const LEG_L2 = 0.38; // Tibia
+const LEG_L3 = 0.30; // Tarsus
+
+function initCentipede() {
+  spine.length = 0;
+  legs.length = 0;
+  for (let i = 0; i < NUM_SEGS; i++) {
+    const x = -2.2 - i * SEG_SPACING;
+    const z = -0.35 + Math.sin(i * 0.25) * 0.18;
+    const y = terrainHeightWithPebbles(x, z) + 0.24;
+    spine.push({ x, y, z, yaw: 0.12, pitch: 0.0, roll: 0.0, vx: 0, vz: 0 });
+  }
+  for (let i = 0; i < NUM_SEGS; i++) {
+    const t = i / (NUM_SEGS - 1);
+    // Longer sweeping legs in middle/posterior like Scutigera coleoptrata (house centipede)
+    const scale = 0.76 + 0.42 * Math.sin(Math.pow(t, 0.85) * Math.PI) + 0.18 * t;
+    for (let side = -1; side <= 1; side += 2) {
+      const s = spine[i];
+      const ang = s.yaw + side * (Math.PI * 0.5 - 0.18 + t * 0.35);
+      const reach = (0.58 + 0.16 * scale) * scale;
+      const fx = s.x + Math.cos(ang) * reach;
+      const fz = s.z + Math.sin(ang) * reach;
+      const fy = terrainHeightWithPebbles(fx, fz);
+      legs.push({
+        seg: i, side, scale,
+        l1: LEG_L1 * scale, l2: LEG_L2 * scale, l3: LEG_L3 * scale,
+        footX: fx, footY: fy, footZ: fz,
+        startX: fx, startY: fy, startZ: fz,
+        targetX: fx, targetY: fy, targetZ: fz,
+        stepping: false, stepT: 0.0,
+        phaseBias: ((i * 0.37 + (side > 0 ? 0.5 : 0.0)) % 1.0),
+        joints: [[0,0,0],[0,0,0],[0,0,0],[0,0,0]] // root, knee1, knee2, tip
+      });
+    }
+  }
+  for (let a = 0; a < 2; a++) {
+    antennae[a] = [];
+    for (let j = 0; j < 7; j++) antennae[a].push([spine[0].x, spine[0].y, spine[0].z]);
+  }
+}
+
+// 3-Joint FABRIK solver (4 points: p0=root, p1, p2, p3=foot) with upward-arched biological knee pole
+function solveFABRIK3(root, target, l1, l2, l3, sideDir, outJoints) {
+  const rx = root[0], ry = root[1], rz = root[2];
+  const tx = target[0], ty = target[1], tz = target[2];
+  const p = outJoints;
+  // Initialize arched insect leg pose (femur angles UP & OUT before tibia/tarsus arch down)
+  p[0][0] = rx; p[0][1] = ry; p[0][2] = rz;
+  p[1][0] = rx + sideDir[0] * l1 * 0.72;
+  p[1][1] = ry + l1 * 0.74;
+  p[1][2] = rz + sideDir[2] * l1 * 0.72;
+  p[2][0] = mix(p[1][0], tx, 0.52) + sideDir[0] * 0.06;
+  p[2][1] = Math.max(p[1][1] * 0.72 + ty * 0.28, ty + l3 * 0.78);
+  p[2][2] = mix(p[1][2], tz, 0.52) + sideDir[2] * 0.06;
+  p[3][0] = tx; p[3][1] = ty; p[3][2] = tz;
+
+  const lens = [l1, l2, l3];
+  const totalLen = l1 + l2 + l3;
+  const dist = Math.hypot(tx - rx, ty - ry, tz - rz);
+  if (dist >= totalLen * 0.995) {
+    const inv = 1.0 / (dist || 1);
+    const dx = (tx - rx) * inv, dy = (ty - ry) * inv, dz = (tz - rz) * inv;
+    p[1][0] = rx + dx * l1; p[1][1] = ry + dy * l1 + 0.07; p[1][2] = rz + dz * l1;
+    p[2][0] = p[1][0] + dx * l2; p[2][1] = p[1][1] + dy * l2 - 0.02; p[2][2] = p[1][2] + dz * l2;
+    p[3][0] = p[2][0] + dx * l3; p[3][1] = p[2][1] + dy * l3; p[3][2] = p[2][2] + dz * l3;
+    return;
+  }
+
+  for (let iter = 0; iter < 6; iter++) {
+    // Backward reaching: pin tip to target
+    p[3][0] = tx; p[3][1] = ty; p[3][2] = tz;
+    for (let k = 2; k >= 0; k--) {
+      let dx = p[k][0] - p[k+1][0];
+      let dy = p[k][1] - p[k+1][1];
+      let dz = p[k][2] - p[k+1][2];
+      // Biological dorsal arch bias so femur/tibia bend upward like an arthropod
+      if (k === 1) dy += 0.14;
+      if (k === 2) dy += 0.07;
+      const d = Math.hypot(dx, dy, dz) || 1e-6;
+      const s = lens[k] / d;
+      p[k][0] = p[k+1][0] + dx * s;
+      p[k][1] = p[k+1][1] + dy * s;
+      p[k][2] = p[k+1][2] + dz * s;
+    }
+    // Forward reaching: pin root to coxa socket
+    p[0][0] = rx; p[0][1] = ry; p[0][2] = rz;
+    for (let k = 0; k < 3; k++) {
+      let dx = p[k+1][0] - p[k][0];
+      let dy = p[k+1][1] - p[k][1];
+      let dz = p[k+1][2] - p[k][2];
+      if (k === 0) dy = Math.max(dy, l1 * 0.34); // Femur lifts cleanly above coxa
+      const d = Math.hypot(dx, dy, dz) || 1e-6;
+      const s = lens[k] / d;
+      p[k+1][0] = p[k][0] + dx * s;
+      p[k+1][1] = p[k][1] + dy * s;
+      p[k+1][2] = p[k][2] + dz * s;
+    }
+  }
+}
+
+// Hunting AI + Pointer Lure
+const lure = { x: 1.95, y: 0.42, z: 0.55, active: false, auto: true };
+let huntState = "DART";
+let headVelX = 0.0, headVelZ = 0.0;
+let speedCms = 0.0;
+let simTime = 0.0;
+
+function updateCentipede(dt, isRigidMode) {
+  // Determine hunting lure position
+  if (lure.auto || !lure.active) {
+    // Figure-8 / sweeping path that repeatedly darts directly through the XPBD cloth curtain at x≈0, z≈0
+    const phase = simTime * 0.62;
+    lure.x = 2.55 * Math.sin(phase);
+    lure.z = 1.45 * Math.sin(phase * 2.0) * 0.55 + 0.25 * Math.cos(phase * 0.7);
+    lure.y = terrainHeightWithPebbles(lure.x, lure.z) + 0.22;
+  }
+
+  const head = spine[0];
+  const dx = lure.x - head.x;
+  const dz = lure.z - head.z;
+  const distToLure = Math.hypot(dx, dz);
+
+  // Hunting state machine: Lock-on -> Dart -> Stop-Short -> Antennae Twitch
+  let targetSpeed = 0.0;
+  if (distToLure > 1.35) {
+    huntState = "DART";
+    targetSpeed = 2.65;
+  } else if (distToLure > 0.62) {
+    huntState = "LOCK-ON";
+    targetSpeed = 1.45;
+  } else {
+    huntState = "TWITCH";
+    targetSpeed = 0.0;
+  }
+
+  const desiredYaw = Math.atan2(dz, dx);
+  let yawDiff = desiredYaw - head.yaw;
+  while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
+  while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
+  const turnRate = isRigidMode ? 3.5 : 6.2;
+  head.yaw += clamp(yawDiff, -turnRate * dt, turnRate * dt);
+
+  // Subtle serpentine slither oscillation during darting
+  const slither = isRigidMode ? 0.0 : Math.sin(simTime * 11.5) * 0.14 * clamp(targetSpeed / 2.0, 0, 1);
+  const moveYaw = head.yaw + slither;
+  const tvx = Math.cos(moveYaw) * targetSpeed;
+  const tvz = Math.sin(moveYaw) * targetSpeed;
+  const accel = 7.5;
+  headVelX = mix(headVelX, tvx, clamp(accel * dt, 0, 1));
+  headVelZ = mix(headVelZ, tvz, clamp(accel * dt, 0, 1));
+
+  head.x = clamp(head.x + headVelX * dt, -5.8, 5.8);
+  head.z = clamp(head.z + headVelZ * dt, -5.2, 5.2);
+  const speed = Math.hypot(headVelX, headVelZ);
+  speedCms = speed * 28.0; // scaled to realistic house-centipede cm/s (up to ~75 cm/s)
+
+  if (isRigidMode) {
+    // Mode A: Rigid uncoupled prop — completely straight stiff body at constant flat elevation (clips/floats!)
+    const flatY = 0.28;
+    head.y = flatY;
+    head.pitch = 0; head.roll = 0;
+    const bx = -Math.cos(head.yaw), bz = -Math.sin(head.yaw);
+    for (let i = 1; i < NUM_SEGS; i++) {
+      spine[i].x = head.x + bx * i * SEG_SPACING;
+      spine[i].z = head.z + bz * i * SEG_SPACING;
+      spine[i].y = flatY;
+      spine[i].yaw = head.yaw;
+      spine[i].pitch = 0; spine[i].roll = 0;
+    }
+    // Stiff straight legs projecting horizontally (NO FABRIK, NO ground contact)
+    for (let li = 0; li < legs.length; li++) {
+      const leg = legs[li];
+      const s = spine[leg.seg];
+      const sx = -Math.sin(s.yaw) * leg.side;
+      const sz =  Math.cos(s.yaw) * leg.side;
+      const r = SEG_RADII[leg.seg] * 0.85;
+      const root = [s.x + sx * r, s.y - 0.02, s.z + sz * r];
+      leg.joints[0] = root;
+      leg.joints[1] = [root[0] + sx * leg.l1, root[1] + 0.04, root[2] + sz * leg.l1];
+      leg.joints[2] = [root[0] + sx * (leg.l1 + leg.l2 * 0.85), root[1] - 0.05, root[2] + sz * (leg.l1 + leg.l2 * 0.85)];
+      leg.joints[3] = [root[0] + sx * (leg.l1 + leg.l2 * 0.85 + leg.l3 * 0.7), root[1] - 0.16, root[2] + sz * (leg.l1 + leg.l2 * 0.85 + leg.l3 * 0.7)];
+      leg.footX = leg.joints[3][0]; leg.footY = leg.joints[3][1]; leg.footZ = leg.joints[3][2];
+    }
+  } else {
+    // Modes B/C/D: Terrain-conforming follow-the-leader spine + 3-joint FABRIK ground-contact IK
+    const groundH = terrainHeightWithPebbles(head.x, head.z);
+    head.y = mix(head.y, groundH + 0.25 + 0.012 * Math.sin(simTime * 14.0), clamp(16.0 * dt, 0, 1));
+    for (let i = 1; i < NUM_SEGS; i++) {
+      const prev = spine[i - 1];
+      const cur = spine[i];
+      let ddx = prev.x - cur.x;
+      let ddz = prev.z - cur.z;
+      const d = Math.hypot(ddx, ddz) || 1e-5;
+      const ang = Math.atan2(ddz, ddx);
+      // Constrain maximum joint bend so segments never fold unnaturally
+      let adiff = ang - prev.yaw;
+      while (adiff > Math.PI) adiff -= Math.PI * 2;
+      while (adiff < -Math.PI) adiff += Math.PI * 2;
+      const clampedAng = prev.yaw + clamp(adiff, -0.34, 0.34);
+      cur.yaw = clampedAng;
+      cur.x = prev.x - Math.cos(clampedAng) * SEG_SPACING;
+      cur.z = prev.z - Math.sin(clampedAng) * SEG_SPACING;
+      const gh = terrainHeightWithPebbles(cur.x, cur.z);
+      const bob = 0.011 * Math.sin(simTime * 13.0 - i * 0.65) * clamp(speed * 0.7, 0.15, 1.0);
+      cur.y = mix(cur.y, gh + 0.235 + bob, clamp(18.0 * dt, 0, 1));
+      cur.pitch = Math.atan2(prev.y - cur.y, SEG_SPACING);
+      cur.roll = clamp(adiff * 1.4, -0.35, 0.35);
+    }
+    head.pitch = spine[1].pitch;
+    head.roll = spine[1].roll;
+
+    // Update 36 FABRIK legs with alternating metachronal wave stepping
+    let activeSteppingOnSide = [0, 0];
+    for (let li = 0; li < legs.length; li++) {
+      if (legs[li].stepping) activeSteppingOnSide[legs[li].side > 0 ? 1 : 0]++;
+    }
+
+    for (let li = 0; li < legs.length; li++) {
+      const leg = legs[li];
+      const s = spine[leg.seg];
+      const t = leg.seg / (NUM_SEGS - 1);
+      const sx = -Math.sin(s.yaw) * leg.side;
+      const sz =  Math.cos(s.yaw) * leg.side;
+      const fxDir = Math.cos(s.yaw), fzDir = Math.sin(s.yaw);
+
+      // Ideal rest foot position with forward stride prediction
+      const sweepFwd = (0.28 - 0.56 * t) * leg.scale;
+      const lateralReach = (0.58 + 0.12 * Math.sin(t * Math.PI)) * leg.scale;
+      const strideLead = clamp(speed * 0.14, 0.0, 0.34);
+      const idealX = s.x + sx * lateralReach + fxDir * (sweepFwd + strideLead);
+      const idealZ = s.z + sz * lateralReach + fzDir * (sweepFwd + strideLead);
+      const idealY = terrainHeightWithPebbles(idealX, idealZ);
+
+      const err = Math.hypot(leg.footX - idealX, leg.footZ - idealZ);
+      const waveTrig = Math.sin(simTime * 13.5 - leg.seg * 0.85 + (leg.side > 0 ? Math.PI : 0.0));
+      const strideThresh = 0.28 * leg.scale;
+
+      if (!leg.stepping && (err > strideThresh * 1.45 || (err > strideThresh * 0.72 && waveTrig > 0.35))) {
+        leg.stepping = true;
+        leg.stepT = 0.0;
+        leg.startX = leg.footX; leg.startY = leg.footY; leg.startZ = leg.footZ;
+        leg.targetX = idealX; leg.targetY = idealY; leg.targetZ = idealZ;
+      }
+
+      if (leg.stepping) {
+        const stepSpeed = 6.5 + speed * 3.8;
+        leg.stepT += dt * stepSpeed;
+        if (leg.stepT >= 1.0) {
+          leg.stepT = 1.0;
+          leg.stepping = false;
+        }
+        const u = smoothstep(0.0, 1.0, leg.stepT);
+        const arc = Math.sin(leg.stepT * Math.PI) * (0.19 * leg.scale);
+        leg.footX = mix(leg.startX, leg.targetX, u);
+        leg.footZ = mix(leg.startZ, leg.targetZ, u);
+        const groundUnder = terrainHeightWithPebbles(leg.footX, leg.footZ);
+        leg.footY = Math.max(mix(leg.startY, leg.targetY, u), groundUnder) + arc;
+      } else {
+        // Keep planted foot tightly glued to exact terrain/pebble surface
+        leg.footY = terrainHeightWithPebbles(leg.footX, leg.footZ);
+      }
+
+      const r = SEG_RADII[leg.seg] * 0.82;
+      const root = [s.x + sx * r, s.y - 0.015, s.z + sz * r];
+      solveFABRIK3(root, [leg.footX, leg.footY, leg.footZ], leg.l1, leg.l2, leg.l3, [sx, 0, sz], leg.joints);
+    }
+  }
+
+  // Update 2 long twitching sensory antennae
+  const h = spine[0];
+  const twitchFreq = huntState === "TWITCH" ? 24.0 : 12.0;
+  for (let a = 0; a < 2; a++) {
+    const side = a === 0 ? -1 : 1;
+    const baseAng = h.yaw + side * 0.42;
+    const ant = antennae[a];
+    ant[0][0] = h.x + Math.cos(baseAng) * 0.12;
+    ant[0][1] = h.y + 0.03;
+    ant[0][2] = h.z + Math.sin(baseAng) * 0.12;
+    let curAng = baseAng;
+    let curPitch = 0.24;
+    for (let j = 1; j < ant.length; j++) {
+      const f = j / (ant.length - 1);
+      const twitch = isRigidMode ? 0.0 : Math.sin(simTime * twitchFreq + a * 2.1 - j * 0.7) * 0.12 * f;
+      curAng += side * 0.08 + twitch;
+      curPitch -= 0.09 - (isRigidMode ? 0.0 : Math.cos(simTime * twitchFreq * 0.7 + j) * 0.04 * f);
+      const segLen = 0.15 * (1.0 - 0.22 * f);
+      ant[j][0] = ant[j-1][0] + Math.cos(curAng) * Math.cos(curPitch) * segLen;
+      ant[j][1] = Math.max(terrainHeightWithPebbles(ant[j][0], ant[j][2]) + 0.04, ant[j-1][1] + Math.sin(curPitch) * segLen);
+      ant[j][2] = ant[j-1][2] + Math.sin(curAng) * Math.cos(curPitch) * segLen;
+    }
+  }
+}
+
+// ============================================================================
+// 4. 2,400 Hardware-Instanced Physically Bending Forest Grass & Fern Blades
+// ============================================================================
+const NUM_GRASS = 2400;
+const grassBase = new Float32Array(NUM_GRASS * 4); // x, y, z, height
+const grassMeta = new Float32Array(NUM_GRASS * 4); // yaw, width, tint, phase
+const grassBend = new Float32Array(NUM_GRASS * 4); // bx, bz, vx, vz (dynamic!)
+const grassInstData = new Float32Array(NUM_GRASS * 8); // packed for GPU VBO
+let bentGrassCount = 0;
+
+(function initGrass() {
+  let placed = 0;
+  let tries = 0;
+  while (placed < NUM_GRASS && tries < 25000) {
+    tries++;
+    const a = rand() * Math.PI * 2;
+    const rad = Math.sqrt(rand()) * 6.4;
+    const x = Math.cos(a) * rad;
+    const z = Math.sin(a) * rad * 0.88;
+    // Slight organic clustering while keeping lush coverage across the hunting corridor
+    const cluster = Math.sin(x * 1.15) * Math.cos(z * 1.05) + 0.55 * Math.sin(x * 2.3 + z * 1.9);
+    if (cluster < -0.58 && rand() < 0.75) continue;
+    // Skip direct stone centers so grass grows naturally around wet pebbles
+    let onStone = false;
+    for (let i = 0; i < PEBBLES.length; i++) {
+      const p = PEBBLES[i];
+      const dx = x - p.x, dz = z - p.z;
+      if (dx*dx + dz*dz < p.rx * p.rz * 0.52) { onStone = true; break; }
+    }
+    if (onStone) continue;
+
+    const y = baseSoilHeight(x, z) - 0.015;
+    const h = 0.34 + rand() * 0.44 + (Math.hypot(x, z) > 2.6 ? 0.14 : 0.0);
+    grassBase[placed*4+0] = x;
+    grassBase[placed*4+1] = y;
+    grassBase[placed*4+2] = z;
+    grassBase[placed*4+3] = h;
+    grassMeta[placed*4+0] = rand() * Math.PI * 2;
+    grassMeta[placed*4+1] = 0.026 + rand() * 0.024;
+    grassMeta[placed*4+2] = rand();
+    grassMeta[placed*4+3] = rand() * Math.PI * 2;
+    placed++;
+  }
+})();
+
+function updateGrass(dt, coupled) {
+  let bent = 0;
+  const springK = 14.0;
+  const damping = 5.4;
+  for (let i = 0; i < NUM_GRASS; i++) {
+    const gx = grassBase[i*4+0];
+    const gy = grassBase[i*4+1];
+    const gz = grassBase[i*4+2];
+    const gh = grassBase[i*4+3];
+
+    if (!coupled) {
+      grassBend[i*4+0] = 0.0;
+      grassBend[i*4+1] = 0.0;
+      grassBend[i*4+2] = 0.0;
+      grassBend[i*4+3] = 0.0;
+    } else {
+      let bx = grassBend[i*4+0];
+      let bz = grassBend[i*4+1];
+      let vx = grassBend[i*4+2];
+      let vz = grassBend[i*4+3];
+
+      // Ambient forest breeze
+      const ph = grassMeta[i*4+3];
+      const windX = 0.09 * Math.sin(simTime * 1.9 + gx * 0.7 + gz * 0.4 + ph * 0.3);
+      const windZ = 0.06 * Math.cos(simTime * 1.5 + gz * 0.8 + ph * 0.2);
+
+      // Spring restoring force toward wind equilibrium
+      let fx = (windX - bx) * springK - vx * damping;
+      let fz = (windZ - bz) * springK - vz * damping;
+
+      // Living ↔ Object repulsion from every centipede body segment & stepping leg!
+      for (let s = 0; s < NUM_SEGS; s += 1) {
+        const seg = spine[s];
+        const dx = gx - seg.x;
+        const dz = gz - seg.z;
+        const d2 = dx*dx + dz*dz;
+        const inflR = 0.88;
+        if (d2 < inflR * inflR) {
+          const d = Math.sqrt(d2) + 0.001;
+          const strength = (1.0 - d / inflR);
+          const push = strength * strength * 42.0;
+          fx += (dx / d) * push;
+          fz += (dz / d) * push;
+        }
+      }
+      // Also foot sweeps part nearby blades
+      for (let li = 0; li < legs.length; li += 2) {
+        const leg = legs[li];
+        const dx = gx - leg.footX;
+        const dz = gz - leg.footZ;
+        const d2 = dx*dx + dz*dz;
+        if (d2 < 0.22) {
+          const d = Math.sqrt(d2) + 0.001;
+          const push = (1.0 - d / 0.47) * 18.0;
+          fx += (dx / d) * push;
+          fz += (dz / d) * push;
+        }
+      }
+
+      vx += fx * dt;
+      vz += fz * dt;
+      bx += vx * dt;
+      bz += vz * dt;
+      // Clamp maximum physical bend angle
+      const mag = Math.hypot(bx, bz);
+      if (mag > 0.92) {
+        bx = (bx / mag) * 0.92;
+        bz = (bz / mag) * 0.92;
+      }
+      grassBend[i*4+0] = bx;
+      grassBend[i*4+1] = bz;
+      grassBend[i*4+2] = vx;
+      grassBend[i*4+3] = vz;
+      if (mag > 0.22) bent++;
+    }
+
+    const o = i * 8;
+    grassInstData[o+0] = gx;
+    grassInstData[o+1] = gy;
+    grassInstData[o+2] = gz;
+    grassInstData[o+3] = gh;
+    grassInstData[o+4] = grassMeta[i*4+0];
+    grassInstData[o+5] = grassMeta[i*4+1];
+    grassInstData[o+6] = grassBend[i*4+0];
+    grassInstData[o+7] = grassBend[i*4+1];
+  }
+  bentGrassCount = bent;
+}
+
+// ============================================================================
+// 5. Live 24x16 XPBD Draped Reactive Linen Cloth Curtain (Living <-> Object)
+// ============================================================================
+const CLOTH_W = 24;
+const CLOTH_H = 16;
+const CLOTH_N = CLOTH_W * CLOTH_H;
+const clothPos = new Float32Array(CLOTH_N * 3);
+const clothPrev = new Float32Array(CLOTH_N * 3);
+const clothRest = new Float32Array(CLOTH_N * 3);
+const clothInvMass = new Float32Array(CLOTH_N);
+const clothNorm = new Float32Array(CLOTH_N * 3);
+const clothUV = new Float32Array(CLOTH_N * 2);
+const clothConstraints = []; // {i, j, restLen, compliance}
+const clothIndices = [];
+let clothPeakDispCm = 0.0;
+
+// Suspend cloth curtain between two weathered forest stakes spanning the centipede's corridor
+const STAKE_A = [-1.45, 0.0, -1.55];
+const STAKE_B = [ 1.65, 0.0,  1.45];
+const CLOTH_TOP_Y = 1.68;
+const CLOTH_BOT_Y = 0.14;
+
+(function initCloth() {
+  for (let r = 0; r < CLOTH_H; r++) {
+    const v = r / (CLOTH_H - 1);
+    for (let c = 0; c < CLOTH_W; c++) {
+      const u = c / (CLOTH_W - 1);
+      const idx = r * CLOTH_W + c;
+      const x = mix(STAKE_A[0], STAKE_B[0], u);
+      const z = mix(STAKE_A[2], STAKE_B[2], u);
+      // Slight natural catenary sag along top rope
+      const sag = -0.10 * Math.sin(u * Math.PI);
+      const y = mix(CLOTH_TOP_Y + sag, CLOTH_BOT_Y, v);
+      clothPos[idx*3+0] = x; clothPos[idx*3+1] = y; clothPos[idx*3+2] = z;
+      clothPrev[idx*3+0] = x; clothPrev[idx*3+1] = y; clothPrev[idx*3+2] = z;
+      clothRest[idx*3+0] = x; clothRest[idx*3+1] = y; clothRest[idx*3+2] = z;
+      clothUV[idx*2+0] = u; clothUV[idx*2+1] = v;
+      // Pin top row to crossbar rope (every 3rd vertex pinned tight + ends pinned for realistic hanging scallops)
+      const pinned = (r === 0 && (c === 0 || c === CLOTH_W - 1 || c % 4 === 0));
+      clothInvMass[idx] = pinned ? 0.0 : 1.0;
+    }
+  }
+  function addEdge(i, j, compliance) {
+    const dx = clothPos[i*3] - clothPos[j*3];
+    const dy = clothPos[i*3+1] - clothPos[j*3+1];
+    const dz = clothPos[i*3+2] - clothPos[j*3+2];
+    clothConstraints.push({ i, j, restLen: Math.hypot(dx, dy, dz), compliance });
+  }
+  for (let r = 0; r < CLOTH_H; r++) {
+    for (let c = 0; c < CLOTH_W; c++) {
+      const i = r * CLOTH_W + c;
+      if (c + 1 < CLOTH_W) addEdge(i, i + 1, 0.00012);
+      if (r + 1 < CLOTH_H) addEdge(i, i + CLOTH_W, 0.00012);
+      if (c + 1 < CLOTH_W && r + 1 < CLOTH_H) {
+        addEdge(i, i + CLOTH_W + 1, 0.0012);
+        addEdge(i + 1, i + CLOTH_W, 0.0012);
+      }
+      if (c + 2 < CLOTH_W) addEdge(i, i + 2, 0.006);
+      if (r + 2 < CLOTH_H) addEdge(i, i + 2 * CLOTH_W, 0.006);
+    }
+  }
+  for (let r = 0; r < CLOTH_H - 1; r++) {
+    for (let c = 0; c < CLOTH_W - 1; c++) {
+      const a = r * CLOTH_W + c, b = a + 1, d = a + CLOTH_W, e = d + 1;
+      clothIndices.push(a, d, b, b, d, e);
+    }
+  }
+})();
+
+function recomputeClothNormals() {
+  clothNorm.fill(0);
+  for (let k = 0; k < clothIndices.length; k += 3) {
+    const ia = clothIndices[k]*3, ib = clothIndices[k+1]*3, ic = clothIndices[k+2]*3;
+    const e1x = clothPos[ib]-clothPos[ia], e1y = clothPos[ib+1]-clothPos[ia+1], e1z = clothPos[ib+2]-clothPos[ia+2];
+    const e2x = clothPos[ic]-clothPos[ia], e2y = clothPos[ic+1]-clothPos[ia+1], e2z = clothPos[ic+2]-clothPos[ia+2];
+    const nx = e1y*e2z - e1z*e2y;
+    const ny = e1z*e2x - e1x*e2z;
+    const nz = e1x*e2y - e1y*e2x;
+    clothNorm[ia]+=nx; clothNorm[ia+1]+=ny; clothNorm[ia+2]+=nz;
+    clothNorm[ib]+=nx; clothNorm[ib+1]+=ny; clothNorm[ib+2]+=nz;
+    clothNorm[ic]+=nx; clothNorm[ic+1]+=ny; clothNorm[ic+2]+=nz;
+  }
+  for (let i = 0; i < CLOTH_N; i++) {
+    const o = i * 3;
+    const l = Math.hypot(clothNorm[o], clothNorm[o+1], clothNorm[o+2]) || 1;
+    clothNorm[o] /= l; clothNorm[o+1] /= l; clothNorm[o+2] /= l;
+  }
+}
+
+function updateClothXPBD(dt, coupled) {
+  if (!coupled) {
+    // Uncoupled rigid board state for Mode A comparison
+    clothPos.set(clothRest);
+    clothPrev.set(clothRest);
+    clothPeakDispCm = 0.0;
+    recomputeClothNormals();
+    return;
+  }
+
+  const substeps = 2;
+  const h = dt / substeps;
+  const h2 = h * h;
+  const damp = 0.986;
+
+  for (let sub = 0; sub < substeps; sub++) {
+    // 1. Predict positions with gravity + gentle organic cross-breeze
+    for (let i = 0; i < CLOTH_N; i++) {
+      if (clothInvMass[i] === 0.0) continue;
+      const o = i * 3;
+      const px = clothPos[o], py = clothPos[o+1], pz = clothPos[o+2];
+      const vx = (px - clothPrev[o]) * damp;
+      const vy = (py - clothPrev[o+1]) * damp;
+      const vz = (pz - clothPrev[o+2]) * damp;
+      clothPrev[o] = px; clothPrev[o+1] = py; clothPrev[o+2] = pz;
+
+      const gust = 1.65 * Math.sin(simTime * 2.1 + px * 1.1 + py * 0.9) + 0.85 * Math.cos(simTime * 3.4 - pz * 1.4);
+      clothPos[o]   = px + vx + (-0.52 * gust) * h2;
+      clothPos[o+1] = py + vy + (-6.8) * h2;
+      clothPos[o+2] = pz + vz + ( 0.52 * gust) * h2;
+    }
+
+    // 2. XPBD distance constraint projection (6 Gauss-Seidel iterations)
+    for (let iter = 0; iter < 6; iter++) {
+      for (let k = 0; k < clothConstraints.length; k++) {
+        const c = clothConstraints[k];
+        const wi = clothInvMass[c.i], wj = clothInvMass[c.j];
+        const wSum = wi + wj;
+        if (wSum === 0.0) continue;
+        const oi = c.i * 3, oj = c.j * 3;
+        const dx = clothPos[oi] - clothPos[oj];
+        const dy = clothPos[oi+1] - clothPos[oj+1];
+        const dz = clothPos[oi+2] - clothPos[oj+2];
+        const len = Math.hypot(dx, dy, dz) || 1e-6;
+        const C = len - c.restLen;
+        const alpha = c.compliance / h2;
+        const lambda = -C / (wSum + alpha);
+        const corr = lambda / len;
+        if (wi > 0) {
+          clothPos[oi]   += dx * corr * wi;
+          clothPos[oi+1] += dy * corr * wi;
+          clothPos[oi+2] += dz * corr * wi;
+        }
+        if (wj > 0) {
+          clothPos[oj]   -= dx * corr * wj;
+          clothPos[oj+1] -= dy * corr * wj;
+          clothPos[oj+2] -= dz * corr * wj;
+        }
+      }
+
+      // 3. Living <-> Cloth collision: push cloth smoothly up & over all 18 centipede segments + antennae
+      for (let i = 0; i < CLOTH_N; i++) {
+        if (clothInvMass[i] === 0.0) continue;
+        const o = i * 3;
+        let x = clothPos[o], y = clothPos[o+1], z = clothPos[o+2];
+        for (let s = 0; s < NUM_SEGS; s++) {
+          const seg = spine[s];
+          const colR = SEG_RADII[s] + 0.34;
+          const dx = x - seg.x;
+          const dy = y - (seg.y + 0.05);
+          const dz = z - seg.z;
+          const d2 = dx*dx + dy*dy + dz*dz;
+          if (d2 < colR * colR) {
+            const d = Math.sqrt(d2) + 1e-5;
+            const push = colR - d;
+            // Bias slightly upward so cloth drapes naturally over the creature's back
+            const nx = dx / d, ny = Math.max(dy / d, 0.28), nz = dz / d;
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            x += (nx / nl) * push;
+            y += (ny / nl) * push;
+            z += (nz / nl) * push;
+          }
+        }
+        // Keep cloth above forest floor & stones
+        const gh = terrainHeightWithPebbles(x, z) + 0.05;
+        if (y < gh) y = gh;
+        clothPos[o] = x; clothPos[o+1] = y; clothPos[o+2] = z;
+      }
+    }
+  }
+
+  let peakDisp = 0.0;
+  for (let i = 0; i < CLOTH_N; i++) {
+    const o = i * 3;
+    const disp = Math.hypot(clothPos[o] - clothRest[o], clothPos[o+1] - clothRest[o+1], clothPos[o+2] - clothRest[o+2]);
+    if (disp > peakDisp) peakDisp = disp;
+  }
+  clothPeakDispCm = peakDisp * 32.0;
+  recomputeClothNormals();
+}
+
+// ============================================================================
+// 6. WebGL2 Shader Utilities & Programs (Strict GLSL ES 3.00 / D3D11 Safe)
+// ============================================================================
+function compileShader(type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(sh);
+    console.error(log, src);
+    throw new Error("Shader compile failed: " + log);
+  }
+  return sh;
+}
+function createProgram(vsSrc, fsSrc) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    throw new Error("Program link failed: " + gl.getProgramInfoLog(p));
+  }
+  return p;
+}
+
+const COMMON_GLSL = `#version 300 es
+precision highp float;
+
+vec3 agxDefaultContrastApprox(vec3 x) {
+  vec3 x2 = x * x;
+  vec3 x4 = x2 * x2;
+  return + 15.5     * x4 * x2
+         - 40.14    * x4 * x
+         + 31.96    * x4
+         - 6.868    * x2 * x
+         + 0.4298   * x2
+         + 0.1191   * x
+         - 0.00232;
+}
+
+vec3 agxTonemap(vec3 val, float punch) {
+  const mat3 agxMat = mat3(
+    0.842479062253094, 0.0423282422610123, 0.0423756549057051,
+    0.0784335999999992, 0.878468636469772, 0.0784336,
+    0.0792237451477643, 0.0791661274605434, 0.879142973793104
+  );
+  const mat3 agxMatInv = mat3(
+    1.19687900512017, -0.0528968517574562, -0.0529716355144438,
+    -0.0980208811401368, 1.15190312990417, -0.0980434501171241,
+    -0.0990297440797205, -0.0989611768448433, 1.15107367264116
+  );
+  val = max(val, vec3(1e-5));
+  val = agxMat * val;
+  val = clamp(log2(val), -12.47393, 4.026069);
+  val = (val + 12.47393) / (4.026069 + 12.47393);
+  val = agxDefaultContrastApprox(val);
+  val = agxMatInv * val;
+  val = clamp(val, 0.0, 1.0);
+  // AgX default contrast approximation already outputs display-referred sRGB [0..1];
+  // NEVER apply a second pow(1/2.2) or dark forest soil washes out to chalky pastel!
+  float luma = dot(val, vec3(0.2126, 0.7152, 0.0722));
+  val = mix(vec3(luma), val, 1.12 + 0.20 * punch);
+  val = pow(clamp(val, 0.0, 1.0), vec3(1.06 + 0.12 * punch));
+  return clamp(val, 0.0, 1.0);
+}
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(234.34, 435.345));
+  p += dot(p, p + 34.23);
+  return fract(p.x * p.y);
+}
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float fbm(vec2 p) {
+  float s = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    s += a * vnoise(p);
+    p = p * 2.07 + vec2(13.1, 7.7);
+    a *= 0.5;
+  }
+  return s;
+}
+`;
+
+// --- Program 1: Wet Forest Floor Terrain + Contact Shadows + LiDAR Fan ---
+const terrainVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+uniform mat4 uVP;
+out vec3 vPos;
+out vec3 vNorm;
+void main() {
+  vPos = aPos;
+  vNorm = aNorm;
+  gl_Position = uVP * vec4(aPos, 1.0);
+}
+`;
+
+const terrainFS = COMMON_GLSL + `
+in vec3 vPos;
+in vec3 vNorm;
+uniform vec3 uCamPos;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSkyCol;
+uniform vec3 uLanternPos;
+uniform vec3 uLanternCol;
+uniform vec3 uHeadPos;
+uniform float uHeadYaw;
+uniform vec3 uLurePos;
+uniform float uTime;
+uniform float uLidarOn;
+uniform float uHeroMode;
+uniform float uCoupled;
+uniform vec4 uSegPos[18];
+out vec4 fragColor;
+
+void main() {
+  vec2 p = vPos.xz;
+  float n1 = fbm(p * 1.4);
+  float n2 = fbm(p * 6.5 + vec2(4.2, -3.1));
+  float n3 = vnoise(p * 26.0);
+
+  // Micro-bump normal perturbation for damp forest soil
+  float eps = 0.025;
+  float hL = fbm((p - vec2(eps, 0.0)) * 5.2) * 0.25 + vnoise((p - vec2(eps, 0.0)) * 18.0) * 0.06;
+  float hR = fbm((p + vec2(eps, 0.0)) * 5.2) * 0.25 + vnoise((p + vec2(eps, 0.0)) * 18.0) * 0.06;
+  float hD = fbm((p - vec2(0.0, eps)) * 5.2) * 0.25 + vnoise((p - vec2(0.0, eps)) * 18.0) * 0.06;
+  float hU = fbm((p + vec2(0.0, eps)) * 5.2) * 0.25 + vnoise((p + vec2(0.0, eps)) * 18.0) * 0.06;
+  vec3 N = normalize(vNorm + vec3(hL - hR, 0.0, hD - hU) * (uCoupled > 0.5 ? 2.6 : 0.9));
+
+  // Wetness & moss distribution (rich dark damp forest humus + emerald moss pockets)
+  float wetness = smoothstep(0.14, -0.16, vPos.y) * 0.76 + smoothstep(0.42, 0.78, n1) * 0.36;
+  wetness = clamp(wetness, 0.22, 0.94);
+  float mossMask = smoothstep(0.54, 0.76, n1 + vNorm.y * 0.22 - wetness * 0.16) * smoothstep(0.14, 0.44, n2);
+
+  vec3 drySoil = mix(vec3(0.065, 0.048, 0.032), vec3(0.125, 0.090, 0.058), n2);
+  vec3 wetSoil = drySoil * 0.38; // Wet porosity darkening!
+  vec3 mossCol = mix(vec3(0.032, 0.095, 0.024), vec3(0.085, 0.185, 0.042), n3);
+  vec3 albedo = mix(drySoil, wetSoil, wetness);
+  albedo = mix(albedo, mossCol, mossMask * 0.82);
+
+  // Fallen autumn leaf litter & pine needle flecks
+  float litter = smoothstep(0.75, 0.89, vnoise(p * 11.5));
+  albedo = mix(albedo, vec3(0.18, 0.10, 0.042), litter * 0.42);
+
+  // Dynamic contact shadow & soft AO directly beneath all 18 centipede segments
+  float contactAO = 1.0;
+  for (int i = 0; i < 18; i++) {
+    vec3 sp = uSegPos[i].xyz;
+    float r = uSegPos[i].w;
+    vec2 dd = vPos.xz - sp.xz;
+    float d2 = dot(dd, dd);
+    float hAbove = max(0.04, sp.y - vPos.y);
+    float sh = exp(-d2 / (r * r * 3.8 + hAbove * 0.22)) * exp(-hAbove * 1.45);
+    contactAO *= (1.0 - 0.34 * sh);
+  }
+  contactAO = clamp(contactAO, 0.24, 1.0);
+
+  // Also soft shadow beneath draped cloth curtain corridor
+  vec2 cAxis = normalize(vec2(3.10, 3.00));
+  vec2 relC = vPos.xz - vec2(0.10, -0.05);
+  float alongC = dot(relC, cAxis);
+  float perpC = abs(relC.x * (-cAxis.y) + relC.y * cAxis.x);
+  if (abs(alongC) < 2.15 && uCoupled > 0.5) {
+    contactAO *= (1.0 - 0.30 * exp(-perpC * perpC * 2.8));
+  }
+
+  vec3 V = normalize(uCamPos - vPos);
+  vec3 L = normalize(uSunDir);
+  vec3 H = normalize(L + V);
+  float NdotL = max(dot(N, L), 0.0);
+  float rough = mix(0.84, 0.20, wetness * (1.0 - mossMask * 0.6));
+  float specPow = mix(10.0, 96.0, 1.0 - rough);
+  float fres = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+  float spec = pow(max(dot(N, H), 0.0), specPow) * (specPow + 8.0) / 25.13 * mix(0.12, 0.85, wetness);
+
+  vec3 col = albedo * (uSunCol * NdotL * contactAO + uSkyCol * (0.45 + 0.55 * N.y) * contactAO);
+  col += uSunCol * spec * fres * contactAO;
+
+  // Warm amber lantern / firefly lure local point light
+  vec3 toLant = uLanternPos - vPos;
+  float ld = length(toLant);
+  vec3 lDir = toLant / max(ld, 0.001);
+  float att = 1.0 / (1.0 + 0.35 * ld + 0.22 * ld * ld);
+  float lNdotL = max(dot(N, lDir), 0.0);
+  vec3 lH = normalize(lDir + V);
+  float lSpec = pow(max(dot(N, lH), 0.0), specPow * 0.8) * fres * mix(0.2, 0.95, wetness);
+  col += (albedo * lNdotL + lSpec * 0.6) * uLanternCol * att * contactAO;
+
+  // Glowing lure halo on forest soil
+  float lureD = length(vPos.xz - uLurePos.xz);
+  col += vec3(1.15, 0.62, 0.18) * exp(-lureD * lureD * 6.5) * 0.45;
+
+  // Ground-Projected Cyan LiDAR Sensor Fan (inspired by @KarimBeyrouti)
+  if (uLidarOn > 0.5) {
+    vec2 rel = vPos.xz - uHeadPos.xz;
+    float r = length(rel);
+    vec2 fwd = vec2(cos(uHeadYaw), sin(uHeadYaw));
+    vec2 right = vec2(-fwd.y, fwd.x);
+    float cosA = dot(rel / max(r, 1e-4), fwd);
+    float ang = atan(dot(rel, right), dot(rel, fwd));
+    float maxRange = 3.65;
+    float inCone = smoothstep(0.32, 0.42, cosA) * smoothstep(maxRange, maxRange - 0.45, r) * smoothstep(0.12, 0.28, r);
+    // Radial rings + sweeping angular spokes
+    float rings = smoothstep(0.92, 0.99, abs(sin(r * 7.8 - uTime * 3.8)));
+    float rays = smoothstep(0.95, 0.995, abs(sin(ang * 16.0)));
+    float sweep = exp(-pow(abs(sin(ang * 1.6 - uTime * 2.4)), 2.0) * 18.0);
+    float fanFill = 0.14 + 0.42 * rings + 0.35 * rays + 0.55 * sweep;
+    vec3 lidarCol = mix(vec3(0.12, 0.85, 1.0), vec3(0.45, 1.0, 0.95), sweep);
+    col += lidarCol * inCone * fanFill * (uHeroMode > 0.5 ? 0.95 : 0.65);
+
+    // Direct target lock-on laser line to lure
+    vec2 toT = uLurePos.xz - uHeadPos.xz;
+    float tLen = length(toT);
+    if (tLen > 0.25) {
+      vec2 tDir = toT / tLen;
+      float proj = clamp(dot(rel, tDir), 0.0, tLen);
+      float perp = length(rel - tDir * proj);
+      float beam = exp(-perp * perp * 650.0) * smoothstep(0.15, 0.3, proj);
+      col += vec3(0.30, 0.96, 1.0) * beam * 0.85;
+    }
+  }
+
+  // Distance forest mist & seamless horizon dissolve
+  float camDist = length(uCamPos - vPos);
+  float fog = 1.0 - exp(-max(camDist - 4.2, 0.0) * (uHeroMode > 0.5 ? 0.24 : 0.17));
+  vec3 fogCol = uHeroMode > 0.5 ? vec3(0.008, 0.014, 0.026) : vec3(0.022, 0.036, 0.044);
+  col = mix(col, fogCol, clamp(fog, 0.0, 0.96));
+
+  float edgeFade = smoothstep(6.2, 12.2, length(vPos.xz));
+  col = mix(col, fogCol, edgeFade);
+
+  fragColor = vec4(agxTonemap(col, uHeroMode), 1.0);
+}
+`;
+
+// --- Program 2: Instanced Oriented Ellipsoids/Capsules (Centipede Body, Legs, Antennae, Pebbles, Stakes, Lure) ---
+const instObjVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+// Per-instance 4x4 matrix + color/material (matType in w)
+layout(location=2) in vec4 aM0;
+layout(location=3) in vec4 aM1;
+layout(location=4) in vec4 aM2;
+layout(location=5) in vec4 aM3;
+layout(location=6) in vec4 aColor;   // rgb albedo, a = roughness
+layout(location=7) in vec4 aExtra;   // x = matId (0=chitin,1=leg,2=pebble,3=wood,4=lure), y = moss/stripe, z = glow
+uniform mat4 uVP;
+out vec3 vPos;
+out vec3 vNorm;
+out vec3 vLocalPos;
+out vec4 vColor;
+out vec4 vExtra;
+void main() {
+  mat4 M = mat4(aM0, aM1, aM2, aM3);
+  vec4 wp = M * vec4(aPos, 1.0);
+  mat3 nm = transpose(inverse(mat3(M)));
+  vPos = wp.xyz;
+  vNorm = normalize(nm * aNorm);
+  vLocalPos = aPos;
+  vColor = aColor;
+  vExtra = aExtra;
+  gl_Position = uVP * wp;
+}
+`;
+
+const instObjFS = COMMON_GLSL + `
+in vec3 vPos;
+in vec3 vNorm;
+in vec3 vLocalPos;
+in vec4 vColor;
+in vec4 vExtra;
+uniform vec3 uCamPos;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSkyCol;
+uniform vec3 uLanternPos;
+uniform vec3 uLanternCol;
+uniform float uHeroMode;
+out vec4 fragColor;
+
+void main() {
+  int matId = int(vExtra.x + 0.5);
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(uCamPos - vPos);
+  vec3 albedo = vColor.rgb;
+  float rough = vColor.a;
+
+  if (matId == 0) {
+    // Chitinous dorsal tergite: deep espresso-mahogany armor plate + amber-ochre margins + glossy iridescence
+    float stripe = smoothstep(0.16, 0.54, abs(vLocalPos.z));
+    albedo = mix(albedo * 0.22, albedo * 1.15, stripe);
+    float band = smoothstep(0.55, 0.92, abs(vLocalPos.x));
+    albedo = mix(albedo, vec3(0.32, 0.15, 0.045), band * 0.55);
+    rough = mix(0.14, 0.26, stripe);
+  } else if (matId == 1) {
+    // Banded Scutigera arthropod legs (alternating dark obsidian-brown & warm amber rings)
+    float bands = 0.5 + 0.5 * sin(vLocalPos.y * 16.0);
+    albedo = mix(albedo * 0.28, albedo * 1.18, smoothstep(0.35, 0.72, bands));
+  } else if (matId == 2) {
+    // Wet river basalt/slate pebble with micro-pitting, dark damp sheen & emerald moss cap
+    float grain = fbm(vPos.xz * 8.5 + vPos.y * 5.0);
+    float micro = vnoise(vPos.xz * 34.0 + vPos.y * 22.0);
+    N = normalize(N + vec3(micro - 0.5, 0.0, grain - 0.5) * 0.18);
+    albedo = mix(albedo * 0.42, albedo * 0.86, grain * 0.75 + micro * 0.25);
+    float moss = smoothstep(0.50, 0.82, N.y) * smoothstep(0.36, 0.72, grain) * vExtra.y;
+    albedo = mix(albedo, vec3(0.04, 0.13, 0.03), moss * 0.88);
+    rough = mix(0.16, 0.76, moss);
+  } else if (matId == 3) {
+    // Weathered dark cedar forest stake
+    float bark = fbm(vec2(atan(vLocalPos.z, vLocalPos.x) * 3.0, vLocalPos.y * 8.0));
+    albedo = mix(vec3(0.06, 0.04, 0.025), vec3(0.14, 0.095, 0.058), bark);
+    rough = 0.84;
+  } else if (matId == 4) {
+    // Glowing firefly lure
+    float rim = pow(1.0 - max(dot(N, V), 0.0), 2.0);
+    vec3 glowCol = mix(vec3(2.6, 1.35, 0.30), vec3(4.2, 2.8, 0.95), rim);
+    fragColor = vec4(agxTonemap(glowCol, uHeroMode), 1.0);
+    return;
+  }
+
+  vec3 L = normalize(uSunDir);
+  vec3 H = normalize(L + V);
+  float NdotL = max(dot(N, L), 0.0);
+  float specPow = mix(12.0, 140.0, 1.0 - rough);
+  float fres = 0.05 + 0.95 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+  float spec = pow(max(dot(N, H), 0.0), specPow) * (specPow + 8.0) / 25.13;
+
+  // Chitin amber rim/iridescence
+  vec3 rimTint = (matId == 0 || matId == 1) ? vec3(0.95, 0.62, 0.28) : vec3(0.55, 0.78, 0.95);
+  float rimPow = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+  vec3 col = albedo * (uSunCol * NdotL + uSkyCol * (0.42 + 0.58 * max(N.y, 0.0)));
+  col += uSunCol * spec * fres * (matId == 0 ? 1.25 : 0.75);
+  col += rimTint * rimPow * (uHeroMode > 0.5 ? 0.42 : 0.20) * (matId <= 1 ? 1.2 : 0.5);
+
+  // Warm amber lantern fill light
+  vec3 toL = uLanternPos - vPos;
+  float ld = length(toL);
+  vec3 lDir = toL / max(ld, 0.001);
+  float att = 1.0 / (1.0 + 0.30 * ld + 0.18 * ld * ld);
+  vec3 lH = normalize(lDir + V);
+  float lSpec = pow(max(dot(N, lH), 0.0), specPow * 0.85) * fres;
+  col += (albedo * max(dot(N, lDir), 0.0) + lSpec * 0.85) * uLanternCol * att;
+
+  // Subtle cyan under-glow on centipede head/legs when LiDAR is active
+  if (matId <= 1 && vExtra.z > 0.5) {
+    col += vec3(0.10, 0.78, 0.95) * rimPow * 0.28;
+  }
+
+  float camDist = length(uCamPos - vPos);
+  float fog = 1.0 - exp(-max(camDist - 4.2, 0.0) * (uHeroMode > 0.5 ? 0.24 : 0.17));
+  vec3 fogCol = uHeroMode > 0.5 ? vec3(0.008, 0.014, 0.026) : vec3(0.022, 0.036, 0.044);
+  col = mix(col, fogCol, clamp(fog, 0.0, 0.96));
+
+  fragColor = vec4(agxTonemap(col, uHeroMode), 1.0);
+}
+`;
+
+// --- Program 3: 1,800 Hardware-Instanced Physically Bending Grass Blades ---
+const grassVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 aBlade;    // x = [-1..1] half-width, y = [0..1] t along blade
+layout(location=1) in vec4 aBase;     // xyz = root pos, w = height
+layout(location=2) in vec4 aBendMeta; // x = yaw, y = width, z = bendX, w = bendZ
+uniform mat4 uVP;
+out vec3 vPos;
+out vec3 vNorm;
+out float vT;
+out float vBendMag;
+void main() {
+  float t = aBlade.y;
+  float taper = (1.0 - t * 0.86) * aBendMeta.y;
+  float h = aBase.w;
+  float yaw = aBendMeta.x;
+  vec2 side = vec2(cos(yaw), sin(yaw));
+  vec2 bend = aBendMeta.zw;
+  float bMag = length(bend);
+  // Natural quadratic arch + physical deflection away from centipede
+  float curve = t * t;
+  vec2 naturalDroop = vec2(-side.y, side.x) * (0.14 * h * curve);
+  vec2 physDisp = bend * (h * 0.88 * curve);
+  float vertSquash = sqrt(max(0.28, 1.0 - 0.58 * bMag * bMag * curve));
+
+  vec3 pos = aBase.xyz;
+  pos.x += side.x * aBlade.x * taper + naturalDroop.x + physDisp.x;
+  pos.z += side.y * aBlade.x * taper + naturalDroop.y + physDisp.y;
+  pos.y += h * t * vertSquash;
+
+  vec3 tangent = normalize(vec3(
+    (naturalDroop.x + physDisp.x) * 2.0,
+    h * vertSquash,
+    (naturalDroop.y + physDisp.y) * 2.0
+  ));
+  vec3 bitangent = vec3(side.x, 0.0, side.y);
+  vNorm = normalize(cross(bitangent, tangent));
+  vPos = pos;
+  vT = t;
+  vBendMag = bMag;
+  gl_Position = uVP * vec4(pos, 1.0);
+}
+`;
+
+const grassFS = COMMON_GLSL + `
+in vec3 vPos;
+in vec3 vNorm;
+in float vT;
+in float vBendMag;
+uniform vec3 uCamPos;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSkyCol;
+uniform vec3 uLanternPos;
+uniform vec3 uLanternCol;
+uniform vec3 uHeadPos;
+uniform float uLidarOn;
+uniform float uHeroMode;
+out vec4 fragColor;
+
+void main() {
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(uCamPos - vPos);
+  if (dot(N, V) < 0.0) N = -N;
+
+  // Forest sedge / fern blade gradient: dark damp root -> vibrant olive-emerald tip
+  float varN = hash21(floor(vPos.xz * 12.0));
+  vec3 rootCol = vec3(0.035, 0.075, 0.025);
+  vec3 tipCol  = mix(vec3(0.14, 0.30, 0.08), vec3(0.24, 0.36, 0.11), varN);
+  vec3 albedo = mix(rootCol, tipCol, pow(vT, 0.85));
+
+  vec3 L = normalize(uSunDir);
+  float NdotL = max(dot(N, L), 0.0);
+  // Translucent backlit chlorophyll SSS!
+  float sss = pow(clamp(dot(V, -L), 0.0, 1.0), 3.0) * (0.35 + 0.65 * vT);
+  float rootAO = mix(0.32, 1.0, vT);
+
+  vec3 col = albedo * (uSunCol * (NdotL * 0.85 + 0.15) + uSkyCol * 0.55) * rootAO;
+  col += vec3(0.22, 0.42, 0.10) * uSunCol * sss * 0.65;
+
+  // Specular dewy glint on bent blades
+  vec3 H = normalize(L + V);
+  float spec = pow(max(dot(N, H), 0.0), 36.0) * 0.28 * vT;
+  col += uSunCol * spec;
+
+  // Lantern warm glow
+  vec3 toL = uLanternPos - vPos;
+  float ld = length(toL);
+  float att = 1.0 / (1.0 + 0.32 * ld + 0.20 * ld * ld);
+  col += (albedo * 0.9 + vec3(0.20, 0.32, 0.06) * vT) * uLanternCol * att * 0.65;
+
+  // Subtle cyan LiDAR graze on blades near centipede head
+  if (uLidarOn > 0.5) {
+    float hd = length(vPos.xz - uHeadPos.xz);
+    float li = exp(-hd * hd * 0.45) * (0.25 + 0.75 * vBendMag);
+    col += vec3(0.14, 0.82, 0.96) * li * 0.24 * vT;
+  }
+
+  float camDist = length(uCamPos - vPos);
+  float fog = 1.0 - exp(-max(camDist - 4.2, 0.0) * (uHeroMode > 0.5 ? 0.24 : 0.17));
+  vec3 fogCol = uHeroMode > 0.5 ? vec3(0.008, 0.014, 0.026) : vec3(0.022, 0.036, 0.044);
+  col = mix(col, fogCol, clamp(fog, 0.0, 0.96));
+
+  fragColor = vec4(agxTonemap(col, uHeroMode), 1.0);
+}
+`;
+
+// --- Program 4: Live XPBD Woven Draped Linen Cloth Curtain (with Backlit SSS) ---
+const clothVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec2 aUV;
+uniform mat4 uVP;
+out vec3 vPos;
+out vec3 vNorm;
+out vec2 vUV;
+void main() {
+  vPos = aPos;
+  vNorm = aNorm;
+  vUV = aUV;
+  gl_Position = uVP * vec4(aPos, 1.0);
+}
+`;
+
+const clothFS = COMMON_GLSL + `
+in vec3 vPos;
+in vec3 vNorm;
+in vec2 vUV;
+uniform vec3 uCamPos;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSkyCol;
+uniform vec3 uLanternPos;
+uniform vec3 uLanternCol;
+uniform float uHeroMode;
+out vec4 fragColor;
+
+void main() {
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(uCamPos - vPos);
+  if (dot(N, V) < 0.0) N = -N;
+
+  // Woven unbleached linen thread texture + deep fold crease contrast + damp hem stain
+  float warp = 0.5 + 0.5 * sin(vUV.x * 280.0);
+  float weft = 0.5 + 0.5 * sin(vUV.y * 210.0);
+  float weave = mix(0.80, 1.10, 0.5 * (warp + weft));
+  float borderStripe = smoothstep(0.82, 0.84, vUV.y) * smoothstep(0.91, 0.89, vUV.y);
+  float dampHem = smoothstep(0.74, 1.0, vUV.y);
+
+  // Emphasize physical 3D XPBD cloth folds via normal deviation from flat curtain plane
+  vec3 flatN = normalize(vec3(-0.70, 0.0, 0.71));
+  float foldCurv = 1.0 - abs(dot(N, flatN));
+  float foldShade = mix(1.0, 0.58, clamp(foldCurv * 1.4, 0.0, 0.85));
+
+  vec3 linen = vec3(0.48, 0.41, 0.31) * weave * foldShade;
+  linen = mix(linen, vec3(0.14, 0.25, 0.23), borderStripe * 0.65);
+  linen = mix(linen, linen * 0.42, dampHem * 0.72);
+
+  vec3 L = normalize(uSunDir);
+  float NdotL = max(dot(N, L), 0.0);
+  float sheen = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.42;
+  float backlit = pow(clamp(dot(V, -L), 0.0, 1.0), 2.2) * 0.62 + 0.22 * max(dot(-N, L), 0.0);
+
+  vec3 col = linen * (uSunCol * NdotL + uSkyCol * (0.42 + 0.35 * N.y));
+  col += linen * uSunCol * backlit;
+  col += vec3(0.82, 0.74, 0.60) * sheen * (uSunCol * 0.45 + uSkyCol * 0.55);
+
+  // Warm lantern glow shining THROUGH the woven cloth folds!
+  vec3 toL = uLanternPos - vPos;
+  float ld = length(toL);
+  vec3 lDir = toL / max(ld, 0.001);
+  float att = 1.0 / (1.0 + 0.24 * ld + 0.14 * ld * ld);
+  float lDiff = max(dot(N, lDir), 0.0) * 0.72 + max(dot(-N, lDir), 0.0) * 0.62;
+  col += linen * uLanternCol * lDiff * att;
+
+  float camDist = length(uCamPos - vPos);
+  float fog = 1.0 - exp(-max(camDist - 4.2, 0.0) * (uHeroMode > 0.5 ? 0.24 : 0.17));
+  vec3 fogCol = uHeroMode > 0.5 ? vec3(0.008, 0.014, 0.026) : vec3(0.022, 0.036, 0.044);
+  col = mix(col, fogCol, clamp(fog, 0.0, 0.96));
+
+  // Translucent gauze/linen alpha so centipede's glossy spine stays readable behind billowing folds
+  float alpha = mix(0.62, 0.88, clamp(foldCurv * 1.6 + sheen * 0.9 + dampHem * 0.28, 0.0, 1.0));
+  fragColor = vec4(agxTonemap(col, uHeroMode), alpha);
+}
+`;
+
+const progTerrain = createProgram(terrainVS, terrainFS);
+const progInstObj = createProgram(instObjVS, instObjFS);
+const progGrass   = createProgram(grassVS, grassFS);
+const progCloth   = createProgram(clothVS, clothFS);
+
+// ============================================================================
+// 7. Geometry Builders (Terrain Grid, Unit Sphere, Unit Cylinder, Grass Blade, Cloth)
+// ============================================================================
+function buildTerrainMesh() {
+  const N = 128;
+  const verts = new Float32Array((N + 1) * (N + 1) * 6);
+  const idx = new Uint32Array(N * N * 6);
+  let vi = 0;
+  for (let r = 0; r <= N; r++) {
+    const z = mix(-WORLD_HALF, WORLD_HALF, r / N);
+    for (let c = 0; c <= N; c++) {
+      const x = mix(-WORLD_HALF, WORLD_HALF, c / N);
+      const y = baseSoilHeight(x, z);
+      const e = 0.04;
+      const hx = baseSoilHeight(x + e, z) - baseSoilHeight(x - e, z);
+      const hz = baseSoilHeight(x, z + e) - baseSoilHeight(x, z - e);
+      const nl = Math.hypot(-hx, 2*e, -hz) || 1;
+      verts[vi++] = x; verts[vi++] = y; verts[vi++] = z;
+      verts[vi++] = -hx/nl; verts[vi++] = 2*e/nl; verts[vi++] = -hz/nl;
+    }
+  }
+  let ii = 0;
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const a = r * (N + 1) + c, b = a + 1, d = a + (N + 1), e = d + 1;
+      idx[ii++] = a; idx[ii++] = d; idx[ii++] = b;
+      idx[ii++] = b; idx[ii++] = d; idx[ii++] = e;
+    }
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length };
+}
+
+function buildSphereMesh(lat = 12, lon = 18) {
+  const verts = [], idx = [];
+  for (let y = 0; y <= lat; y++) {
+    const v = y / lat, phi = v * Math.PI;
+    for (let x = 0; x <= lon; x++) {
+      const u = x / lon, th = u * Math.PI * 2;
+      const nx = Math.sin(phi) * Math.cos(th);
+      const ny = Math.cos(phi);
+      const nz = Math.sin(phi) * Math.sin(th);
+      verts.push(nx, ny, nz, nx, ny, nz);
+    }
+  }
+  for (let y = 0; y < lat; y++) {
+    for (let x = 0; x < lon; x++) {
+      const a = y * (lon + 1) + x, b = a + 1, c = a + lon + 1, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  return createInstancedMesh(new Float32Array(verts), new Uint16Array(idx), 512);
+}
+
+function buildCylinderMesh(seg = 10) {
+  // Tapered capsule-like limb aligned along +Y from y=0 to y=1
+  const verts = [], idx = [];
+  const rings = 5;
+  for (let r = 0; r <= rings; r++) {
+    const t = r / rings;
+    const rad = r === 0 ? 0.55 : (r === rings ? 0.30 : mix(1.0, 0.58, t));
+    for (let s = 0; s <= seg; s++) {
+      const a = (s / seg) * Math.PI * 2;
+      const cx = Math.cos(a), cz = Math.sin(a);
+      verts.push(cx * rad, t, cz * rad, cx, 0.15, cz);
+    }
+  }
+  for (let r = 0; r < rings; r++) {
+    for (let s = 0; s < seg; s++) {
+      const a = r * (seg + 1) + s, b = a + 1, c = a + seg + 1, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  return createInstancedMesh(new Float32Array(verts), new Uint16Array(idx), 512);
+}
+
+function createInstancedMesh(verts, idx, maxInst) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+
+  const instBuf = gl.createBuffer();
+  const stride = 24 * 4; // 16 mat4 + 4 color + 4 extra = 24 floats
+  gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, maxInst * stride, gl.DYNAMIC_DRAW);
+  for (let k = 0; k < 6; k++) {
+    gl.enableVertexAttribArray(2 + k);
+    gl.vertexAttribPointer(2 + k, 4, gl.FLOAT, false, stride, k * 16);
+    gl.vertexAttribDivisor(2 + k, 1);
+  }
+  gl.bindVertexArray(null);
+  return { vao, idxCount: idx.length, instBuf, data: new Float32Array(maxInst * 24), count: 0, maxInst };
+}
+
+function buildGrassMesh() {
+  // 5-segment ribbon blade (12 vertices triangle strip -> expanded to 30 triangle vertices)
+  const segs = 5;
+  const v = [];
+  for (let i = 0; i < segs; i++) {
+    const t0 = i / segs, t1 = (i + 1) / segs;
+    v.push(-1, t0,  1, t0,  -1, t1,   1, t0,  1, t1,  -1, t1);
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+
+  const instBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, NUM_GRASS * 8 * 4, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribDivisor(1, 1);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, 16); gl.vertexAttribDivisor(2, 1);
+  gl.bindVertexArray(null);
+  return { vao, vertCount: v.length / 2, instBuf };
+}
+
+function buildClothMesh() {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const posBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, clothPos, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+  const normBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, clothNorm, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+  const uvBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, clothUV, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(clothIndices), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, posBuf, normBuf, idxCount: clothIndices.length };
+}
+
+const meshTerrain = buildTerrainMesh();
+const meshSphere  = buildSphereMesh(12, 18);
+const meshCyl     = buildCylinderMesh(8);
+const meshGrass   = buildGrassMesh();
+const meshCloth   = buildClothMesh();
+
+// Instance packing helpers
+function pushEllipsoid(mesh, x, y, z, yaw, pitch, roll, sx, sy, sz, col, extra) {
+  if (mesh.count >= mesh.maxInst) return;
+  const o = mesh.count * 24;
+  const d = mesh.data;
+  const cy = Math.cos(yaw), syw = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const cr = Math.cos(roll), sr = Math.sin(roll);
+  // Forward X, Up Y, Right Z basis
+  const fx = cy * cp, fy = sp, fz = syw * cp;
+  const rx = -syw, ry = 0.0, rz = cy;
+  const ux = fy * rz - fz * ry, uy = fz * rx - fx * rz, uz = fx * ry - fy * rx;
+  // Apply subtle roll around forward
+  const rx2 = rx * cr + ux * sr, ry2 = ry * cr + uy * sr, rz2 = rz * cr + uz * sr;
+  const ux2 = ux * cr - rx * sr, uy2 = uy * cr - ry * sr, uz2 = uz * cr - rz * sr;
+
+  d[o+0]=fx*sx;  d[o+1]=fy*sx;  d[o+2]=fz*sx;  d[o+3]=0;
+  d[o+4]=ux2*sy; d[o+5]=uy2*sy; d[o+6]=uz2*sy; d[o+7]=0;
+  d[o+8]=rx2*sz; d[o+9]=ry2*sz; d[o+10]=rz2*sz; d[o+11]=0;
+  d[o+12]=x;     d[o+13]=y;     d[o+14]=z;     d[o+15]=1;
+  d[o+16]=col[0]; d[o+17]=col[1]; d[o+18]=col[2]; d[o+19]=col[3];
+  d[o+20]=extra[0]; d[o+21]=extra[1]; d[o+22]=extra[2]; d[o+23]=extra[3];
+  mesh.count++;
+}
+
+function pushBone(mesh, p0, p1, radius, col, extra) {
+  if (mesh.count >= mesh.maxInst) return;
+  const dx = p1[0]-p0[0], dy = p1[1]-p0[1], dz = p1[2]-p0[2];
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 1e-5) return;
+  const uy = dy / len, ux = dx / len, uz = dz / len;
+  // Orthogonal frame around bone +Y axis
+  let ax = Math.abs(uy) < 0.9 ? 0.0 : 1.0;
+  let ay = Math.abs(uy) < 0.9 ? 1.0 : 0.0;
+  let az = 0.0;
+  let xx = ay * uz - az * uy, xy = az * ux - ax * uz, xz = ax * uy - ay * ux;
+  const xl = Math.hypot(xx, xy, xz) || 1;
+  xx /= xl; xy /= xl; xz /= xl;
+  const zx = uy * xz - uz * xy, zy = uz * xx - ux * xz, zz = ux * xy - uy * xx;
+
+  const o = mesh.count * 24;
+  const d = mesh.data;
+  d[o+0]=xx*radius; d[o+1]=xy*radius; d[o+2]=xz*radius; d[o+3]=0;
+  d[o+4]=dx;        d[o+5]=dy;        d[o+6]=dz;        d[o+7]=0;
+  d[o+8]=zx*radius; d[o+9]=zy*radius; d[o+10]=zz*radius; d[o+11]=0;
+  d[o+12]=p0[0];    d[o+13]=p0[1];    d[o+14]=p0[2];    d[o+15]=1;
+  d[o+16]=col[0]; d[o+17]=col[1]; d[o+18]=col[2]; d[o+19]=col[3];
+  d[o+20]=extra[0]; d[o+21]=extra[1]; d[o+22]=extra[2]; d[o+23]=extra[3];
+  mesh.count++;
+}
+
+// ============================================================================
+// 8. Camera, Interactive Controls & Mode Settings
+// ============================================================================
+const cam = { yaw: -1.24, pitch: 0.42, dist: 4.55, target: [0.05, 0.36, -0.05] };
+let showLidar = true;
+let showCloth = true;
+
+const MODE_DESCS = [
+  "Mode A (Uncoupled Rigid): Straight stiff prop, NO FABRIK IK (legs float/clip), static uncoupled grass & frozen cloth board.",
+  "Mode B (FABRIK 36-Leg IK): Terrain-conforming spine + 3-joint FABRIK ground-contact legs + Cyan LiDAR fan (no grass/cloth coupling).",
+  "Mode C (Full Living ↔ Object): FABRIK 36-Leg IK + 1,800 Physically Bending Grass Blades + Live XPBD Reactive Cloth Curtain + LiDAR.",
+  "Mode D (Night-Forest Hero): Dramatic amber lantern rim-light + cyan LiDAR scan + full XPBD/grass coupling + AgX Punchy."
+];
+
+function applyMode(m) {
+  MODE = m;
+  showLidar = (MODE >= 1);
+  showCloth = (MODE === 0 || MODE >= 2);
+  document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.mode, 10) === MODE));
+  document.getElementById("modeDesc").textContent = MODE_DESCS[MODE];
+  document.getElementById("btnLidar").classList.toggle("on", showLidar);
+  document.getElementById("btnCloth").classList.toggle("on", showCloth);
+}
+
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => applyMode(parseInt(btn.dataset.mode, 10)));
+});
+document.getElementById("btnLidar").addEventListener("click", () => {
+  showLidar = !showLidar;
+  document.getElementById("btnLidar").classList.toggle("on", showLidar);
+});
+document.getElementById("btnCloth").addEventListener("click", () => {
+  showCloth = !showCloth;
+  document.getElementById("btnCloth").classList.toggle("on", showCloth);
+});
+document.getElementById("btnAuto").addEventListener("click", () => {
+  lure.auto = !lure.auto;
+  document.getElementById("btnAuto").classList.toggle("on", lure.auto);
+});
+window.addEventListener("keydown", e => {
+  if (e.key >= "1" && e.key <= "4") applyMode(parseInt(e.key, 10) - 1);
+});
+
+let dragging = false, lastMX = 0, lastMY = 0;
+let lastInvVP = mat4Identity();
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("mousedown", e => {
+  if (e.button === 2 || e.shiftKey) { dragging = true; lastMX = e.clientX; lastMY = e.clientY; }
+});
+window.addEventListener("mouseup", () => { dragging = false; });
+canvas.addEventListener("wheel", e => {
+  cam.dist = clamp(cam.dist + e.deltaY * 0.003, 2.4, 9.5);
+}, { passive: true });
+
+canvas.addEventListener("mousemove", e => {
+  if (dragging) {
+    cam.yaw += (e.clientX - lastMX) * 0.006;
+    cam.pitch = clamp(cam.pitch + (e.clientY - lastMY) * 0.005, 0.16, 1.25);
+    lastMX = e.clientX; lastMY = e.clientY;
+    return;
+  }
+  if (!SHOW_HUD) return;
+  // Unproject pointer ray onto y ≈ 0.15 forest floor plane to lure the hunting centipede!
+  const rect = canvas.getBoundingClientRect();
+  const ndcX = ((e.clientX - rect.left) / rect.width) * 2.0 - 1.0;
+  const ndcY = 1.0 - ((e.clientY - rect.top) / rect.height) * 2.0;
+  const inv = lastInvVP;
+  function unproj(z) {
+    const x = inv[0]*ndcX + inv[4]*ndcY + inv[8]*z + inv[12];
+    const y = inv[1]*ndcX + inv[5]*ndcY + inv[9]*z + inv[13];
+    const w = inv[3]*ndcX + inv[7]*ndcY + inv[11]*z + inv[15];
+    return [x/w, y/w, (inv[2]*ndcX + inv[6]*ndcY + inv[10]*z + inv[14])/w];
+  }
+  const p0 = unproj(-1.0), p1 = unproj(1.0);
+  const dy = p1[1] - p0[1];
+  if (Math.abs(dy) > 1e-4) {
+    const t = (0.15 - p0[1]) / dy;
+    if (t > 0) {
+      const wx = clamp(p0[0] + (p1[0] - p0[0]) * t, -5.2, 5.2);
+      const wz = clamp(p0[2] + (p1[2] - p0[2]) * t, -4.6, 4.6);
+      lure.x = wx; lure.z = wz; lure.y = terrainHeightWithPebbles(wx, wz) + 0.22;
+      lure.active = true; lure.auto = false;
+      document.getElementById("btnAuto").classList.remove("on");
+    }
+  }
+});
+
+// ============================================================================
+// 9. Simulation Initialization & Deterministic Hero Pose Warmup
+// ============================================================================
+initCentipede();
+applyMode(MODE);
+document.getElementById("btnAuto").classList.add("on");
+
+// Run 152 fixed sub-steps so the centipede is caught mid-dart pushing right through the XPBD cloth curtain & parting grass!
+const WARMUP_STEPS = 152;
+for (let step = 0; step < WARMUP_STEPS; step++) {
+  const dt = 1.0 / 60.0;
+  simTime += dt;
+  updateCentipede(dt, MODE === 0);
+  updateGrass(dt, MODE >= 2);
+  updateClothXPBD(dt, MODE >= 2);
+}
+
+// ============================================================================
+// 10. Frame Renderer
+// ============================================================================
+const segPosUniform = new Float32Array(18 * 4);
+let lastTime = performance.now();
+let fpsSmooth = 60.0;
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.floor(window.innerWidth * dpr);
+  const h = Math.floor(window.innerHeight * dpr);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w; canvas.height = h;
+  }
+}
+
+function render(now) {
+  resize();
+  const rawDt = (now - lastTime) * 0.001;
+  lastTime = now;
+  const dt = SHOW_HUD ? clamp(rawDt, 0.004, 0.033) : (1.0 / 60.0);
+  if (rawDt > 0.001) fpsSmooth = mix(fpsSmooth, 1.0 / rawDt, 0.08);
+
+  if (SHOW_HUD) {
+    simTime += dt;
+    updateCentipede(dt, MODE === 0);
+    updateGrass(dt, MODE >= 2);
+    updateClothXPBD(dt, MODE >= 2);
+  }
+
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  const isHero = (MODE === 3) ? 1.0 : 0.0;
+  const isCoupled = (MODE >= 2) ? 1.0 : 0.0;
+  const lidarFlag = showLidar ? 1.0 : 0.0;
+
+  if (isHero > 0.5) gl.clearColor(0.016, 0.026, 0.046, 1.0);
+  else gl.clearColor(0.042, 0.066, 0.078, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+
+  // Camera framing: oblique 3/4 macro perspective so BOTH the full S-curved centipede + 36 FABRIK legs
+  // AND the billowing XPBD cloth lifting over its back read cleanly in depth!
+  const camYaw = SHOW_HUD ? cam.yaw : -1.24;
+  const camPitch = SHOW_HUD ? cam.pitch : 0.42;
+  const camDist = SHOW_HUD ? cam.dist : 4.45;
+  const tgt = [
+    mix(cam.target[0], spine[5].x * 0.42, 0.65),
+    0.42,
+    mix(cam.target[2], spine[5].z * 0.42, 0.65)
+  ];
+  const eye = [
+    tgt[0] + Math.cos(camPitch) * Math.cos(camYaw) * camDist,
+    tgt[1] + Math.sin(camPitch) * camDist,
+    tgt[2] + Math.cos(camPitch) * Math.sin(camYaw) * camDist
+  ];
+  const aspect = canvas.width / Math.max(1, canvas.height);
+  const proj = mat4Perspective(40 * Math.PI / 180, aspect, 0.1, 45.0);
+  const view = mat4LookAt(eye, tgt, [0, 1, 0]);
+  const vp = mat4Mul(proj, view);
+  lastInvVP = mat4Invert(vp);
+
+  // Lighting preset: Rich Dappled Forest Floor (Modes A-C) vs Night-Forest Amber Rim Hero (Mode D)
+  const sunDir = isHero > 0.5 ? [-0.55, 0.58, -0.60] : [0.55, 0.72, 0.42];
+  const sunCol = isHero > 0.5 ? [0.55, 0.82, 1.45]   : [2.85, 2.48, 1.98];
+  const skyCol = isHero > 0.5 ? [0.10, 0.18, 0.34]   : [0.42, 0.58, 0.76];
+  const lanternPos = [lure.x, lure.y + 0.52, lure.z];
+  const lanternCol = isHero > 0.5 ? [6.4, 3.15, 1.05] : [2.45, 1.35, 0.52];
+
+  for (let i = 0; i < NUM_SEGS; i++) {
+    segPosUniform[i*4+0] = spine[i].x;
+    segPosUniform[i*4+1] = spine[i].y;
+    segPosUniform[i*4+2] = spine[i].z;
+    segPosUniform[i*4+3] = SEG_RADII[i];
+  }
+
+  // --- Pass 1: Wet Forest Floor Terrain + Contact Shadows + Cyan LiDAR Fan ---
+  gl.useProgram(progTerrain);
+  gl.uniformMatrix4fv(gl.getUniformLocation(progTerrain, "uVP"), false, vp);
+  gl.uniform3fv(gl.getUniformLocation(progTerrain, "uCamPos"), eye);
+  gl.uniform3fv(gl.getUniformLocation(progTerrain, "uSunDir"), sunDir);
+  gl.uniform3fv(gl.getUniformLocation(progTerrain, "uSunCol"), sunCol);
+  gl.uniform3fv(gl.getUniformLocation(progTerrain, "uSkyCol"), skyCol);
+  gl.uniform3fv(gl.getUniformLocation(progTerrain, "uLanternPos"), lanternPos);
+  gl.uniform3fv(gl.getUniformLocation(progTerrain, "uLanternCol"), lanternCol);
+  gl.uniform3f(gl.getUniformLocation(progTerrain, "uHeadPos"), spine[0].x, spine[0].y, spine[0].z);
+  gl.uniform1f(gl.getUniformLocation(progTerrain, "uHeadYaw"), spine[0].yaw);
+  gl.uniform3f(gl.getUniformLocation(progTerrain, "uLurePos"), lure.x, lure.y, lure.z);
+  gl.uniform1f(gl.getUniformLocation(progTerrain, "uTime"), simTime);
+  gl.uniform1f(gl.getUniformLocation(progTerrain, "uLidarOn"), lidarFlag);
+  gl.uniform1f(gl.getUniformLocation(progTerrain, "uHeroMode"), isHero);
+  gl.uniform1f(gl.getUniformLocation(progTerrain, "uCoupled"), isCoupled);
+  gl.uniform4fv(gl.getUniformLocation(progTerrain, "uSegPos"), segPosUniform);
+  gl.bindVertexArray(meshTerrain.vao);
+  gl.drawElements(gl.TRIANGLES, meshTerrain.count, gl.UNSIGNED_INT, 0);
+
+  // --- Pass 2: Pack Instanced Ellipsoids & Limbs (Pebbles + Centipede + Stakes + Lure) ---
+  meshSphere.count = 0;
+  meshCyl.count = 0;
+
+  // Wet river pebbles
+  for (let i = 0; i < PEBBLES.length; i++) {
+    const p = PEBBLES[i];
+    const tone = 0.14 + (i % 5) * 0.025;
+    pushEllipsoid(meshSphere, p.x, p.y, p.z, p.yaw, 0, 0, p.rx, p.ry, p.rz,
+      [tone * 0.95, tone * 0.98, tone * 1.06, 0.28], [2, p.moss, 0, 0]);
+  }
+
+  // Centipede 18 articulated chitinous segments + compound eyes
+  for (let i = 0; i < NUM_SEGS; i++) {
+    const s = spine[i];
+    const r = SEG_RADII[i];
+    const col = i === 0 ? [0.58, 0.28, 0.11, 0.18] : [0.52, 0.25, 0.10, 0.20];
+    pushEllipsoid(meshSphere, s.x, s.y, s.z, s.yaw, s.pitch, s.roll,
+      r * 1.38, r * 0.62, r * 1.15, col, [0, 0, lidarFlag, 0]);
+  }
+  // Compound eyes on head
+  const hd = spine[0];
+  for (let side = -1; side <= 1; side += 2) {
+    const ex = hd.x + Math.cos(hd.yaw) * 0.12 - Math.sin(hd.yaw) * side * 0.095;
+    const ez = hd.z + Math.sin(hd.yaw) * 0.12 + Math.cos(hd.yaw) * side * 0.095;
+    pushEllipsoid(meshSphere, ex, hd.y + 0.045, ez, hd.yaw, 0, 0, 0.036, 0.032, 0.036,
+      [0.08, 0.05, 0.03, 0.08], [4, 0, 1, 0]);
+  }
+  // Glowing firefly hunting lure
+  pushEllipsoid(meshSphere, lure.x, lure.y + 0.05 * Math.sin(simTime * 5.0), lure.z, 0, 0, 0,
+    0.075, 0.075, 0.075, [1.0, 0.72, 0.25, 0.1], [4, 0, 1, 0]);
+
+  // Centipede 36 × 3-joint FABRIK legs (108 tapered chitin bone cylinders)
+  for (let li = 0; li < legs.length; li++) {
+    const j = legs[li].joints;
+    const sc = legs[li].scale;
+    pushBone(meshCyl, j[0], j[1], 0.025 * sc, [0.46, 0.24, 0.11, 0.24], [1, 0, lidarFlag, 0]);
+    pushBone(meshCyl, j[1], j[2], 0.019 * sc, [0.54, 0.30, 0.13, 0.24], [1, 0, lidarFlag, 0]);
+    pushBone(meshCyl, j[2], j[3], 0.013 * sc, [0.38, 0.20, 0.09, 0.28], [1, 0, lidarFlag, 0]);
+  }
+  // 2 multi-joint twitching sensory antennae
+  for (let a = 0; a < 2; a++) {
+    const ant = antennae[a];
+    for (let j = 0; j < ant.length - 1; j++) {
+      const rad = mix(0.015, 0.005, j / (ant.length - 1));
+      pushBone(meshCyl, ant[j], ant[j+1], rad, [0.64, 0.38, 0.18, 0.22], [1, 0, lidarFlag, 0]);
+    }
+  }
+  // Wooden stakes & crossbar supporting the draped XPBD cloth curtain
+  if (showCloth) {
+    const ya = baseSoilHeight(STAKE_A[0], STAKE_A[2]);
+    const yb = baseSoilHeight(STAKE_B[0], STAKE_B[2]);
+    pushBone(meshCyl, [STAKE_A[0], ya - 0.1, STAKE_A[2]], [STAKE_A[0], CLOTH_TOP_Y + 0.14, STAKE_A[2]], 0.055, [0.22, 0.15, 0.09, 0.84], [3, 0, 0, 0]);
+    pushBone(meshCyl, [STAKE_B[0], yb - 0.1, STAKE_B[2]], [STAKE_B[0], CLOTH_TOP_Y + 0.14, STAKE_B[2]], 0.055, [0.22, 0.15, 0.09, 0.84], [3, 0, 0, 0]);
+    pushBone(meshCyl, [STAKE_A[0], CLOTH_TOP_Y + 0.01, STAKE_A[2]], [STAKE_B[0], CLOTH_TOP_Y + 0.01, STAKE_B[2]], 0.024, [0.28, 0.20, 0.12, 0.80], [3, 0, 0, 0]);
+  }
+
+  gl.useProgram(progInstObj);
+  gl.uniformMatrix4fv(gl.getUniformLocation(progInstObj, "uVP"), false, vp);
+  gl.uniform3fv(gl.getUniformLocation(progInstObj, "uCamPos"), eye);
+  gl.uniform3fv(gl.getUniformLocation(progInstObj, "uSunDir"), sunDir);
+  gl.uniform3fv(gl.getUniformLocation(progInstObj, "uSunCol"), sunCol);
+  gl.uniform3fv(gl.getUniformLocation(progInstObj, "uSkyCol"), skyCol);
+  gl.uniform3fv(gl.getUniformLocation(progInstObj, "uLanternPos"), lanternPos);
+  gl.uniform3fv(gl.getUniformLocation(progInstObj, "uLanternCol"), lanternCol);
+  gl.uniform1f(gl.getUniformLocation(progInstObj, "uHeroMode"), isHero);
+
+  // Draw spheres/ellipsoids
+  gl.bindVertexArray(meshSphere.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, meshSphere.instBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, meshSphere.data.subarray(0, meshSphere.count * 24));
+  gl.drawElementsInstanced(gl.TRIANGLES, meshSphere.idxCount, gl.UNSIGNED_SHORT, 0, meshSphere.count);
+
+  // Draw tapered cylinders/bones
+  gl.bindVertexArray(meshCyl.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, meshCyl.instBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, meshCyl.data.subarray(0, meshCyl.count * 24));
+  gl.drawElementsInstanced(gl.TRIANGLES, meshCyl.idxCount, gl.UNSIGNED_SHORT, 0, meshCyl.count);
+
+  // --- Pass 3: 1,800 Hardware-Instanced Physically Bending Forest Grass Blades ---
+  gl.useProgram(progGrass);
+  gl.uniformMatrix4fv(gl.getUniformLocation(progGrass, "uVP"), false, vp);
+  gl.uniform3fv(gl.getUniformLocation(progGrass, "uCamPos"), eye);
+  gl.uniform3fv(gl.getUniformLocation(progGrass, "uSunDir"), sunDir);
+  gl.uniform3fv(gl.getUniformLocation(progGrass, "uSunCol"), sunCol);
+  gl.uniform3fv(gl.getUniformLocation(progGrass, "uSkyCol"), skyCol);
+  gl.uniform3fv(gl.getUniformLocation(progGrass, "uLanternPos"), lanternPos);
+  gl.uniform3fv(gl.getUniformLocation(progGrass, "uLanternCol"), lanternCol);
+  gl.uniform3f(gl.getUniformLocation(progGrass, "uHeadPos"), spine[0].x, spine[0].y, spine[0].z);
+  gl.uniform1f(gl.getUniformLocation(progGrass, "uLidarOn"), lidarFlag);
+  gl.uniform1f(gl.getUniformLocation(progGrass, "uHeroMode"), isHero);
+  gl.bindVertexArray(meshGrass.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, meshGrass.instBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, grassInstData);
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, meshGrass.vertCount, NUM_GRASS);
+
+  // --- Pass 4: Live XPBD Draped Reactive Linen Cloth Curtain (Translucent Backlit SSS) ---
+  if (showCloth) {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(progCloth);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progCloth, "uVP"), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(progCloth, "uCamPos"), eye);
+    gl.uniform3fv(gl.getUniformLocation(progCloth, "uSunDir"), sunDir);
+    gl.uniform3fv(gl.getUniformLocation(progCloth, "uSunCol"), sunCol);
+    gl.uniform3fv(gl.getUniformLocation(progCloth, "uSkyCol"), skyCol);
+    gl.uniform3fv(gl.getUniformLocation(progCloth, "uLanternPos"), lanternPos);
+    gl.uniform3fv(gl.getUniformLocation(progCloth, "uLanternCol"), lanternCol);
+    gl.uniform1f(gl.getUniformLocation(progCloth, "uHeroMode"), isHero);
+
+    gl.bindVertexArray(meshCloth.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, meshCloth.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, clothPos);
+    gl.bindBuffer(gl.ARRAY_BUFFER, meshCloth.normBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, clothNorm);
+    gl.drawElements(gl.TRIANGLES, meshCloth.idxCount, gl.UNSIGNED_SHORT, 0);
+    gl.disable(gl.BLEND);
+  }
+
+  // Update telemetry HUD
+  if (SHOW_HUD) {
+    document.getElementById("fpsBadge").textContent = Math.round(fpsSmooth) + " FPS";
+    document.getElementById("valSpeed").textContent = speedCms.toFixed(1) + " cm/s";
+    document.getElementById("valState").textContent = huntState;
+    document.getElementById("valGrass").textContent = bentGrassCount + " / " + NUM_GRASS;
+    document.getElementById("valCloth").textContent = clothPeakDispCm.toFixed(1) + " cm";
+  }
+
+  // Expose telemetry on window for automated QA verification
+  window.__study40Telemetry = {
+    mode: MODE,
+    speedCms: Number(speedCms.toFixed(2)),
+    huntState,
+    bentGrassCount,
+    totalGrass: NUM_GRASS,
+    clothPeakDispCm: Number(clothPeakDispCm.toFixed(2)),
+    legsCount: legs.length,
+    segmentsCount: NUM_SEGS
+  };
+
+  requestAnimationFrame(render);
+}
+
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

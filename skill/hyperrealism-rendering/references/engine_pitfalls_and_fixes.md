@@ -205,3 +205,36 @@ scenes `#31–#33`). Check the matching engine section before writing code.
   micro-facet glints (`Yan 2014`) with `mod` coordinate wrapping, rolling `RGBA16F` toroidal deformation
   FBOs (`Barré-Brisebois 2014`) for persistent tracks/berms, and 1:1 shared snow/fog equations across
   terrain and instanced props (`spruce.frag.glsl`) so assets never look pasted onto the world.
+
+## 9. Coupled Physics, Differentiable 2DGS, Creature IK/XPBD & Community Field Rules (`#38–#40` + X Audit)
+
+- **MLS-MPM / PhysGaussian `E / rho` CFL explosion (`#38`):** Setting `p_mass = p_vol * 1.0` (`rho = 1`)
+  with `E = 1.6e4` produces sound speed `c_s = 126.5 m/s`, exceeding explicit CFL by `>12x` at `dt = 4.5e-4`
+  and driving `F_p` to `NaN` on frame 1. Calibrate `E / rho` to `dt` (`E_jelly ~ 105`, `E_snow ~ 420`,
+  `dt = 2e-4`, `CFL < 0.30`), use SVD Fixed-Corotated stress `P = 2*mu*(F-R) + lam*(J-1)*J*F^{-T}` with
+  clamped `S in [0.36, 2.5]`, and avoid raw `log(J)` which crashes whenever `det(F) <= 0`.
+- **Differentiable 2DGS sky-pixel normal leakage (`#39`):** Normalizing GT or depth-derived normals via
+  `F.normalize(n + 1e-6)` gives unit norm `1.0` on empty `(0,0,0)` sky pixels, corrupting both normal-consistency
+  loss `L_n` and validation masks. Always compute foreground masks (`alpha > 0.70` and smooth depth gradient
+  `|dz| < 0.22`) BEFORE adding epsilon and normalizing so silhouette jumps and sky pixels never rotate surfels.
+- **AgX double-gamma washout in custom WebGL2 shaders (`#40`):** Troy Sobotka's / Benjamin Wrensch's
+  `agxDefaultContrastApprox` already outputs display-referred sRGB `[0..1]`. Applying an extra
+  `pow(val, vec3(1.0 / 2.2))` lifts dark forest humus (`0.08`) to `0.32` chalky pastel. Apply punchy
+  contrast directly to AgX output with zero secondary gamma pass.
+- **X Community Blender 5.x & Three.js WebGPU/TSL Field Rules (2026 Audit):**
+  - *Never pre-blur transmission FBOs:* Sample the background buffer sharp for glass/liquid refraction,
+    apply RGB IOR dispersion, and reserve blur strictly for post-frame high-threshold (`0.9`) bloom so
+    caustic edges remain sharp.
+  - *Asymmetric resolution budgeting:* Keep main beauty/surface shaders at native resolution (no TAAU
+    smearing on micro-waves or glints), offloading Fast GTAO (`0.5x` desktop / `0.25x` mobile) and bloom
+    to reduced-resolution buffers.
+  - *Blender 5.3 DLSS 4.5 Ray Reconstruction vs OIDN:* Use Ray Reconstruction for interactive camera and
+    lighting blocking only (initial-sample lock-in and shader-edit lag distort roughness), and verify final
+    micro-roughness with OIDN or multi-sample accumulation.
+  - *Dual-interface analytic refraction & Kubelka–Munk pigments:* For layered optics (human eye, gem, thin ice),
+    replace parallax hacks with true two-interface refraction, spectral Kubelka–Munk pigment layers, and
+    progressive thin-lens DoF accumulation when the camera pauses.
+  - *Cycles SVM loop cap:* High-step shader raymarching hits Cycles `shader is too big`; move deep loops
+    to Blender 5.0 Eevee `Repeat` nodes or custom WebGL2/WebGPU `for`-loop fragment shaders.
+  - *Hybrid GI & shadow maps:* Pair sub-1ms coarse VXGI cone tracing with environment-map fallback on
+    voxel ray misses, and use TSL alpha-modulated shadow maps for semi-transparent smoke or foliage.

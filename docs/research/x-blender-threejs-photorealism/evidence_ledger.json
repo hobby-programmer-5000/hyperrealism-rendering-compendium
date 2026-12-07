@@ -1,0 +1,216 @@
+{
+  "topic": "X Community Photorealism Field Study: Blender & Three.js Workflows, Shaders, Open-Source Repos, and Adoption Blueprint",
+  "compiled_utc": "2026-12-07T15:05:00Z",
+  "sources": [
+    {
+      "id": "src-1",
+      "url": "https://x.com/DemNikoArt/status/2125360412237705448",
+      "title": "DemNikoArt — Industrial Hangar Real-Time Cycles Lookdev with Blender 5.3 & DLSS 4.5 Ray Reconstruction",
+      "authority_tier": 1,
+      "data_period": "2026-11",
+      "published_date": "2026-11-25",
+      "retrieved_utc": "2026-12-07T15:03:46Z",
+      "excerpt": "Blender 5.3 Cycles viewport denoising using DLSS 4.5 Ray Reconstruction on an RTX 5080 (OpenImageDenoise still used for final render). Author and @Papheoo replies note Ray Reconstruction locks in the initial sample look without progressive sample refinement, does not fully reflect live shader edits in real time, and leaves brief ghosting when hiding objects."
+    },
+    {
+      "id": "src-2",
+      "url": "https://x.com/jay4291/status/2128792149697187947",
+      "title": "J429 (@jay4291) — 100% Procedural Destruction Controller in Blender Cycles & Geometry Nodes",
+      "authority_tier": 1,
+      "data_period": "2026-12",
+      "published_date": "2026-12-04",
+      "retrieved_utc": "2026-12-07T15:03:46Z",
+      "excerpt": "Hard-surface architectural destruction study built 100% procedurally in Blender Cycles with Geometry Nodes spherical/bounding-wireframe destruction controller, pairing undamaged facades with exposed interior masonry, rubble piles, and low-altitude overcast mist."
+    },
+    {
+      "id": "src-3",
+      "url": "https://x.com/Nkondo_funtech/status/2127939196350501022",
+      "title": "Naoyuki Kondou (@Nkondo_funtech) — Shibuya Scramble Crossing: Blender Cycles Path Tracing vs UE5 Lumen",
+      "authority_tier": 1,
+      "data_period": "2026-12",
+      "published_date": "2026-12-02",
+      "retrieved_utc": "2026-12-07T15:03:46Z",
+      "excerpt": "Split-screen night urban render comparing Blender Cycles Path Tracing vs UE5 Lumen at 1920x1080: Blender Cycles = 12.5 hours total vs UE5 = 14 minutes total (~53.6x faster). Ported Blender scene to UE5 and instructed Claude to match Cycles lookdev across wet asphalt speculars and emissive billboards."
+    },
+    {
+      "id": "src-4",
+      "url": "https://x.com/hayashimon1/status/2122658200038322327",
+      "title": "Hayashimon (@hayashimon1) — Weathered Train Station Walkthrough via Blender MCP & Fable 5.2",
+      "authority_tier": 1,
+      "data_period": "2026-11",
+      "published_date": "2026-11-17",
+      "retrieved_utc": "2026-12-07T15:03:46Z",
+      "excerpt": "15-second walkthrough along a weathered train station platform using Blender MCP and Fable 5.2 without manual GUI edits, ported to UE 5.8 on MacBook Air M5: Cycles ~100 sec/frame (HD) vs UE 5.8 ~21 sec/frame (4K-equivalent)."
+    },
+    {
+      "id": "src-5",
+      "url": "https://x.com/chetaslua/status/2110050110784798950",
+      "title": "Chetaslua (@chetaslua) — Pagoda & Lotus Pond via Gemini 4 Argon + Blender MCP Multi-Agent Critique Loop",
+      "authority_tier": 1,
+      "data_period": "2026-10",
+      "published_date": "2026-10-14",
+      "retrieved_utc": "2026-12-07T15:03:46Z",
+      "excerpt": "Photorealistic traditional pagoda, red-lacquered wooden bridge, lotus pond, and stone lantern built by Gemini 4 Argon driving Blender MCP in multi-agent visual critique loops from a single reference image; community replies flag residual foliage leaf artifacts and railing clipping."
+    },
+    {
+      "id": "src-6",
+      "url": "https://x.com/ThomasKoleTA/status/1987625882974912724",
+      "title": "Thomas Kole (@ThomasKoleTA) — Tenochtitlan 3D Digital Twin (.blend for Cycles/EEVEE + Three.js Viewer)",
+      "authority_tier": 1,
+      "data_period": "2025-11",
+      "published_date": "2025-11-10",
+      "retrieved_utc": "2026-12-07T15:03:46Z",
+      "excerpt": "Large-scale historical aerial digital twin of Tenochtitlan released as full .blend with pre-configured Cycles and EEVEE lighting/materials plus an interactive Three.js web viewer at retratodetenochtitlan.mx."
+    },
+    {
+      "id": "src-7",
+      "url": "https://retratodetenochtitlan.mx",
+      "title": "Retrato de Tenochtitlan — Official 3D Digital Twin & .blend Release Portal",
+      "authority_tier": 1,
+      "data_period": "2025-11",
+      "published_date": "2025-11-10",
+      "retrieved_utc": "2026-12-07T15:03:46Z",
+      "excerpt": "Official project site linked in Thomas Kole's X release thread hosting the Cycles/EEVEE .blend files and interactive Three.js viewer for the Tenochtitlan reconstruction."
+    },
+    {
+      "id": "src-8",
+      "url": "https://x.com/specoolar/status/1976772832635007117",
+      "title": "Shahzod Boyhonov (@specoolar) — Real-Time Raymarched Black Hole Shader on Single Sphere via Blender 5.0 Repeat Node",
+      "authority_tier": 1,
+      "data_period": "2025-10",
+      "published_date": "2025-10-11",
+      "retrieved_utc": "2026-12-07T15:03:46Z",
+      "excerpt": "Real-time Interstellar-style black hole rendered in Blender 5.0 Eevee on a single sphere mesh using the new Shader Editor Repeat node for dynamic raymarching loops; author notes Cycles hits 'shader is too big' at high step counts."
+    },
+    {
+      "id": "src-9",
+      "url": "https://x.com/ai_funss/status/2118621969327198445",
+      "title": "AI Fun (@ai_funss) — Speeding Train Platform with Pure Procedural Blender Shader Nodes & Optical Lens Flare",
+      "authority_tier": 1,
+      "data_period": "2026-11",
+      "published_date": "2026-11-06",
+      "retrieved_utc": "2026-12-07T15:03:46Z",
+      "excerpt": "Multi-tool Blender pipeline: 95% modeled via Claude Opus 5.5 + 5% Tripo, materials built almost entirely with procedural Blender shader nodes, fine signage textures via ChatGPT, paired with directional motion blur and rainbow optical lens flare."
+    },
+    {
+      "id": "src-10",
+      "url": "https://x.com/dangreenheck/status/2129825849964663271",
+      "title": "Dan Greenheck (@dangreenheck) — Three.js Water Pro v4 (60+ FPS Breaking Shoreline Waves)",
+      "authority_tier": 1,
+      "data_period": "2026-12",
+      "published_date": "2026-12-07",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "60+ FPS photorealistic shoreline water in Three.js featuring breaking waves, wet-sand reflections, obstacle wave deformation around pier posts, and leading-edge spray particles. Author confirms zero upsampling/TAAU on primary beauty pass—only bloom/post-FX run at lower resolution across 6 hardware tiers."
+    },
+    {
+      "id": "src-11",
+      "url": "https://threejsroadmap.com",
+      "title": "Three.js Roadmap — Dan Greenheck's Water Pro v4 & WebGL/WebGPU Shader Hub",
+      "authority_tier": 1,
+      "data_period": "2026-12",
+      "published_date": "2026-12-07",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "Official newsletter and release portal linked by Dan Greenheck for Three.js Water Pro v4 shoreline physics and rendering optimization."
+    },
+    {
+      "id": "src-12",
+      "url": "https://x.com/__rockbiter/status/2114728296034226583",
+      "title": "Gianluca Lomarco (@__rockbiter) — Zero-Asset Procedural Spectral Human Eye (4,455 LOC GLSL, 161 Commits)",
+      "authority_tier": 1,
+      "data_period": "2026-10",
+      "published_date": "2026-10-26",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "Zero textures, zero 3D meshes, zero photos: 161 commits, 4,455 lines of GLSL, ~400 anatomically measured parameters in Three.js + Claude Opus 5.5. Implements true dual-surface corneal refraction (no parallax hack), 3D raymarched iris shaded via Kubelka-Munk spectral pigment layers, and progressive thin-lens DoF accumulation on pause."
+    },
+    {
+      "id": "src-13",
+      "url": "https://random-eyes.vercel.app",
+      "title": "Random Eyes — Interactive Procedural Spectral Human Eye Live Demo",
+      "authority_tier": 1,
+      "data_period": "2026-10",
+      "published_date": "2026-10-26",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "Live WebGL/Three.js deployment of Gianluca Lomarco's 4,455-LOC custom GLSL human eye with Kubelka-Munk pigment shading, live hippus/saccades, and Spacebar thin-lens macro DoF accumulation."
+    },
+    {
+      "id": "src-14",
+      "url": "https://x.com/marco_fugaro/status/2126324127304716422",
+      "title": "Marco Fugaro (@marco_fugaro) — Three.js Advanced Techniques (WebGPU/TSL GTAO, Area Light Shadows, Motion Blur)",
+      "authority_tier": 1,
+      "data_period": "2026-11",
+      "published_date": "2026-11-27",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "Modular WebGPU/TSL showcase covering Fast GTAO (half-resolution default, 0.25x on mobile), Area Light Shadows, Fast Bloom, Artifact-Free Motion Blur, and Environment Precomputed Lighting."
+    },
+    {
+      "id": "src-15",
+      "url": "https://github.com/marcofugaro/three-advanced-techniques",
+      "title": "marcofugaro/three-advanced-techniques — Open-Source WebGPU/TSL Rendering Techniques Repository",
+      "authority_tier": 1,
+      "data_period": "2026-11",
+      "published_date": "2026-11-27",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "Official open-source GitHub repository shared in Marco Fugaro's X thread reply containing composable TSL shader nodes for half/quarter-res Fast GTAO, area light shadows, fast bloom, and velocity-aware motion blur."
+    },
+    {
+      "id": "src-16",
+      "url": "https://three-advanced-techniques.com",
+      "title": "Three.js Advanced Techniques — Live Interactive WebGPU/TSL Demo Site",
+      "authority_tier": 1,
+      "data_period": "2026-11",
+      "published_date": "2026-11-27",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "Live interactive showcase companion to marcofugaro/three-advanced-techniques demonstrating real-time WebGPU/TSL post-processing and lighting modules."
+    },
+    {
+      "id": "src-17",
+      "url": "https://x.com/benhouston3d/status/2128598629200109583",
+      "title": "Ben Houston (@benhouston3d) — Sub-1ms Continue-Mode VXGI in Three.js with Env-Map Miss Fallback",
+      "authority_tier": 1,
+      "data_period": "2026-12",
+      "published_date": "2026-12-04",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "Real-time dynamic Global Illumination in Three.js via continue-mode Voxel Cone Tracing (VXGI) running under 1ms per frame, seamlessly falling back to prefiltered environment-map sampling on voxel ray misses."
+    },
+    {
+      "id": "src-18",
+      "url": "https://x.com/sea3dformat/status/2065939376891105361",
+      "title": "Sunag (@sea3dformat) — WebGPU TSL Point-Light Color Node & Smoke-Transparent Shadow Maps (<1,000 LOC)",
+      "authority_tier": 1,
+      "data_period": "2026-06",
+      "published_date": "2026-06-14",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "WebGPU TSL volumetric campfire scene in under 1,000 lines of code using a dynamic pointLight color node for fire flicker and alpha/smoke-density modulated shadow maps without full volumetric raymarching."
+    },
+    {
+      "id": "src-19",
+      "url": "https://x.com/jehad_uddin_/status/2126728221492453810",
+      "title": "Jehad Uddin (@jehad_uddin_) — Crisp Procedural Liquid Refraction (No Transmission Pre-Blur + High-Threshold Bloom)",
+      "authority_tier": 1,
+      "data_period": "2026-11",
+      "published_date": "2026-11-29",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "100% procedural refractive liquid-glass blobs in Three.js: author confirms never pre-blurring the transmission FBO before refraction lookup ('blurring first would have killed the caustics'); only post-frame UnrealBloom at threshold 0.9 + RGB IOR dispersion are applied."
+    },
+    {
+      "id": "src-20",
+      "url": "https://x.com/chetanankola/status/2111727572648444039",
+      "title": "Chetan Ankola (@chetanankola) — Atmospheric Arctic Waters (Sky-to-Ocean Horizon Mist-Band Coupling)",
+      "authority_tier": 1,
+      "data_period": "2026-10",
+      "published_date": "2026-10-18",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "Moody photorealistic arctic ocean scene in Three.js pairing dark storm clouds, crisp moonlight wave specular paths, and horizon atmospheric mist-band coupling that eliminates hard ocean/sky seams."
+    },
+    {
+      "id": "src-21",
+      "url": "https://x.com/tomkrcha/status/2096082580554777041",
+      "title": "Tom Krcha (@tomkrcha) — Zero-Asset Parametric Procedural Locomotives & Composable Hierarchy in Three.js",
+      "authority_tier": 1,
+      "data_period": "2026-09",
+      "published_date": "2026-09-05",
+      "retrieved_utc": "2026-12-07T15:01:46Z",
+      "excerpt": "Dimension- and profile-driven procedural TypeScript/Three.js locomotives with synchronized rod kinematics and exploded-view hierarchy ('not one polygon blob, but rather a system of objects'), achieving zero GLTF overhead."
+    }
+  ]
+}

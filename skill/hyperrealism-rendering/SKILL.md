@@ -125,9 +125,10 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
   for D3D11 FXC, WebGL/Three.js/WebGPU porting (`#21–#30`), Blender 4.2 Cycles OptiX, Taichi 1.7 CUDA,
   PyTorch CUDA, Mitsuba 3, and Windows PowerShell 5.1.
 - [references/twenty_study_recipe_catalog.md](./references/twenty_study_recipe_catalog.md):
-  Compact lookup of all 37 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
+  Compact lookup of all 40 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
   + `#31–#35` ecosystems, still life, and far-field anti-collapse worlds + `#36–#37` PyTorch CUDA
-  2DGS/Mip-Splatting and real-time 60 FPS WebGL2 GPU-eroded Alpine world).
+  2DGS/Mip-Splatting and 7-layer custom GLSL Alpine world + `#38–#40` PhysGaussian MLS-MPM+3DGS,
+  differentiable 2DGS training, and interactive WebGL2 FABRIK creature + XPBD cloth coupling).
 
 ## Common Mistakes
 
@@ -159,3 +160,9 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
    (never periodic `sin(h)` zebra strata), ecologically masked multi-whorl instanced conifers, and
    `4x` far-field crop verification (or `2DGS` + `Mip-Splatting` / `Hierarchical 3DGS` for neural
    splat worlds).
+9. **Double-applying sRGB gamma (`pow(x, 1/2.2)`) after AgX contrast curves or pre-blurring transmission FBOs.**
+   Standard AgX default-contrast approximations already output display-referred sRGB `[0..1]`; a second
+   gamma pass washes dark wet soils and shadows into chalky pastel (`#40`). For glass/liquid refraction,
+   sample the transmission FBO crisp (never pre-blur, which erases caustics), apply RGB IOR dispersion,
+   and run only high-threshold (`~0.9`) post-frame bloom; keep primary beauty shading at native resolution
+   while running Fast GTAO (`0.5x`/`0.25x`) and bloom at reduced resolution.

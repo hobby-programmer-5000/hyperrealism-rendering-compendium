@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X 실사 렌더링 필드 스터디: Blender &amp; Three.js 워크플로·셰이더·오픈소스 채택 청사진</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #334155;
+      --border: #cbd5e1;
+      --accent: #0c4a6e;
+      --accent-soft: #f0f9ff;
+      --accent-2: #064e3b;
+      --accent-2-soft: #ecfdf5;
+      --warn: #7c2d12;
+      --warn-soft: #fff7ed;
+      --chart-bar-a: #0c4a6e;
+      --chart-bar-b: #064e3b;
+      --chart-bar-c: #5b21b6;
+      --chart-grid: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0a0f18;
+        --surface: #111827;
+        --surface-alt: #182234;
+        --text: #f1f5f9;
+        --text-muted: #cbd5e1;
+        --border: #334155;
+        --accent: #93e2ff;
+        --accent-soft: #0c2a42;
+        --accent-2: #86efac;
+        --accent-2-soft: #082f26;
+        --warn: #fed7aa;
+        --warn-soft: #3a1c0a;
+        --chart-bar-a: #93e2ff;
+        --chart-bar-b: #86efac;
+        --chart-bar-c: #d8b4fe;
+        --chart-grid: #94a3b8;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      line-height: 1.72;
+      font-size: 16px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 28px 30px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 28px;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .lead {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .kpi-value {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+    nav.toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 22px;
+      margin-bottom: 24px;
+    }
+    nav.toc h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      border: none;
+      padding: 0;
+    }
+    nav.toc ul {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 18px;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      font-size: 21px;
+      color: var(--text);
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 17px;
+      color: var(--accent);
+    }
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .cite {
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 0 2px;
+    }
+    .callout {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      color: var(--text);
+    }
+    .callout-warn {
+      background: var(--warn-soft);
+      border-left: 4px solid var(--warn);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      color: var(--text);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+    }
+    tr.total-row td {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-2-soft);
+      color: var(--accent-2);
+    }
+    .tag-alt {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    figure {
+      margin: 18px 0;
+      padding: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    figcaption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+    ol.sources {
+      margin: 0;
+      padding-left: 24px;
+      font-size: 14px;
+    }
+    ol.sources li {
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+    @media (max-width: 720px) {
+      .kpi-grid, nav.toc ul { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="eyebrow">Verified Research HTML Loop · Live X Field Audit (2025-10 ~ 2026-12)</div>
+      <h1>X 실사 렌더링 필드 스터디: Blender &amp; Three.js 워크플로·셰이더·오픈소스 채택 청사진</h1>
+      <p class="lead">
+        X(Twitter)의 <code>blender</code> 및 <code>threejs</code> 상위 실사 게시물 16건과 원문 답글·깃허브·라이브 데모 21개 1차 출처를 직접 열람해, 공개 유형(프롬프트·GitHub·워크플로·비주얼 전용)별 실전 렌더링 기법과 우리 40-Study 파이프라인에 즉시 이식할 6대 핵심 규칙을 도출했습니다.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-label">검증된 X 스레드</span>
+          <span class="kpi-value">16건</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">원문 1차 출처 합계</span>
+          <span class="kpi-value">21개</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">오픈소스·라이브 링크</span>
+          <span class="kpi-value">5건</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">즉시 이식 핵심 기법</span>
+          <span class="kpi-value">6대 규칙</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="목차">
+      <h2>목차</h2>
+      <ul>
+        <li><a href="#sec-summary">1. 핵심 요약 및 공개 유형 분류</a></li>
+        <li><a href="#sec-blender">2. X 'blender' 실사 8선 심층 해부</a></li>
+        <li><a href="#sec-threejs">3. X 'threejs' 실사 8선 심층 해부</a></li>
+        <li><a href="#sec-adoption">4. 우리 파이프라인 6대 즉시 채택 매트릭스</a></li>
+        <li><a href="#sec-limits">5. 한계 및 미확인 항목 (Limitations)</a></li>
+        <li><a href="#sources">6. 검증된 1차 출처 목록 (21건)</a></li>
+      </ul>
+    </nav>
+
+    <section id="sec-summary">
+      <h2>1. 핵심 요약 및 공개 유형 분류</h2>
+      <div class="callout">
+        <strong>핵심 발견:</strong> X의 최상위 실사 작품 16건을 답글까지 전수 조사한 결과, <strong>단발성 원샷 프롬프트로 실사에 도달한 사례는 0건</strong>이었습니다. AI를 쓴 최상위 작품도 <strong>161회 커밋·4,455줄 GLSL·약 400개 해부학 실측 파라미터</strong><a class="cite" href="#src-12">[12]</a>나 <strong>Blender MCP 다중 에이전트 시각 비평 루프</strong><a class="cite" href="#src-5">[5]</a>, <strong>Cycles 패스트레이싱 기준점 대비 실시간 엔진(UE5/Three.js) 룩데브 동기화</strong><a class="cite" href="#src-3">[3]</a><a class="cite" href="#src-4">[4]</a>를 거쳤습니다.
+      </div>
+      <p>
+        실사 게시물은 답글에 남기는 정보 형태에 따라 4개 유형으로 뚜렷하게 갈립니다. 아래 표는 2025년 10월부터 2026년 12월 사이 게시된 16개 스레드(Blender 8건, Three.js 8건)의 정확한 분포입니다.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>답글·스레드 공개 유형</th>
+            <th class="num">Blender (건)</th>
+            <th class="num">Three.js (건)</th>
+            <th class="num">합계 (건)</th>
+            <th>대표 사례 및 핵심 학습 가치</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>오픈소스 GitHub / <code>.blend</code> / 라이브 데모</td>
+            <td class="num">1</td>
+            <td class="num">3</td>
+            <td class="num">4</td>
+            <td>Marco Fugaro TSL 저장소<a class="cite" href="#src-15">[15]</a>, <code>random-eyes</code><a class="cite" href="#src-13">[13]</a>, Jehad 액체 굴절<a class="cite" href="#src-19">[19]</a>, Tenochtitlan <code>.blend</code><a class="cite" href="#src-6">[6]</a></td>
+          </tr>
+          <tr>
+            <td>AI 에이전트 / MCP / 반복 프롬프트 워크플로</td>
+            <td class="num">4</td>
+            <td class="num">1</td>
+            <td class="num">5</td>
+            <td>Cycles→UE5 lookdev<a class="cite" href="#src-3">[3]</a>, Blender MCP<a class="cite" href="#src-4">[4]</a><a class="cite" href="#src-5">[5]</a>, 절차적 셰이더 노드<a class="cite" href="#src-9">[9]</a>, Zero-Asset 기차<a class="cite" href="#src-21">[21]</a></td>
+          </tr>
+          <tr>
+            <td>답글 내 핵심 셰이더·렌더 파이프라인 해설</td>
+            <td class="num">3</td>
+            <td class="num">3</td>
+            <td class="num">6</td>
+            <td>DLSS 4.5 RR vs OIDN<a class="cite" href="#src-1">[1]</a>, Repeat 노드<a class="cite" href="#src-8">[8]</a>, GeoNodes 파괴<a class="cite" href="#src-2">[2]</a>, Water Pro v4<a class="cite" href="#src-10">[10]</a>, VXGI<a class="cite" href="#src-17">[17]</a>, TSL 연기 그림자<a class="cite" href="#src-18">[18]</a></td>
+          </tr>
+          <tr>
+            <td>비주얼 쇼케이스 / 상용 키트 연계</td>
+            <td class="num">0</td>
+            <td class="num">1</td>
+            <td class="num">1</td>
+            <td>북극해 수평선 안개·파도 스페큘러 결합<a class="cite" href="#src-20">[20]</a></td>
+          </tr>
+          <tr class="total-row">
+            <td>합계</td>
+            <td class="num">8</td>
+            <td class="num">8</td>
+            <td class="num">16</td>
+            <td>전체 16개 X 스레드 + 공식 외부 포털·저장소 5건 = 총 21개 1차 출처</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <figure>
+        <svg viewBox="0 0 840 270" role="img" aria-label="X Blender 및 Three.js 실사 게시물 16건의 공개 유형 분포 막대 차트">
+          <title>X 실사 게시물 16건 공개 유형별 분포 (Blender vs Three.js)</title>
+          <rect x="0" y="0" width="840" height="270" fill="none" />
+          <text x="16" y="26" font-size="15" font-weight="700" fill="var(--text)">X 실사 게시물 공개 유형 분포 (n = 16: Blender 8건 · Three.js 8건)</text>
+          <rect x="550" y="14" width="14" height="14" rx="2" fill="var(--chart-bar-a)" />
+          <text x="570" y="26" font-size="13" fill="var(--text)">Blender (8)</text>
+          <rect x="675" y="14" width="14" height="14" rx="2" fill="var(--chart-bar-b)" />
+          <text x="695" y="26" font-size="13" fill="var(--text)">Three.js (8)</text>
+
+          <line x1="250" y1="48" x2="250" y2="232" stroke="var(--chart-grid)" stroke-width="1.5" />
+          <line x1="360" y1="48" x2="360" y2="232" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,4" />
+          <line x1="470" y1="48" x2="470" y2="232" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,4" />
+          <line x1="580" y1="48" x2="580" y2="232" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,4" />
+          <line x1="690" y1="48" x2="690" y2="232" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,4" />
+
+          <text x="240" y="76" font-size="13" text-anchor="end" fill="var(--text)">GitHub / .blend / 데모</text>
+          <rect x="250" y="56" width="110" height="16" rx="3" fill="var(--chart-bar-a)" />
+          <text x="368" y="69" font-size="12" font-weight="700" fill="var(--text)">1</text>
+          <rect x="250" y="74" width="330" height="16" rx="3" fill="var(--chart-bar-b)" />
+          <text x="588" y="87" font-size="12" font-weight="700" fill="var(--text)">3 (합계 4)</text>
+
+          <text x="240" y="122" font-size="13" text-anchor="end" fill="var(--text)">AI·MCP 반복 워크플로</text>
+          <rect x="250" y="102" width="440" height="16" rx="3" fill="var(--chart-bar-a)" />
+          <text x="698" y="115" font-size="12" font-weight="700" fill="var(--text)">4</text>
+          <rect x="250" y="120" width="110" height="16" rx="3" fill="var(--chart-bar-b)" />
+          <text x="368" y="133" font-size="12" font-weight="700" fill="var(--text)">1 (합계 5)</text>
+
+          <text x="240" y="168" font-size="13" text-anchor="end" fill="var(--text)">답글 셰이더·렌더 해설</text>
+          <rect x="250" y="148" width="330" height="16" rx="3" fill="var(--chart-bar-a)" />
+          <text x="588" y="161" font-size="12" font-weight="700" fill="var(--text)">3</text>
+          <rect x="250" y="166" width="330" height="16" rx="3" fill="var(--chart-bar-b)" />
+          <text x="588" y="179" font-size="12" font-weight="700" fill="var(--text)">3 (합계 6)</text>
+
+          <text x="240" y="214" font-size="13" text-anchor="end" fill="var(--text)">비주얼·상용 키트 전용</text>
+          <rect x="250" y="194" width="4" height="16" rx="2" fill="var(--chart-bar-a)" />
+          <text x="262" y="207" font-size="12" font-weight="700" fill="var(--text)">0</text>
+          <rect x="250" y="212" width="110" height="16" rx="3" fill="var(--chart-bar-b)" />
+          <text x="368" y="225" font-size="12" font-weight="700" fill="var(--text)">1 (합계 1)</text>
+
+          <text x="250" y="252" font-size="12" text-anchor="middle" fill="var(--text-muted)">0</text>
+          <text x="360" y="252" font-size="12" text-anchor="middle" fill="var(--text-muted)">1</text>
+          <text x="470" y="252" font-size="12" text-anchor="middle" fill="var(--text-muted)">2</text>
+          <text x="580" y="252" font-size="12" text-anchor="middle" fill="var(--text-muted)">3</text>
+          <text x="690" y="252" font-size="12" text-anchor="middle" fill="var(--text-muted)">4건</text>
+        </svg>
+        <figcaption>그림 1. 2025년 10월~2026년 12월 X 상위 실사 스레드 16건의 공개 유형 분포. Blender 쪽은 AI·MCP 워크플로 비중이 높고, Three.js 쪽은 라이브 데모·GitHub·셰이더 최적화 해설 비중이 높습니다.</figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-blender">
+      <h2>2. X 'blender' 실사 8선 심층 해부</h2>
+      <p>
+        Blender 5.0~5.3 실사 아티스트들의 공통점은 <strong>패스트레이싱(Cycles)을 절대적 물리 기준점(Ground Truth)으로 삼되</strong>, 뷰포트 탐색에는 DLSS 4.5 Ray Reconstruction이나 Geometry Nodes·Eevee Repeat 노드를 활용해 반복 속도를 끌어올리고, 최종 배포는 실시간 엔진이나 OIDN 검증으로 마감한다는 점입니다.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>작가 · 시기</th>
+            <th>작품 및 핵심 기술</th>
+            <th>공개 형태</th>
+            <th>우리 파이프라인 적용 포인트</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>@DemNikoArt</code><br />2026-11<a class="cite" href="#src-1">[1]</a></td>
+            <td>산업용 격납고 Cycles 뷰포트: Blender 5.3 <strong>DLSS 4.5 Ray Reconstruction</strong> (RTX 5080)</td>
+            <td><span class="tag-alt">워크플로 해설</span></td>
+            <td>DLSS RR은 초기 샘플 고착·실시간 셰이더 편집 지연·숨김 잔상이 있으므로 카메라·조명 블로킹에만 쓰고 최종 거칠기 검증은 <strong>OIDN</strong>으로 분리</td>
+          </tr>
+          <tr>
+            <td><code>@jay4291</code><br />2026-12<a class="cite" href="#src-2">[2]</a></td>
+            <td>교량·아파트 건축물 100% 절차적 <strong>Geometry Nodes 파괴 컨트롤러</strong></td>
+            <td><span class="tag-alt">워크플로 해설</span></td>
+            <td>구형 바운딩 필드로 정상 외벽과 내부 철근·잔해 더미를 절차적 전환하고, 저고도 흐린 날 안개로 원경 바닥 경계를 자연스럽게 봉합</td>
+          </tr>
+          <tr>
+            <td><code>@Nkondo_funtech</code><br />2026-12<a class="cite" href="#src-3">[3]</a></td>
+            <td>시부야 야간 스크램블 교차로: <strong>Cycles 12.5시간 vs UE5 Lumen 14분</strong> (1080p)</td>
+            <td><span class="tag">AI 룩데브 매칭</span></td>
+            <td>야간 환경광을 극도로 억제해 네온 간판 발광이 젖은 아스팔트·유리 커튼월에 국소 반사되게 만들고, Cycles 기준 프레임을 실시간 렌더 룩데브 타깃으로 사용</td>
+          </tr>
+          <tr>
+            <td><code>@hayashimon1</code><br />2026-11<a class="cite" href="#src-4">[4]</a></td>
+            <td>노후 기차역 15초 워크스루: <strong>Blender MCP + Fable 5.2</strong> (Cycles 100초/f vs UE5.8 21초/f)</td>
+            <td><span class="tag">Blender MCP</span></td>
+            <td>수작업 GUI 없이 Python 스크립트로 씬 조립 후 Cycles 기준 프레임 대비 실시간 엔진 노출·대비 일치 검증</td>
+          </tr>
+          <tr>
+            <td><code>@chetaslua</code><br />2026-10<a class="cite" href="#src-5">[5]</a></td>
+            <td>다층 목탑·붉은 다리·연못: <strong>Gemini 4 Argon + Blender MCP 다중 비평 루프</strong></td>
+            <td><span class="tag">멀티에이전트 루프</span></td>
+            <td>저고도 골든아워 사광 + 어두운 흡수성 연못 Fresnel 반사 + 깊은 처마 하부 간접광. 답글에서 잎사귀·난간 클리핑이 지적되어 접촉 검수 단계 필수 확인</td>
+          </tr>
+          <tr>
+            <td><code>@ThomasKoleTA</code><br />2025-11<a class="cite" href="#src-6">[6]</a><a class="cite" href="#src-7">[7]</a></td>
+            <td>테노치티틀란 대형 역사 디지털 트윈: <strong>Cycles/EEVEE <code>.blend</code> + Three.js 뷰어</strong></td>
+            <td><span class="tag-alt">.blend 공개</span></td>
+            <td>대규모 지형·도시에서 따뜻한 저고도 태양광과 원경 대기 원근법(Aerial Perspective) 그라데이션으로 전경 블록과 원경 산맥 분리</td>
+          </tr>
+          <tr>
+            <td><code>@specoolar</code><br />2025-10<a class="cite" href="#src-8">[8]</a></td>
+            <td>단일 구체 위 실시간 블랙홀: Blender 5.0 Eevee <strong>Shader Repeat 노드</strong> 레이마칭</td>
+            <td><span class="tag-alt">셰이더 해설</span></td>
+            <td>Cycles는 고스텝 레이마칭 시 <code>shader is too big</code> SVM 한계에 걸리므로, 다단계 볼류메트릭·중력 렌즈는 Eevee Repeat 노드나 커스텀 WebGL2 GLSL 루프로 분리</td>
+          </tr>
+          <tr>
+            <td><code>@ai_funss</code><br />2026-11<a class="cite" href="#src-9">[9]</a></td>
+            <td>질주하는 열차 플랫폼: <strong>순수 절차적 셰이더 노드 + 간판 텍스트 분리 + 렌즈 플레어</strong></td>
+            <td><span class="tag">멀티툴 파이프라인</span></td>
+            <td>금속·콘크리트 미세 마모는 순수 절차적 노드로 클로즈업 해상도를 확보하고, 문자 표지판만 비트맵 텍스처로 분리하며 방향성 모션블러·렌즈 플레어로 카메라 실사감 완성</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sec-threejs">
+      <h2>3. X 'threejs' 실사 8선 심층 해부</h2>
+      <p>
+        Three.js 진영은 WebGL2 커스텀 GLSL의 극한 최적화와 <strong>WebGPU / TSL(Three.js Shading Language)</strong> 전환이 동시에 진행 중입니다. 특히 답글에서 개발자들이 직접 밝힌 <strong>해상도 배분·FBO 블러 금지·물리 분광 모델</strong>은 우리 WebGL2/Three.js 연구에 즉시 적용 가능한 핵심 노하우입니다.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>작가 · 시기</th>
+            <th>작품 및 핵심 기술</th>
+            <th>공개 형태</th>
+            <th>우리 파이프라인 적용 포인트</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>@dangreenheck</code><br />2026-12<a class="cite" href="#src-10">[10]</a><a class="cite" href="#src-11">[11]</a></td>
+            <td><strong>Three.js Water Pro v4</strong>: 60+ FPS 해안 쇄파·젖은 모래 반사·교각 장애물 파형 변형</td>
+            <td><span class="tag-alt">최적화 해설</span></td>
+            <td>메인 뷰티 패스에는 TAAU/업샘플링을 쓰지 않고 <strong>네이티브 해상도를 유지</strong>하며, Bloom 등 포스트FX만 저해상도(1/2~1/4)로 분리하고 6단계 하드웨어 티어 튜닝</td>
+          </tr>
+          <tr>
+            <td><code>@__rockbiter</code><br />2026-10<a class="cite" href="#src-12">[12]</a><a class="cite" href="#src-13">[13]</a></td>
+            <td><strong>random-eyes</strong>: 텍스처·메시 0개, <strong>4,455줄 GLSL·161커밋·400 실측 파라미터</strong></td>
+            <td><span class="tag">라이브 데모</span></td>
+            <td>패럴랙스 근사 대신 <strong>이중 경계면 해석적 굴절(Dual-Surface Corneal Refraction)</strong> + <strong>Kubelka-Munk 분광 안료 모델</strong> + 정지 시 점진적 박막렌즈 DoF 누적</td>
+          </tr>
+          <tr>
+            <td><code>@marco_fugaro</code><br />2026-11<a class="cite" href="#src-14">[14]</a><a class="cite" href="#src-15">[15]</a><a class="cite" href="#src-16">[16]</a></td>
+            <td><strong>three-advanced-techniques</strong>: WebGPU/TSL Fast GTAO·면광원 그림자·모션블러</td>
+            <td><span class="tag">GitHub + 데모</span></td>
+            <td>Fast GTAO를 기본 <strong>0.5배 해상도(모바일 0.25배)</strong>로 돌려 상시 활성화 가능한 접지 차폐 확보, 속도 벡터 기반 아티팩트 없는 모션블러 TSL 노드 채택</td>
+          </tr>
+          <tr>
+            <td><code>@benhouston3d</code><br />2026-12<a class="cite" href="#src-17">[17]</a></td>
+            <td><strong>Sub-1ms Continue-Mode VXGI</strong>: 복셀 콘 트레이싱 동적 GI</td>
+            <td><span class="tag-alt">아키텍처 해설</span></td>
+            <td>저비용 성긴 복셀 그리드 콘 트레이싱(1ms 미만)이 광선 미스 시 <strong>사전 필터링된 환경맵(Sky Cubemap)으로 매끄럽게 폴백</strong>해 실외 개방 씬에서도 간접광 경계 제거</td>
+          </tr>
+          <tr>
+            <td><code>@sea3dformat</code><br />2026-06<a class="cite" href="#src-18">[18]</a></td>
+            <td><strong>WebGPU TSL 모닥불</strong>: 1,000줄 미만, 점광원 컬러 노드 + 연기 투과 그림자 맵</td>
+            <td><span class="tag-alt">TSL 해설</span></td>
+            <td>풀 볼류메트릭 레이마칭 없이 <strong>알파/연기 밀도 변조 섀도맵</strong>과 절차적 점광원 컬러 노드로 반투명 연기·식생 그림자 구현</td>
+          </tr>
+          <tr>
+            <td><code>@jehad_uddin_</code><br />2026-11<a class="cite" href="#src-19">[19]</a></td>
+            <td><strong>절차적 액체 유리 굴절</strong>: 배경 파노라마 1장 외 100% 코드 생성</td>
+            <td><span class="tag">GitHub + 팁</span></td>
+            <td><strong>굴절(Transmission) FBO를 절대 사전 블러하지 말고 선명하게 샘플링</strong>(사전 블러 시 커스틱 사망) + RGB IOR 색분산 + 프레임 완료 후 고임계값(<code>0.9</code>) Bloom만 적용</td>
+          </tr>
+          <tr>
+            <td><code>@chetanankola</code><br />2026-10<a class="cite" href="#src-20">[20]</a></td>
+            <td><strong>Atmospheric Arctic Waters</strong>: 폭풍 구름·달빛 물결 스페큘러·수평선 안개</td>
+            <td><span class="tag-alt">비주얼/키트</span></td>
+            <td>스카이 돔 구름층과 바다 셰이더 사이에 <strong>공유 수평선 미스트 밴드</strong>를 결합해 원경 파도 하이라이트가 칼선 없이 대기로 소멸</td>
+          </tr>
+          <tr>
+            <td><code>@tomkrcha</code><br />2026-09<a class="cite" href="#src-21">[21]</a></td>
+            <td><strong>Zero-Asset 절차적 증기기관차</strong>: 치수·프로파일 기반 TypeScript 조합 계층</td>
+            <td><span class="tag">절차적 설계</span></td>
+            <td>단일 폴리곤 덩어리가 아닌 <strong>분해·조립 가능한 기계 부품 계층</strong>으로 생성해 GLTF 용량 0바이트로 런타임 키네마틱스·파괴 연동 확보</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sec-adoption">
+      <h2>4. 우리 파이프라인 6대 즉시 채택 매트릭스</h2>
+      <p>
+        현재 구축한 40-Study 컴펜디움 및 전역 스킬(<code>hyperrealism-rendering</code>)에 이미 검증된 기법과 이번 X 조사에서 새롭게 발굴해 <strong>즉시 반영할 6대 규칙</strong>을 연결한 아키텍처입니다.
+      </p>
+
+      <figure>
+        <svg viewBox="0 0 840 300" role="img" aria-label="Blender Cycles와 Three.js WebGPU/WebGL2 간 6대 실사 기법 이식 아키텍처 다이어그램">
+          <title>Blender Cycles Ground Truth에서 Three.js/WebGL2 실시간 파이프라인으로의 6대 실사 기법 이식 구조</title>
+          <rect x="0" y="0" width="840" height="300" fill="none" />
+
+          <rect x="14" y="18" width="248" height="264" rx="10" fill="var(--surface)" stroke="var(--chart-bar-a)" stroke-width="2" />
+          <text x="138" y="44" font-size="14" font-weight="700" text-anchor="middle" fill="var(--accent)">Blender Cycles 5.x 기준축</text>
+          <rect x="28" y="60" width="220" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+          <text x="138" y="79" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">1. DLSS RR 블로킹 → OIDN 최종</text>
+          <text x="138" y="96" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">거칠기·미세노멀 고착 오판 차단</text>
+          <rect x="28" y="114" width="220" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+          <text x="138" y="133" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">2. Cycles 기준 vs 실시간 패리티</text>
+          <text x="138" y="150" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">야간 노출·젖은 반사 1:1 룩데브</text>
+          <rect x="28" y="168" width="220" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+          <text x="138" y="187" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">3. GeoNodes + 절차적 노드</text>
+          <text x="138" y="204" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">파괴·마모 절차화, 문자만 텍스처</text>
+          <rect x="28" y="222" width="220" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+          <text x="138" y="241" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">4. Repeat 노드 vs SVM 한계</text>
+          <text x="138" y="258" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">고스텝 레이마칭은 Eevee/GLSL 이관</text>
+
+          <line x1="262" y1="150" x2="294" y2="150" stroke="var(--accent)" stroke-width="2.5" />
+          <polygon points="294,145 304,150 294,155" fill="var(--accent)" />
+
+          <rect x="304" y="18" width="232" height="264" rx="10" fill="var(--surface)" stroke="var(--chart-bar-c)" stroke-width="2" />
+          <text x="420" y="44" font-size="14" font-weight="700" text-anchor="middle" fill="var(--accent)">공통 광학 · 재질 불변 법칙</text>
+          <rect x="318" y="66" width="204" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--border)" />
+          <text x="420" y="88" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">이중 경계면 굴절 &amp; Kubelka-Munk</text>
+          <text x="420" y="106" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">패럴랙스 근사 대신 실물리 색·굴절</text>
+          <rect x="318" y="138" width="204" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--border)" />
+          <text x="420" y="160" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">수평선 공유 미스트 · 대기 원근</text>
+          <text x="420" y="178" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">원경 칼선 제거 및 거리별 계조 분리</text>
+          <rect x="318" y="210" width="204" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--border)" />
+          <text x="420" y="232" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">실측 파라미터 &amp; 시각 감사 루프</text>
+          <text x="420" y="250" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">클리핑·접지·감마 오류 픽셀 단위 검수</text>
+
+          <line x1="536" y1="150" x2="568" y2="150" stroke="var(--accent-2)" stroke-width="2.5" />
+          <polygon points="568,145 578,150 568,155" fill="var(--accent-2)" />
+
+          <rect x="578" y="18" width="246" height="264" rx="10" fill="var(--surface)" stroke="var(--chart-bar-b)" stroke-width="2" />
+          <text x="701" y="44" font-size="14" font-weight="700" text-anchor="middle" fill="var(--accent-2)">Three.js WebGPU / WebGL2</text>
+          <rect x="592" y="60" width="218" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+          <text x="701" y="79" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">5. 굴절 FBO 사전 블러 금지</text>
+          <text x="701" y="96" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">선명 샘플링 + RGB 분산 + Bloom 0.9</text>
+          <rect x="592" y="114" width="218" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+          <text x="701" y="133" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">6. Native 뷰티 + 0.5x GTAO/Bloom</text>
+          <text x="701" y="150" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">표면 선명도 보존 + 60 FPS 예산 확보</text>
+          <rect x="592" y="168" width="218" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+          <text x="701" y="187" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">VXGI + Env-Map 미스 폴백</text>
+          <text x="701" y="204" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">1ms 미만 동적 GI와 하늘빛 결합</text>
+          <rect x="592" y="222" width="218" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--border)" />
+          <text x="701" y="241" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">TSL 알파 그림자 &amp; 정지 DoF 누적</text>
+          <text x="701" y="258" font-size="11.5" text-anchor="middle" fill="var(--text-muted)">연기 섀도맵 + 정지 시 박막렌즈 누적</text>
+        </svg>
+        <figcaption>그림 2. X 커뮤니티 검증 기법을 Blender Cycles 기준축(좌), 공통 광학 법칙(중), Three.js WebGPU/WebGL2 실시간 파이프라인(우)으로 매핑한 6대 채택 구조.</figcaption>
+      </figure>
+
+      <h3>전역 스킬(<code>hyperrealism-rendering</code>)에 즉시 추가할 6대 규칙</h3>
+      <ol>
+        <li><strong>굴절(Transmission) 버퍼 사전 블러 금지 + 고임계값 Bloom:</strong> 액체·유리·얼음 굴절 패스에서 배경 FBO를 미리 블러하면 커스틱과 굴절 경계가 뭉개지므로 반드시 원본 해상도로 날카롭게 샘플링하고, RGB IOR 색분산 후 최종 프레임에만 임계값 <code>0.9</code> 부근 Bloom을 적용합니다<a class="cite" href="#src-19">[19]</a>.</li>
+        <li><strong>비대칭 해상도 예산 (Native Beauty + 0.5x/0.25x GTAO &amp; Bloom):</strong> 메인 표면 셰이딩·물결·미세 노멀은 업샘플링 없이 네이티브 해상도로 렌더링하고<a class="cite" href="#src-10">[10]</a>, Fast GTAO(0.5x 기본, 모바일 0.25x)<a class="cite" href="#src-14">[14]</a><a class="cite" href="#src-15">[15]</a>와 Bloom만 저해상도 버퍼로 분리해 60 FPS를 사수합니다.</li>
+        <li><strong>DLSS 4.5 Ray Reconstruction 블로킹 vs OIDN 최종 검증 분리:</strong> Blender 5.3+ Cycles 뷰포트에서 Ray Reconstruction은 구도·광원 배치에는 빠르지만 초기 샘플 고착 및 실시간 셰이더 갱신 지연이 발생하므로 최종 거칠기·범프 검증은 반드시 OIDN(또는 누적 패스트레이싱)으로 교차 확인합니다<a class="cite" href="#src-1">[1]</a>.</li>
+        <li><strong>이중 경계면 해석적 굴절 &amp; Kubelka–Munk 분광 색층 + 정지 시 DoF 누적:</strong> 안구·보석·얇은 얼음·도료처럼 다층 투과가 핵심인 피사체는 패럴랙스 근사를 버리고 해석적 이중 굴절과 Kubelka–Munk 흡수/산란 모델을 쓰며, 카메라가 멈출 때 박막렌즈 프레임 누적으로 매크로 DoF를 정제합니다<a class="cite" href="#src-12">[12]</a><a class="cite" href="#src-13">[13]</a>.</li>
+        <li><strong>Cycles 고스텝 레이마칭 SVM 한계 회피 (Repeat 노드 / 커스텀 GLSL 분리):</strong> 블랙홀·심층 대기 볼류메트릭처럼 루프 스텝이 깊은 셰이더는 Cycles에서 <code>shader is too big</code> 컴파일 오류를 유발할 수 있으므로 Eevee 5.0 <code>Repeat</code> 노드나 WebGL2/WebGPU <code>for</code> 루프 셰이더로 구현합니다<a class="cite" href="#src-8">[8]</a>.</li>
+        <li><strong>절차적 재질 + 문자 비트맵 분리 및 Cycles-실시간 룩데브 패리티:</strong> 콘크리트·금속 마모는 절차적 노드·GLSL로 무한 확대 내성을 확보하고 문자 간판만 텍스처로 분리하며<a class="cite" href="#src-9">[9]</a>, Cycles 패스트레이싱 스틸을 기준 정답으로 삼아 실시간 WebGL2/WebGPU 노출과 젖은 지면 스페큘러를 맞춥니다<a class="cite" href="#src-3">[3]</a><a class="cite" href="#src-4">[4]</a>.</li>
+      </ol>
+    </section>
+
+    <section id="sec-limits">
+      <h2>5. 한계 및 미확인 항목 (Limitations)</h2>
+      <div class="callout-warn">
+        <strong>투명한 검증 경계:</strong> 본 보고서는 2026년 12월 7일 시점 X 상단 검색 결과에서 직접 열람한 16개 스레드와 5개 공식 외부 도메인(총 21개 출처)에 근거하며, 아래 3가지 미공개·제약 항목은 추측으로 보완하지 않았습니다.
+      </div>
+      <ul>
+        <li><strong>비공개 소스 코드:</strong> <code>@benhouston3d</code>의 Sub-1ms Continue-Mode VXGI<a class="cite" href="#src-17">[17]</a>, <code>@sea3dformat</code>의 TSL 연기 그림자<a class="cite" href="#src-18">[18]</a>, <code>@jay4291</code>의 Geometry Nodes 파괴 컨트롤러<a class="cite" href="#src-2">[2]</a>는 조사 시점 기준 공개 GitHub 저장소나 <code>.blend</code> 파일이 게시되지 않아 답글 설명과 화면 근거에 한정해 분석했습니다.</li>
+        <li><strong>단축 링크 경로 미추정:</strong> <code>@jehad_uddin_</code> 게시물<a class="cite" href="#src-19">[19]</a>에 포함된 GitHub 저장소 주소는 X 카드에서 말줄임(<code>github.com/Jehad123-lab/L...</code>)으로 표시되어 전체 슬러그를 임의 추정하지 않고 원문 X 스레드 URL만 기록했습니다.</li>
+        <li><strong>하드웨어·엔진 버전 편차:</strong> Cycles vs UE5 렌더 시간 비교(12.5시간 vs 14분<a class="cite" href="#src-3">[3]</a>, 100초/f vs 21초/f<a class="cite" href="#src-4">[4]</a>)는 각각 1080p 데스크톱 GPU와 MacBook Air M5 환경에서 측정된 단일 씬 사례이므로 모든 씬에 일괄 외삽하지 않고 참고 범위로만 해석해야 합니다.</li>
+      </ul>
+    </section>
+
+    <section id="sources">
+      <h2>6. 검증된 1차 출처 목록 (21건)</h2>
+      <ol class="sources">
+        <li id="src-1">DemNikoArt (2026-11-25). Industrial Hangar Real-Time Cycles Lookdev with Blender 5.3 &amp; DLSS 4.5 Ray Reconstruction. <a href="https://x.com/DemNikoArt/status/2125360412237705448">https://x.com/DemNikoArt/status/2125360412237705448</a></li>
+        <li id="src-2">J429 / @jay4291 (2026-12-04). 100% Procedural Destruction Controller in Blender Cycles &amp; Geometry Nodes. <a href="https://x.com/jay4291/status/2128792149697187947">https://x.com/jay4291/status/2128792149697187947</a></li>
+        <li id="src-3">Naoyuki Kondou / @Nkondo_funtech (2026-12-02). Shibuya Scramble Crossing: Blender Cycles Path Tracing vs UE5 Lumen. <a href="https://x.com/Nkondo_funtech/status/2127939196350501022">https://x.com/Nkondo_funtech/status/2127939196350501022</a></li>
+        <li id="src-4">Hayashimon / @hayashimon1 (2026-11-17). Weathered Train Station Walkthrough via Blender MCP &amp; Fable 5.2. <a href="https://x.com/hayashimon1/status/2122658200038322327">https://x.com/hayashimon1/status/2122658200038322327</a></li>
+        <li id="src-5">Chetaslua / @chetaslua (2026-10-14). Pagoda &amp; Lotus Pond via Gemini 4 Argon + Blender MCP Multi-Agent Critique Loop. <a href="https://x.com/chetaslua/status/2110050110784798950">https://x.com/chetaslua/status/2110050110784798950</a></li>
+        <li id="src-6">Thomas Kole / @ThomasKoleTA (2025-11-10). Tenochtitlan 3D Digital Twin (.blend for Cycles/EEVEE + Three.js Viewer). <a href="https://x.com/ThomasKoleTA/status/1987625882974912724">https://x.com/ThomasKoleTA/status/1987625882974912724</a></li>
+        <li id="src-7">Retrato de Tenochtitlan (2025-11-10). Official 3D Digital Twin &amp; .blend Release Portal. <a href="https://retratodetenochtitlan.mx">https://retratodetenochtitlan.mx</a></li>
+        <li id="src-8">Shahzod Boyhonov / @specoolar (2025-10-11). Real-Time Raymarched Black Hole Shader on Single Sphere via Blender 5.0 Repeat Node. <a href="https://x.com/specoolar/status/1976772832635007117">https://x.com/specoolar/status/1976772832635007117</a></li>
+        <li id="src-9">AI Fun / @ai_funss (2026-11-06). Speeding Train Platform with Pure Procedural Blender Shader Nodes &amp; Optical Lens Flare. <a href="https://x.com/ai_funss/status/2118621969327198445">https://x.com/ai_funss/status/2118621969327198445</a></li>
+        <li id="src-10">Dan Greenheck / @dangreenheck (2026-12-07). Three.js Water Pro v4 (60+ FPS Breaking Shoreline Waves). <a href="https://x.com/dangreenheck/status/2129825849964663271">https://x.com/dangreenheck/status/2129825849964663271</a></li>
+        <li id="src-11">Three.js Roadmap (2026-12-07). Dan Greenheck's Water Pro v4 &amp; WebGL/WebGPU Shader Hub. <a href="https://threejsroadmap.com">https://threejsroadmap.com</a></li>
+        <li id="src-12">Gianluca Lomarco / @__rockbiter (2026-10-26). Zero-Asset Procedural Spectral Human Eye (4,455 LOC GLSL, 161 Commits). <a href="https://x.com/__rockbiter/status/2114728296034226583">https://x.com/__rockbiter/status/2114728296034226583</a></li>
+        <li id="src-13">Random Eyes (2026-10-26). Interactive Procedural Spectral Human Eye Live Demo. <a href="https://random-eyes.vercel.app">https://random-eyes.vercel.app</a></li>
+        <li id="src-14">Marco Fugaro / @marco_fugaro (2026-11-27). Three.js Advanced Techniques (WebGPU/TSL GTAO, Area Light Shadows, Motion Blur). <a href="https://x.com/marco_fugaro/status/2126324127304716422">https://x.com/marco_fugaro/status/2126324127304716422</a></li>
+        <li id="src-15">Marco Fugaro (2026-11-27). marcofugaro/three-advanced-techniques: Open-Source WebGPU/TSL Repository. <a href="https://github.com/marcofugaro/three-advanced-techniques">https://github.com/marcofugaro/three-advanced-techniques</a></li>
+        <li id="src-16">Three.js Advanced Techniques (2026-11-27). Live Interactive WebGPU/TSL Demo Site. <a href="https://three-advanced-techniques.com">https://three-advanced-techniques.com</a></li>
+        <li id="src-17">Ben Houston / @benhouston3d (2026-12-04). Sub-1ms Continue-Mode VXGI in Three.js with Env-Map Miss Fallback. <a href="https://x.com/benhouston3d/status/2128598629200109583">https://x.com/benhouston3d/status/2128598629200109583</a></li>
+        <li id="src-18">Sunag / @sea3dformat (2026-06-14). WebGPU TSL Point-Light Color Node &amp; Smoke-Transparent Shadow Maps (&lt;1,000 LOC). <a href="https://x.com/sea3dformat/status/2065939376891105361">https://x.com/sea3dformat/status/2065939376891105361</a></li>
+        <li id="src-19">Jehad Uddin / @jehad_uddin_ (2026-11-29). Crisp Procedural Liquid Refraction (No Transmission Pre-Blur + High-Threshold Bloom). <a href="https://x.com/jehad_uddin_/status/2126728221492453810">https://x.com/jehad_uddin_/status/2126728221492453810</a></li>
+        <li id="src-20">Chetan Ankola / @chetanankola (2026-10-18). Atmospheric Arctic Waters (Sky-to-Ocean Horizon Mist-Band Coupling). <a href="https://x.com/chetanankola/status/2111727572648444039">https://x.com/chetanankola/status/2111727572648444039</a></li>
+        <li id="src-21">Tom Krcha / @tomkrcha (2026-09-05). Zero-Asset Parametric Procedural Locomotives &amp; Composable Hierarchy in Three.js. <a href="https://x.com/tomkrcha/status/2096082580554777041">https://x.com/tomkrcha/status/2096082580554777041</a></li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
