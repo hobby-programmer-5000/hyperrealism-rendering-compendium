@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; script-src 'none'; object-src 'none'; connect-src 'none'; media-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>월드 모델·삼원 상호작용 물리·심미안 정합성 연구 보고서</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --ink: #0f172a;
+    --muted: #334155;
+    --accent: #0c4a6e;
+    --accent-warm: #7c2d12;
+    --accent-green: #14532d;
+    --border: #64748b;
+    --callout-bg: #eef2f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #bae6fd;
+      --accent-warm: #fed7aa;
+      --accent-green: #bbf7d0;
+      --border: #64748b;
+      --callout-bg: #172033;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.72;
+  }
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 36px 24px 72px;
+  }
+  header.hero {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 30px;
+    margin-bottom: 28px;
+  }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: 30px;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .subtitle {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .kpi {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .kpi-lbl {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  nav.toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 28px;
+  }
+  nav.toc h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    border: none;
+    padding: 0;
+  }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 20px;
+  }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 30px;
+    margin-bottom: 26px;
+  }
+  h2 {
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    font-size: 22px;
+    color: var(--ink);
+  }
+  h3 {
+    margin: 22px 0 10px;
+    font-size: 18px;
+    color: var(--accent);
+  }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .cite {
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 0 2px;
+  }
+  .callout {
+    background: var(--callout-bg);
+    border-left: 5px solid var(--accent-warm);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 16px 0;
+  }
+  .callout.green { border-left-color: var(--accent-green); }
+  .callout-title {
+    font-weight: 800;
+    color: var(--accent-warm);
+    margin-bottom: 6px;
+  }
+  .callout.green .callout-title { color: var(--accent-green); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14.5px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-alt);
+    color: var(--ink);
+    font-weight: 800;
+  }
+  tr.total-row td {
+    background: var(--surface-alt);
+    font-weight: 800;
+    border-top: 2px solid var(--ink);
+  }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  figure {
+    margin: 20px 0;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: #334155;
+    text-align: center;
+    font-weight: 600;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h4 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: var(--accent);
+  }
+  .refs li {
+    font-size: 14px;
+    margin-bottom: 8px;
+    word-break: break-word;
+  }
+  .tier-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-right: 6px;
+    color: var(--ink);
+    background: var(--surface-alt);
+  }
+  @media (max-width: 800px) {
+    .kpi-row, .grid-3, nav.toc ol { grid-template-columns: 1fr; }
+    .page { padding: 18px 14px 48px; }
+    section, header.hero { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="eyebrow">Verified Multi-Source Technical &amp; Aesthetic Research Compendium</div>
+    <h1>월드 모델, 삼원 물리 인터랙션 렌더링, 그리고 심미안의 정합성</h1>
+    <p class="subtitle">
+      단순히 고해상도·범용 PBR을 쌓는 수준을 넘어, 생명체·사물 간 연성 물리(Coupled Physics),
+      월드 모델의 제어-렌더링 분리 구조, 전용 커스텀 셰이더 공학(Chamonix Ski Sim · alpine-snow-shader-lab),
+      그리고 "이 환경에 이 요소가 맞는가"를 판별하는 심미안(Visual Taste)까지
+      26개 검증 출처를 교차 대조해 정리한 실전 연구 가이드입니다.
+    </p>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-val">26 Sources</div><div class="kpi-lbl">1차 논문·DOI·실제 셰이더 코드 20건 + 실무 6건</div></div>
+      <div class="kpi"><div class="kpi-val">3 Axes</div><div class="kpi-lbl">생명체↔사물 · 사물↔사물 · 생명체↔생명체</div></div>
+      <div class="kpi"><div class="kpi-val">7 Layers</div><div class="kpi-lbl">범용 PBR(Study #37) vs 전용 커스텀 셰이더 분해</div></div>
+      <div class="kpi"><div class="kpi-val">100 pts</div><div class="kpi-lbl">환경 정합성·심미안 5축 감사 루브릭</div></div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="목차">
+    <h2>목차</h2>
+    <ol>
+      <li><a href="#sec-premise">1. 전제 점검: 픽셀 실사감 ≠ 물리 인과 ≠ 심미적 정합성</a></li>
+      <li><a href="#sec-world-models">2. 2026 월드 모델 3대 아키텍처: Genie 4 · BoxWorld · Cosmos 3</a></li>
+      <li><a href="#sec-triadic">3. 삼원 상호작용 물리-렌더링: 생명체·사물 연성 메커니즘</a></li>
+      <li><a href="#sec-aesthetics">4. 심미안과 보는 눈: 셰이더 의도성·어포던스·환경 정합성</a></li>
+      <li><a href="#sec-custom-shaders">5. 커스텀 셰이더 해부: 왜 범용 PBR(Study #37)은 실패하는가</a></li>
+      <li><a href="#sec-rubric">6. 심미안 5축 정량 감사 루브릭 및 훈련 프로토콜</a></li>
+      <li><a href="#sec-limits">7. 근거 한계·상충 범위 및 검증 참고문헌 (26건)</a></li>
+    </ol>
+  </nav>
+
+  <section id="sec-premise">
+    <h2>1. 전제 점검: 픽셀 실사감은 물리 이해도 심미안도 보장하지 않는다</h2>
+    <p>
+      렌더링 품질을 높일 때 가장 흔한 오해는 "더 높은 폴리곤, 더 정밀한 PBR 텍스처, 더 강한 블룸과 반사를 올리면
+      실제 세계처럼 보일 것"이라는 가정입니다. Google DeepMind와 INSAIT가 구축한
+      <strong>Physics-IQ</strong> 벤치마크(2025)는 Sora, Runway, Pika, VideoPoet 등 시각적으로 매끈한 생성형
+      비디오 모델들이 고체 역학·도미노 연쇄 충돌·광학·열역학 같은 기초 물리 법칙에서는 광범위하게 실패함을
+      실험으로 확인했습니다 <a class="cite" href="#src-11">[11]</a>. 2026년 후속 감사인
+      <strong>Physics-IQ Verified</strong> 역시 프롬프트 정합성과 샘플 단위 채점을 보강하며 "표면 픽셀의 그럴듯함"과
+      "물리 인과 예측"을 분리해 측정해야 한다고 정리합니다 <a class="cite" href="#src-12">[12]</a>.
+    </p>
+
+    <div class="callout">
+      <div class="callout-title">상충 근거 대조: 생성형 템플릿의 시각적 매력(Tier 3) vs 물리 검증(Tier 1)</div>
+      <p>
+        실무 커뮤니티 사례인 YouArt Desktop / Fable 5.2 영상 복제 워크플로우(2026-11)는 인물 외형, 역광 머리카락,
+        편의점 통로의 부드러운 색감과 움직임 연속성을 빠르게 재현해 높은 체감 완성도를 보여줍니다
+        <a class="cite" href="#src-3">[3]</a>. 그러나 프레임 단위로 진열대 병 라벨과 손-배경 접촉을 뜯어보면
+        글자 왜곡과 약한 접촉 인과가 남아 있으며, 이는 Physics-IQ(2025) 및 Physics-IQ Verified(2026)가 보고한
+        엔드투엔드 픽셀 생성기의 구조적 한계와 정확히 맞물립니다 <a class="cite" href="#src-11">[11]</a>
+        <a class="cite" href="#src-12">[12]</a>. 따라서 실사 월드의 기준은
+        <strong>(1) 광학적 사실성, (2) 상호작용 물리 인과, (3) 환경적·심미적 타당성</strong> 세 축을 동시에 통과해야 합니다.
+      </p>
+    </div>
+  </section>
+
+  <section id="sec-world-models">
+    <h2>2. 2026 월드 모델 3대 패러다임: 제어와 렌더링을 어떻게 결합하는가</h2>
+    <p>
+      2026년 공개된 대표 월드 모델 세 계열은 "물리 규칙·행동 제어"와 "고화질 프레임 렌더링" 사이의 긴장을
+      서로 다른 아키텍처로 풀고 있습니다.
+    </p>
+
+    <figure>
+      <svg viewBox="0 0 960 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2026 3대 월드 모델 아키텍처 비교 다이어그램">
+        <rect x="0" y="0" width="960" height="360" fill="#ffffff" />
+        <text x="480" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">2026 월드 모델 3대 아키텍처 비교: 제어(Control)와 렌더링(Render)의 분업 구조</text>
+
+        <!-- Column 1: Genie 4 -->
+        <rect x="20" y="52" width="290" height="288" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="2" />
+        <rect x="20" y="52" width="290" height="36" rx="10" fill="#0c4a6e" />
+        <text x="165" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">1. Genie 4 (Guide-Agent 통합형)</text>
+        <rect x="40" y="106" width="250" height="52" rx="6" fill="#ffffff" stroke="#0c4a6e" stroke-width="1.5" />
+        <text x="165" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Gemini 3.8 Flash 가이드 에이전트</text>
+        <text x="165" y="147" text-anchor="middle" font-size="12" fill="#334155">목표 분해 · 프레임별 인과 일관성 점검</text>
+        <line x1="165" y1="158" x2="165" y2="184" stroke="#0c4a6e" stroke-width="2" />
+        <polygon points="165,190 159,180 171,180" fill="#0c4a6e" />
+        <rect x="40" y="192" width="250" height="56" rx="6" fill="#ffffff" stroke="#0c4a6e" stroke-width="1.5" />
+        <text x="165" y="215" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Gemini Omni + 실시간 스트리밍</text>
+        <text x="165" y="235" text-anchor="middle" font-size="12" fill="#334155">영상 + 동기화 오디오 · 최대 2분 유지</text>
+        <rect x="40" y="266" width="250" height="56" rx="6" fill="#eef2f6" stroke="#64748b" stroke-width="1.5" />
+        <text x="165" y="289" text-anchor="middle" font-size="12" font-weight="700" fill="#0c4a6e">강점: 즉각적인 키보드·자연어 스티어링</text>
+        <text x="165" y="309" text-anchor="middle" font-size="12" fill="#334155">한계: 장기 객체 드리프트 · 텍스트 가독성</text>
+
+        <!-- Column 2: BoxWorld -->
+        <rect x="335" y="52" width="290" height="288" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="2" />
+        <rect x="335" y="52" width="290" height="36" rx="10" fill="#14532d" />
+        <text x="480" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">2. BoxWorld (엔진-렌더러 분리형)</text>
+        <rect x="355" y="106" width="250" height="52" rx="6" fill="#ffffff" stroke="#14532d" stroke-width="1.5" />
+        <text x="480" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">코딩 에이전트 → Box World Engine</text>
+        <text x="480" y="147" text-anchor="middle" font-size="12" fill="#334155">명시적 규칙 · 충돌 · 조건 이벤트 계산</text>
+        <line x1="480" y1="158" x2="480" y2="184" stroke="#14532d" stroke-width="2" />
+        <polygon points="480,190 474,180 486,180" fill="#14532d" />
+        <rect x="355" y="192" width="250" height="56" rx="6" fill="#ffffff" stroke="#14532d" stroke-width="1.5" />
+        <text x="480" y="215" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Box-State 생성형 렌더러 (AR)</text>
+        <text x="480" y="235" text-anchor="middle" font-size="12" fill="#334155">레이아웃 박스·상태 변수 → 영상 출력</text>
+        <rect x="355" y="266" width="250" height="56" rx="6" fill="#eef2f6" stroke="#64748b" stroke-width="1.5" />
+        <text x="480" y="289" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">강점: 정확한 객체 상태 추적·규칙 제어</text>
+        <text x="480" y="309" text-anchor="middle" font-size="12" fill="#334155">검증: PairedStateBench 우위 입증</text>
+
+        <!-- Column 3: Cosmos 3 -->
+        <rect x="650" y="52" width="290" height="288" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="2" />
+        <rect x="650" y="52" width="290" height="36" rx="10" fill="#7c2d12" />
+        <text x="795" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">3. NVIDIA Cosmos 3 (MoT 2-Tower)</text>
+        <rect x="670" y="106" width="250" height="52" rx="6" fill="#ffffff" stroke="#7c2d12" stroke-width="1.5" />
+        <text x="795" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Reasoner Tower (자기회귀 VLM)</text>
+        <text x="795" y="147" text-anchor="middle" font-size="12" fill="#334155">물리 맥락 · 객체 상호작용 단독 추론</text>
+        <line x1="795" y1="158" x2="795" y2="184" stroke="#7c2d12" stroke-width="2" />
+        <polygon points="795,190 789,180 801,180" fill="#7c2d12" />
+        <rect x="670" y="192" width="250" height="56" rx="6" fill="#ffffff" stroke="#7c2d12" stroke-width="1.5" />
+        <text x="795" y="215" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Generator Tower (Diffusion + Action)</text>
+        <text x="795" y="235" text-anchor="middle" font-size="12" fill="#334155">Nano 16B / Super 64B · 비디오+로봇 액션</text>
+        <rect x="670" y="266" width="250" height="56" rx="6" fill="#eef2f6" stroke="#64748b" stroke-width="1.5" />
+        <text x="795" y="289" text-anchor="middle" font-size="12" font-weight="700" fill="#7c2d12">강점: 오픈 가중치 + 6종 PhysX SDG 데이터</text>
+        <text x="795" y="309" text-anchor="middle" font-size="12" fill="#334155">검증: Cosmos-HumanEval-v1 4차원 평가</text>
+      </svg>
+      <figcaption>그림 1. 2026년 3대 월드 모델(Genie 4, BoxWorld, NVIDIA Cosmos 3)의 제어-렌더링 분업 구조 비교 [6][7][9][10]</figcaption>
+    </figure>
+
+    <table>
+      <thead>
+        <tr>
+          <th>모델 / 프레임워크</th>
+          <th>발표 시점</th>
+          <th>핵심 아키텍처</th>
+          <th>상호작용 제어 인터페이스</th>
+          <th>확인된 한계 및 검증 축</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Google DeepMind Genie 4</strong> <a class="cite" href="#src-6">[6]</a><a class="cite" href="#src-7">[7]</a></td>
+          <td>2026-10</td>
+          <td>Gemini Omni + Gemini 3.8 Flash 가이드 에이전트(로봇 실험은 Gemini 4 Argon 결합)</td>
+          <td>실시간 키보드 조작 + 자연어 스티어링(날씨·조명·캐릭터 스폰) + 동기화 오디오</td>
+          <td>일관성 유지 최대 2분(Genie 3 대비 2배); 장기 객체 드리프트, 장면 내 텍스트 가독성, 실시간 오디오 정밀도 한계</td>
+        </tr>
+        <tr>
+          <td><strong>BoxWorld</strong> (arXiv:2610.36371) <a class="cite" href="#src-8">[8]</a><a class="cite" href="#src-9">[9]</a></td>
+          <td>2026-10</td>
+          <td>Box World Engine(코드 기반 상태 결정) + Box-State Generative Renderer(3단계 학습·롤아웃 증류)</td>
+          <td>레이아웃 박스, 영속 속성(persistent attributes), 동적 상태 변수 스트림</td>
+          <td>PairedStateBench에서 엔드투엔드 모델 대비 우위; 명시적 박스/상태 인터페이스로 포착하기 어려운 미세 연속체 변형은 생성기에 위임</td>
+        </tr>
+        <tr>
+          <td><strong>NVIDIA Cosmos 3</strong> <a class="cite" href="#src-10">[10]</a></td>
+          <td>2026-05</td>
+          <td>단일 Mixture-of-Transformers(MoT): Reasoner VLM 타워 + Diffusion Generator 타워 (Nano 16B / Super 64B)</td>
+          <td>Text/Image/Video/Action 다중 입출력, 오픈 가중치, NVFP4 NIM 추론(최대 2배 가속)</td>
+          <td>Cosmos-HumanEval-v1(의미 일관성·물리 법칙·기하 추론·시각 무결성 4차원 이진 검증) 및 6종 합성 데이터셋 공개</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      세 모델이 공통으로 가리키는 결론은 분명합니다. 순수 픽셀 확산 모델 하나에 "객체 상태 추적 + 충돌 인과 +
+      광학 렌더링"을 전부 떠넘기면 물리 오류가 누적됩니다. <strong>BoxWorld</strong>처럼 명시적 상태 엔진이 규칙과
+      충돌을 책임지고 생성기·셰이더가 외관과 빛을 담당하거나 <a class="cite" href="#src-9">[9]</a>,
+      <strong>Cosmos 3</strong>처럼 추론(Reasoner)과 생성(Generator) 타워를 분리하되 PhysX/로봇 시뮬레이션 합성
+      데이터로 물리 접지를 학습해야 합니다 <a class="cite" href="#src-10">[10]</a>.
+    </p>
+  </section>
+
+  <section id="sec-triadic">
+    <h2>3. 삼원 상호작용 물리-렌더링: 사물이 생명체와 함께 살아 움직이는 조건</h2>
+    <p>
+      정지된 배경이나 단일 물체 렌더링을 넘어 "살아 있는 세계"가 되려면, 장면 속 개체들이 서로에게 힘과 상태를
+      전달하는 <strong>삼원 상호작용(Triadic Interaction)</strong>이 물리 솔버와 셰이더 양쪽에서 결합되어야 합니다.
+    </p>
+
+    <figure>
+      <svg viewBox="0 0 960 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="삼원 상호작용 물리-렌더링 결합 구조">
+        <rect x="0" y="0" width="960" height="340" fill="#ffffff" />
+        <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">월드 인터랙션 실사 렌더링의 삼원 결합 축 (Triadic Interaction Physics)</text>
+
+        <!-- Node 1: Living <-> Object -->
+        <rect x="30" y="54" width="280" height="258" rx="10" fill="#f8fafc" stroke="#0c4a6e" stroke-width="2" />
+        <text x="170" y="80" text-anchor="middle" font-size="15" font-weight="800" fill="#0c4a6e">축 1. 생명체 ↔ 사물</text>
+        <text x="170" y="102" text-anchor="middle" font-size="12" fill="#334155">Living Organism ↔ Object</text>
+        <line x1="50" y1="114" x2="290" y2="114" stroke="#cbd5e1" stroke-width="1.5" />
+        <text x="48" y="138" font-size="12.5" font-weight="700" fill="#0f172a">• OmniFabric (SIGGRAPH Asia 26)</text>
+        <text x="58" y="157" font-size="12" fill="#334155">2D 재봉 패턴 UV 정규화 → 주름·조명 분리</text>
+        <text x="48" y="184" font-size="12.5" font-weight="700" fill="#0f172a">• WebGPU 지네 (Karim Beyrouti)</text>
+        <text x="58" y="203" font-size="12" fill="#334155">FABRIK 다관절 IK · 토양 접지 · 포인터 사냥</text>
+        <text x="48" y="230" font-size="12.5" font-weight="700" fill="#0f172a">• MaskedMimic (SIGGRAPH Asia 24)</text>
+        <text x="58" y="249" font-size="12" fill="#334155">물리 캐릭터 장애물 회피·조작 통합 제어</text>
+        <rect x="46" y="268" width="248" height="30" rx="5" fill="#0c4a6e" />
+        <text x="170" y="288" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">핵심: 구워진 주름 금지 + 발·손 접촉 법선</text>
+
+        <!-- Node 2: Object <-> Object -->
+        <rect x="340" y="54" width="280" height="258" rx="10" fill="#f8fafc" stroke="#14532d" stroke-width="2" />
+        <text x="480" y="80" text-anchor="middle" font-size="15" font-weight="800" fill="#14532d">축 2. 사물 ↔ 사물</text>
+        <text x="480" y="102" text-anchor="middle" font-size="12" fill="#334155">Object ↔ Object Dynamics</text>
+        <line x1="360" y1="114" x2="600" y2="114" stroke="#cbd5e1" stroke-width="1.5" />
+        <text x="358" y="138" font-size="12.5" font-weight="700" fill="#0f172a">• PhysGaussian (CVPR 2024)</text>
+        <text x="368" y="157" font-size="12" fill="#334155">MPM + 3DGS (WS²: 보이는 입자 직접 변형)</text>
+        <text x="358" y="184" font-size="12.5" font-weight="700" fill="#0f172a">• IPC (SIGGRAPH 2020) &amp; XPBD</text>
+        <text x="368" y="203" font-size="12" fill="#334155">무관통 장벽 포텐셜 / 실시간 탄성·천 제약</text>
+        <text x="358" y="230" font-size="12.5" font-weight="700" fill="#0f172a">• BoxWorld (arXiv:2610.36371)</text>
+        <text x="368" y="249" font-size="12" fill="#334155">엔진이 충돌·상태 전이 결정, 생성기가 렌더</text>
+        <rect x="356" y="268" width="248" height="30" rx="5" fill="#14532d" />
+        <text x="480" y="288" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">핵심: 운동량 보존 · 무관통 접촉 · 음영 동기</text>
+
+        <!-- Node 3: Living <-> Living -->
+        <rect x="650" y="54" width="280" height="258" rx="10" fill="#f8fafc" stroke="#7c2d12" stroke-width="2" />
+        <text x="790" y="80" text-anchor="middle" font-size="15" font-weight="800" fill="#7c2d12">축 3. 생명체 ↔ 생명체</text>
+        <text x="790" y="102" text-anchor="middle" font-size="12" fill="#334155">Living Organism ↔ Living Organism</text>
+        <line x1="670" y1="114" x2="910" y2="114" stroke="#cbd5e1" stroke-width="1.5" />
+        <text x="668" y="138" font-size="12.5" font-weight="700" fill="#0f172a">• Reynolds Boids (SIGGRAPH 87)</text>
+        <text x="678" y="157" font-size="12" fill="#334155">분리·정렬·응집 3규칙 기반 분산 군집 운동</text>
+        <text x="668" y="184" font-size="12.5" font-weight="700" fill="#0f172a">• Cosmos 3 SynHuman &amp; Genie 4</text>
+        <text x="678" y="203" font-size="12" fill="#334155">다중 에이전트 시선·대화·협업 인과 추적</text>
+        <text x="668" y="230" font-size="12.5" font-weight="700" fill="#0f172a">• YouArt / Fable 5.2 (실무 대조)</text>
+        <text x="678" y="249" font-size="12" fill="#334155">인물 분위기·역광 재현 vs 배경 군중 인과 약화</text>
+        <rect x="666" y="268" width="248" height="30" rx="5" fill="#7c2d12" />
+        <text x="790" y="288" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">핵심: 시선·거리·회피·상호 반응 지연 시간</text>
+      </svg>
+      <figcaption>그림 2. 삼원 상호작용(생명체↔사물, 사물↔사물, 생명체↔생명체) 물리-렌더링 결합 매트릭스 [1][2][3][4][9][13][14][15][16][17][18]</figcaption>
+    </figure>
+
+    <h3>3.1 생명체 ↔ 사물: 구워진 외형을 깨고 반응형 접촉으로</h3>
+    <ul>
+      <li>
+        <strong>의복-신체 연성 (OmniFabric, SIGGRAPH Asia 2026):</strong> 기존 3D 텍스처링은 단일 사진의 그림자,
+        주름, UV 왜곡을 메쉬에 그대로 구워(bake) 넣어 캐릭터가 팔을 들거나 조명이 바뀌는 순간 가짜처럼 깨집니다
+        <a class="cite" href="#src-1">[1]</a>. OmniFabric은 3D 표면 위에 칠하는 대신 <strong>2D 재봉 패턴(UV) 공간</strong>에서
+        확산 트랜스포머로 텍스처를 정규화해 조명·주름 아티팩트를 제거합니다 <a class="cite" href="#src-2">[2]</a>.
+        그 결과 5개 마네킹이 역동적으로 춤출 때도 천 주름과 패턴이 관절 움직임에 맞춰 이음새 없이 접힙니다.
+      </li>
+      <li>
+        <strong>절차적 생물-지형 접촉 (Karim Beyrouti WebGPU/Three.js 지네):</strong> 수십 개 다리가 흙, 조약돌,
+        풀잎 위를 밟고 사용자 포인터를 추적해 돌진했다가 직전에 멈춰 촉각을 떠는 반응형 생물체입니다
+        <a class="cite" href="#src-4">[4]</a>. 핵심은 사전 제작된 키프레임 애니메이션이 아니라
+        <strong>FABRIK</strong> 같은 고속 반복 역기구학(IK)으로 각 다리 끝이 지형 높이에 맞춰 접지하고
+        <a class="cite" href="#src-16">[16]</a>, 상태기계(Lock-on → Dart → Stop-short)가 실시간 속도와 포인터
+        거리에 응답한다는 점입니다.
+      </li>
+      <li>
+        <strong>전신 물리 캐릭터-환경 조작 (MaskedMimic, SIGGRAPH Asia 2024):</strong> 마스킹된 모션 인페인팅으로
+        물리 시뮬레이션 캐릭터가 장애물을 넘거나 물체를 다루는 동작을 단일 제어기로 통합합니다
+        <a class="cite" href="#src-17">[17]</a>.
+      </li>
+    </ul>
+
+    <h3>3.2 사물 ↔ 사물: 무관통 접촉과 연속체 변형</h3>
+    <ul>
+      <li>
+        <strong>보이는 입자를 그대로 시뮬레이션 (PhysGaussian, CVPR 2024):</strong> 3DGS 커널에 별도 사면체 프록시
+        메쉬를 씌우지 않고 <strong>물질점법(MPM)</strong>으로 가우시안 커널 자체의 변형 구배와 회전을 갱신합니다
+        (<em>What You See Is What You Simulate</em>, WS²) <a class="cite" href="#src-13">[13]</a>. 탄성체, 소성 금속,
+        입상체(모래·눈)의 충돌 변형이 렌더링 프리미티브와 1:1로 일치합니다.
+      </li>
+      <li>
+        <strong>관통 없는 강체·천·연체 접촉 (IPC &amp; XPBD):</strong> 오프라인·고정밀 접촉에서는 장벽 포텐셜로
+        어떤 타임스텝에서도 관통과 반전을 차단하는 <strong>IPC(SIGGRAPH 2020)</strong>가 기준이며
+        <a class="cite" href="#src-14">[14]</a>, 60 FPS 실시간 웹·게임 환경에서는 탄성 강성을 타임스텝과 무관하게
+        유지하는 <strong>XPBD(MiG 2016)</strong>가 실전 표준입니다 <a class="cite" href="#src-15">[15]</a>.
+      </li>
+      <li>
+        <strong>논리 규칙과 상태 전이의 명시화 (BoxWorld):</strong> 문이 열려야 공이 굴러가거나 스위치를 눌러야 불이
+        켜지는 조건부 상호작용은 <strong>Box World Engine</strong>이 상태 변수로 계산하고, 생성형 렌더러가 그 상태
+        스트림을 영상으로 투사할 때 비로소 예측 가능한 인과가 성립합니다 <a class="cite" href="#src-9">[9]</a>.
+      </li>
+    </ul>
+
+    <h3>3.3 생명체 ↔ 생명체: 군집 규칙, 시선, 그리고 사회적 인과</h3>
+    <p>
+      여러 생명체가 한 공간에 놓일 때 가장 먼저 무너지는 지점은 "서로 존재를 의식하지 않고 유령처럼 스쳐 지나가는
+      현상"입니다. <strong>Reynolds의 Boids(1987)</strong>는 분리(Separation)·정렬(Alignment)·응집(Cohesion)이라는
+      국소 규칙 3개만으로 충돌 없는 군집 운동이 창발함을 보였습니다 <a class="cite" href="#src-18">[18]</a>.
+      여기에 현대 월드 모델인 <strong>NVIDIA Cosmos 3</strong>는 <code>PhysicalAI-SDG-SynHuman</code> 같은 인간
+      상호작용 합성 데이터와 Reasoner VLM 타워를 결합해 의도·공간 관계를 추론하며 <a class="cite" href="#src-10">[10]</a>,
+      <strong>Genie 4</strong>는 캐릭터 간 실시간 대화와 오디오 반응까지 통합하려 시도합니다
+      <a class="cite" href="#src-6">[6]</a><a class="cite" href="#src-7">[7]</a>. 반대로 생성형 영상 복제 도구인
+      YouArt / Fable 5.2 사례에서는 전경 인물의 감성적 역광과 리듬은 설득력 있지만, 흐릿한 배경 인물들과 전경 인물
+      사이의 시선·물리 회피 인과는 검증되지 않은 채 픽셀 통계에 의존합니다 <a class="cite" href="#src-3">[3]</a>.
+    </p>
+  </section>
+
+  <section id="sec-aesthetics">
+    <h2>4. 심미안과 보는 눈: 왜 "무작정 보기 좋은 것"이 오히려 가짜인가</h2>
+    <p>
+      기술 스택을 전부 갖춰도 결과물이 "어색한 CG" 또는 "AI 티가 나는 과잉 장식"으로 무너지는 이유는
+      <strong>보는 눈(심미안)과 표현의 절제</strong>가 빠졌기 때문입니다. 4가지 검증 이론과 실무 사례가 정확한
+      진단 기준을 제공합니다.
+    </p>
+
+    <div class="grid-3">
+      <div class="card">
+        <h4>1. 셰이더는 "장식"이 아니라 세계관의 빛 규칙</h4>
+        <p>
+          @hnyonh(2026)의 사례는 동일한 AI 생성 3D 모델(Meshy/Tripo)과 동일한 모션이라도
+          <strong>LIGHT(명암) + COLOR(표면 색) = RESULT</strong>의 혼합 규칙(셰이더)만 바꾸면 완전히 다른 설득력을
+          얻음을 보여줍니다 <a class="cite" href="#src-5">[5]</a>. 반대로 배경은 차분한 습윤 암석인데 소품 하나만
+          과도한 광택·채도의 PBR을 쓰면 셰이더 통일성이 즉시 깨집니다.
+        </p>
+      </div>
+      <div class="card">
+        <h4>2. 어포던스와 환경 스토리텔링</h4>
+        <p>
+          <strong>Gibson(1979)</strong>은 생명체가 환경을 픽셀이 아닌 <strong>행동 가능성(Affordance)</strong>으로
+          지각한다고 정의했습니다 <a class="cite" href="#src-19">[19]</a>. <strong>Smith &amp; Worch(GDC 2010)</strong>는
+          공간 배치가 "여기서 무슨 일이 있었는가?"를 말없이 설명해야 하며, 예뻐 보인다는 이유로 맥락 없는 소품을
+          놓는 순간 환경 정합성(Environmental Coherence)이 붕괴한다고 지적합니다 <a class="cite" href="#src-20">[20]</a>.
+        </p>
+      </div>
+      <div class="card">
+        <h4>3. 여백과 적정 시각 복잡도</h4>
+        <p>
+          초보자와 AI 생성 파이프라인은 화면 구석구석을 고주파 디테일로 가득 채우는 오류(과잉 장식)를 범합니다.
+          시선이 쉴 수 있는 <strong>저주파 여백(Rest Area)</strong>과 시선을 붙잡는 <strong>고대비 초점(Focal Point)</strong>을
+          나누지 않으면, 모든 사물이 똑같은 목소리로 소리쳐 장면의 위계와 감정이 사라집니다.
+        </p>
+      </div>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 960 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="시각 복잡도와 환경 정합성에 따른 설득력 곡선">
+        <rect x="0" y="0" width="960" height="310" fill="#ffffff" />
+        <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">왜 "무작정 디테일·화려함"이 실패하는가: 시각 복잡도 vs 환경적 설득력 구조</text>
+
+        <!-- Axes -->
+        <line x1="90" y1="248" x2="880" y2="248" stroke="#334155" stroke-width="2" />
+        <line x1="90" y1="58" x2="90" y2="248" stroke="#334155" stroke-width="2" />
+        <text x="485" y="290" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">장면 디테일 밀도 · 셰이더 과장도 →</text>
+        <text x="34" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#334155" transform="rotate(-90 34 155)">환경적 설득력 · 심미성</text>
+
+        <!-- Inverted-U optimal curve -->
+        <path d="M 110 228 C 220 218, 330 82, 480 82 C 630 82, 740 198, 860 224" fill="none" stroke="#0c4a6e" stroke-width="4" />
+
+        <!-- Optimal zone highlight -->
+        <rect x="355" y="64" width="250" height="184" fill="#eef2f6" fill-opacity="0.55" stroke="#14532d" stroke-width="1.5" stroke-dasharray="6,4" />
+        <circle cx="480" cy="82" r="7" fill="#14532d" />
+
+        <!-- Left Failure Box -->
+        <rect x="115" y="132" width="215" height="74" rx="6" fill="#ffffff" stroke="#7c2d12" stroke-width="1.5" />
+        <text x="222" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#7c2d12">좌측 실패: 빈약한 플라스틱 CG</text>
+        <text x="222" y="174" text-anchor="middle" font-size="11.5" fill="#334155">매끈한 원뿔·박스 · 평면 조명</text>
+        <text x="222" y="192" text-anchor="middle" font-size="11.5" fill="#334155">풍화·접지·원거리 실루엣 부재</text>
+
+        <!-- Center Optimal Box -->
+        <rect x="368" y="102" width="224" height="84" rx="6" fill="#ffffff" stroke="#14532d" stroke-width="2" />
+        <text x="480" y="124" text-anchor="middle" font-size="13" font-weight="800" fill="#14532d">최적 구간: 절제된 심미안</text>
+        <text x="480" y="144" text-anchor="middle" font-size="11.5" fill="#0f172a">초점(고대비) + 여백(저주파) 분리</text>
+        <text x="480" y="162" text-anchor="middle" font-size="11.5" fill="#0f172a">환경 서사·어포던스·공기감 통일</text>
+        <text x="480" y="179" text-anchor="middle" font-size="11.5" fill="#14532d">"왜 여기에 있는가?"에 답함</text>
+
+        <!-- Right Failure Box -->
+        <rect x="635" y="132" width="225" height="74" rx="6" fill="#ffffff" stroke="#7c2d12" stroke-width="1.5" />
+        <text x="747" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#7c2d12">우측 실패: 과잉 디테일 AI 키치</text>
+        <text x="747" y="174" text-anchor="middle" font-size="11.5" fill="#334155">전 영역 고채도·과다 블룸·잡동사니</text>
+        <text x="747" y="192" text-anchor="middle" font-size="11.5" fill="#334155">시선 분산 · 맥락 불일치(어색함)</text>
+      </svg>
+      <figcaption>그림 3. 시각 복잡도와 환경 정합성의 역-U 관계: 부족한 디테일만큼 맥락 없는 과잉 화려함도 실사 설득력을 떨어뜨린다 [5][19][20]</figcaption>
+    </figure>
+
+    <div class="callout green">
+      <div class="callout-title">환경 정합성 실전 질문: "이 환경에 이 물체/광원이 들어가는 게 맞는가?"</div>
+      <ul>
+        <li><strong>원인-결과 흔적(Causal Traces):</strong> 젖은 돌바닥 옆 나무 기둥 하단은 수분 모세관 현상으로 어둡고 이끼가 끼어야 합니다. 갓 칠한 듯 깨끗한 목재가 젖은 이끼 위에 놓이면 눈이 즉시 이질감을 포착합니다 <a class="cite" href="#src-20">[20]</a>.</li>
+        <li><strong>어포던스 정직성(Honest Affordance):</strong> 밟을 수 있어 보이는 계단·다리, 잡을 수 있어 보이는 손잡이, 부딪히면 흔들려야 할 풀잎과 천이 실제 물리 반응과 어긋나면 몰입이 깨집니다 <a class="cite" href="#src-19">[19]</a><a class="cite" href="#src-20">[20]</a>.</li>
+        <li><strong>조명·셰이더 소속감:</strong> @hnyonh가 짚은 명암-색상 규칙처럼, 한 장면 안의 모든 개체는 동일한 하늘 반구(Hemisphere) 색온도와 안개 소멸 계수를 공유해야 "합성 스티커"처럼 떠 보이지 않습니다 <a class="cite" href="#src-5">[5]</a>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="sec-custom-shaders">
+    <h2>5. 커스텀 셰이더 해부: 왜 스킬·범용 PBR만 쓰면 Study #37 꼴이 나는가</h2>
+    <p>
+      스킬 문서의 물리 상수와 범용 PBR 셰이더 1개만 조합해서는 실시간 브라우저에서 진짜 실사가 나오지 않습니다.
+      <strong>Google DeepMind / Gemini 4 Neon의 Chamonix Mont Blanc 스키 시뮬레이터</strong>
+      <a class="cite" href="#src-21">[21]</a><a class="cite" href="#src-22">[22]</a>와 이를 클린룸으로 확장한
+      <strong>alpine-snow-shader-lab</strong>(26종 전용 GLSL 셰이더) <a class="cite" href="#src-23">[23]</a>의
+      실제 소스 코드를 해부해 보면, 범용 WebGL2 데모(Study #37)와 실사 실시간 월드를 가르는 결정적 차이는
+      <strong>지형·재질·상호작용을 7개 전용 커스텀 셰이더 패스로 분해해 설계했는가</strong>에 있습니다.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>렌더링 계층</th>
+          <th>범용 단일 PBR (Study #37 한계)</th>
+          <th>전용 커스텀 셰이더 스택 (Chamonix Ski Sim &amp; alpine-snow-shader-lab)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. 지형 LOD &amp; 기하</strong></td>
+          <td>고정 <code>256×256</code> 단일 그리드(840 m 전체에 균일 3.3 m 간격 → 근경 뭉개짐)</td>
+          <td><strong>10-레벨 중첩 GPU 지오메트리 클립맵</strong>(<code>Losasso &amp; Hoppe 2004</code>, 발밑 0.55 m → 12.8 km 지오모핑 + 48×48 km 외곽 파노라마) <a class="cite" href="#src-22">[22]</a><a class="cite" href="#src-24">[24]</a></td>
+        </tr>
+        <tr>
+          <td><strong>2. 거시 그림자 &amp; 음영 색감</strong></td>
+          <td>런타임 16스텝 단일 레이마칭 + 균일 하늘 반구 → 그림자 영역이 탁한 회색으로 평탄화</td>
+          <td><strong>사전 베이킹 다방위 호라이즌 맵</strong>(<code>Max 1988</code>, 13 km 산악 투영) + <strong>16-방위 Sky-View Factor AO</strong> + 이동형 구름 그림자 → 짙은 코발트 알파인 음영 <a class="cite" href="#src-22">[22]</a><a class="cite" href="#src-23">[23]</a><a class="cite" href="#src-25">[25]</a></td>
+        </tr>
+        <tr>
+          <td><strong>3. 근경 설면 미세 조각</strong></td>
+          <td>단일 2D 절차 노이즈로 노멀 교란 → 근경에 바람결(사스트루기)과 음영 조각 부재</td>
+          <td><strong>3-스케일 회전 무이음 사스트루기 노멀·캐비티 맵</strong>(<code>24 m / 4.5 m / 1.0 m</code>) + 음영면 미세 조각(<code>shadowMicro</code>)으로 그림자 속 눈결까지 입체 보존 <a class="cite" href="#src-23">[23]</a></td>
+        </tr>
+        <tr>
+          <td><strong>4. 급경사 암벽 처리</strong></td>
+          <td>평면 UV 알베도 1장에 의존 → 45° 이상 절벽에서 텍스처 늘어짐과 평면감 노출</td>
+          <td><strong>22° 지질 경사 트라이플래너 화강암</strong>(<code>&gt;42°</code> 노출) + 수평 미세 선반 위 눈 쌓임(<code>ledgeSnow</code>) + 빙하 블루아이스 패치 <a class="cite" href="#src-22">[22]</a><a class="cite" href="#src-23">[23]</a></td>
+        </tr>
+        <tr>
+          <td><strong>5. 설면 광학 (글린트·SSS)</strong></td>
+          <td>기본 GGX 거칠기 확장(LEADR)만 적용 → 눈 특유의 반짝임과 반투명 청록 깊이 전무</td>
+          <td><strong>2-레이어 무리수 회전 다이아몬드 글린트</strong>(<code>Yan 2014</code>, FP32 줄무늬 방지 <code>mod</code> 래핑 + 프리즘 분산) + <strong>시선 의존 Wrap-SSS</strong> <a class="cite" href="#src-23">[23]</a><a class="cite" href="#src-26">[26]</a></td>
+        </tr>
+        <tr>
+          <td><strong>6. 생명체↔지형 영속 변형</strong></td>
+          <td>정적 높이맵(지형 위를 지나가도 아무 흔적·충돌 변형이 남지 않음)</td>
+          <td><strong>롤링 1024×1024 RGBA16F 트랙 FBO</strong>(<code>R</code> U자 트렌치, <code>G</code> 비대칭 눈둑 범, <code>B</code> 압착 빙판 광택) + 16스텝 트렌치 자체 그림자 + <strong>Voellmy 슬랩 눈사태</strong> <a class="cite" href="#src-22">[22]</a><a class="cite" href="#src-23">[23]</a></td>
+        </tr>
+        <tr>
+          <td><strong>7. 에셋-지형 셰이더 통일</strong></td>
+          <td>나무·물·지형이 각자 다른 조명식으로 계산되어 수관과 지면 경계가 이질적</td>
+          <td><code>spruce.frag.glsl</code>의 수관 눈꽃 쿠션(<code>evalLushSnowCushion</code>)이 지형 설면 셰이더와 1:1 동일 광학식·안개식 공유 + 종별 상고대(<code>uRimeStrength</code>) <a class="cite" href="#src-23">[23]</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <div class="callout-title">핵심 교훈: 스킬(지식) → 커스텀 셰이더(구현) → 심미안(절제와 통일)</div>
+      <p>
+        Chamonix Ski Sim(<code>src/terrain_renderer.js</code>)과 <code>alpine-snow-shader-lab</code>(<code>src/shaders/terrain.frag.glsl</code>)은
+        외부 3D 모델 파일이 <strong>0개</strong>인데도 사진에 근접합니다 <a class="cite" href="#src-21">[21]</a><a class="cite" href="#src-23">[23]</a>.
+        이유는 범용 엔진 머티리얼에 의존하지 않고 <strong>대상 재질(눈·화강암·빙하·상고대·스키 흔적)의 물리 메커니즘을
+        전용 GLSL 패스로 분해해 직접 코딩</strong>했기 때문입니다. 앞으로 실시간 실사 월드를 만들 때는
+        단일 범용 PBR 셰이더로 퉁치는 습관을 버리고, 재질별·상호작용별 전용 커스텀 셰이더 아키텍처부터 설계해야 합니다.
+      </p>
+    </div>
+  </section>
+
+  <section id="sec-rubric">
+    <h2>6. 심미안 5축 정량 감사 루브릭 및 "보는 눈" 훈련 프로토콜</h2>
+    <p>
+      사람과 AI 에이전트가 렌더링 결과물을 감각적 호불호가 아닌 재현 가능한 기준으로 비평하려면,
+      아래 <strong>100점 만점 5축 심미안·정합성 루브릭</strong>으로 매 이터레이션(`v1 → vN`)을 채점해야 합니다.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>감사 축</th>
+          <th>핵심 판별 질문 ("보는 눈")</th>
+          <th>탈락(감점) 대표 증상</th>
+          <th class="num">배점</th>
+          <th class="num">비중(%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. 맥락·서사 정합성</strong> <a class="cite" href="#src-20">[20]</a></td>
+          <td>이 시대·기후·기능의 공간에 이 사물과 생명체가 존재할 필연성이 있는가?</td>
+          <td>예쁘다는 이유로 무관한 소품 배치, 생활 흔적·동선 없는 전시장 구도</td>
+          <td class="num">25</td>
+          <td class="num">25.0%</td>
+        </tr>
+        <tr>
+          <td><strong>2. 어포던스·상호작용 일치</strong> <a class="cite" href="#src-1">[1]</a><a class="cite" href="#src-4">[4]</a><a class="cite" href="#src-19">[19]</a></td>
+          <td>접촉하는 발·옷·풀·수면이 물리적으로 눌리고 휘고 반응하는가?</td>
+          <td>구워진 옷 주름, 공중에 뜬 발, 풀을 관통하는 다리, 충격 없는 충돌</td>
+          <td class="num">25</td>
+          <td class="num">25.0%</td>
+        </tr>
+        <tr>
+          <td><strong>3. 셰이더·광원 통일성</strong> <a class="cite" href="#src-5">[5]</a></td>
+          <td>모든 오브젝트가 같은 공기 원근·색온도·명암 규칙(LIGHT+COLOR)을 따르는가?</td>
+          <td>배경과 따로 노는 고채도 에셋, 과다 블룸, 플라스틱 기본 IOR 1.50 남용</td>
+          <td class="num">20</td>
+          <td class="num">20.0%</td>
+        </tr>
+        <tr>
+          <td><strong>4. 시각 위계와 여백</strong></td>
+          <td>주 피사체(초점)와 배경(여백)의 명도·채도·디테일 대비가 분리되는가?</td>
+          <td>화면 전체가 고주파 텍스처로 가득 차 시선이 머물 곳이 없는 피로감</td>
+          <td class="num">15</td>
+          <td class="num">15.0%</td>
+        </tr>
+        <tr>
+          <td><strong>5. 스케일·원거리 연속성</strong></td>
+          <td>근경(cm)→중경(m)→원경(km)으로 갈수록 마모·실루엣·대기가 자연스럽게 이어지는가?</td>
+          <td>근경만 실사이고 원경은 원뿔 나무·단순 박스·사인파 언덕으로 급락</td>
+          <td class="num">15</td>
+          <td class="num">15.0%</td>
+        </tr>
+        <tr class="total-row">
+          <td colspan="3">합계 (Total) — 실전 통과 권장 기준: 85점 이상 및 모든 축 60% 이상</td>
+          <td class="num">100</td>
+          <td class="num">100.0%</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>6.1 사람과 AI의 "보는 눈 + 표현 능력" 동시 훈련 4단계</h3>
+    <ol>
+      <li><strong>흑백 명도(Value) 3단 분해 점검:</strong> 렌더링 이미지를 채도 0% 흑백으로 변환하고 3단계 명도(어둠·중간·밝음)로 줄였을 때 주 피사체 실루엣과 동선이 1초 안에 읽히지 않으면 셰이더보다 조명·구도부터 고칩니다.</li>
+      <li><strong>이질물 제거 테스트(Subtraction Test):</strong> 장면에서 소품·광원·효과를 하나씩 껐을 때 이야기가 약해지지 않는 요소는 과잉 장식이므로 삭제합니다. "더하기"보다 "빼기"가 심미안을 키웁니다.</li>
+      <li><strong>접촉부 4× 확대 검증(Contact &amp; Seam Audit):</strong> 생명체 발바닥-지형, 옷깃-어깨, 기둥-바닥, 수면-해안선 경계를 4배 확대해 접지 그림자(Contact AO), 변형, 습기 전이가 물리적으로 이어지는지 확인합니다.</li>
+      <li><strong>원자적 이진 평가(Atomic Binary Verification):</strong> NVIDIA Cosmos-HumanEval-v1의 방식처럼 "보기 좋은가?"라는 모호한 질문 대신 "그림자 방향이 태양과 일치하는가?(Y/N)", "다리가 풀을 밟을 때 풀잎이 휘는가?(Y/N)", "이 기후에 이 식생이 맞는가?(Y/N)" 같은 이진 문항으로 쪼개 검증합니다 <a class="cite" href="#src-10">[10]</a>.</li>
+    </ol>
+  </section>
+
+  <section id="sec-limits">
+    <h2>7. 근거 한계, 평가 경계 및 검증 참고문헌 (26건)</h2>
+    <div class="callout">
+      <div class="callout-title">방법론적 경계 및 미검증 항목 명시</div>
+      <ul>
+        <li><strong>권위 등급 구분:</strong> 본 보고서의 X(Twitter) 커뮤니티 포스트 4건([1][3][4][5]) 및 해설 기사 2건([6][8])은 실무 트렌드·시각 사례 확인용 Tier-3 자료이며, 핵심 물리·셰이더·아키텍처 결론은 1차 논문·DOI·공식 앱/실제 GLSL 소스 코드(Tier 1, 19건)와 GDC 발표(Tier 2, 1건)에 근거합니다.</li>
+        <li><strong>벤치마크 간 직접 비교 불가:</strong> Genie 4(2분 일관성), BoxWorld(PairedStateBench), NVIDIA Cosmos 3(Cosmos-HumanEval-v1, Physics-IQ, PAI-Bench)는 평가 데이터셋과 제어 조건이 서로 달라 단일 점수로 우열을 서열화할 수 없습니다 <a class="cite" href="#src-6">[6]</a><a class="cite" href="#src-9">[9]</a><a class="cite" href="#src-10">[10]</a>.</li>
+        <li><strong>역사적 기준선(Historical Baselines):</strong> Gibson(1979 원저, 2014 Classic Ed. 재출간), Reynolds(1987), Max(1988), Losasso &amp; Hoppe(2004), Smith &amp; Worch(2010), Aristidou(2011), Yan et al.(2014), Macklin(2016), Li(2020)은 최신 측정치가 아니라 현재까지 유효한 원천 이론·알고리즘 기준선으로 인용했습니다.</li>
+      </ul>
+    </div>
+
+    <ol class="refs">
+      <li id="src-1"><span class="tier-badge">Tier 3</span> Ding-Jiun Huang (@djhuang322), <em>OmniFabric (SIGGRAPH Asia 2026) thread</em> (2026-12-01). <a href="https://x.com/djhuang322/status/2127491200546381920">https://x.com/djhuang322/status/2127491200546381920</a></li>
+      <li id="src-2"><span class="tier-badge">Tier 1</span> Ding-Jiun Huang et al., <em>OmniFabric: Coherent UV Space Texture Synthesis for 3D Garment Reconstruction</em>, SIGGRAPH Asia 2026 / arXiv:2609.30234 (2026-09-30). <a href="https://arxiv.org/abs/2609.30234">https://arxiv.org/abs/2609.30234</a></li>
+      <li id="src-3"><span class="tier-badge">Tier 3</span> 李岳 (@liyue_ai), <em>YouArt Desktop &amp; Fable 5.2 Japanese AI Video Recreation Thread</em> (2026-11-30). <a href="https://x.com/liyue_ai/status/2127361566874165475">https://x.com/liyue_ai/status/2127361566874165475</a></li>
+      <li id="src-4"><span class="tier-badge">Tier 3</span> Karim Beyrouti (@KarimBeyrouti), <em>Procedural Hunting House Centipede in Three.js &amp; WebGPU</em> (2026-12-05). <a href="https://x.com/KarimBeyrouti/status/2129175783327543447">https://x.com/KarimBeyrouti/status/2129175783327543447</a></li>
+      <li id="src-5"><span class="tier-badge">Tier 3</span> 흑뇽 (@hnyonh), <em>같은 AI 3D 모델에서 셰이더(빛+색 규칙) 차이 분석</em> (2026-12-07). <a href="https://x.com/hnyonh/status/2129725612420128779">https://x.com/hnyonh/status/2129725612420128779</a></li>
+      <li id="src-6"><span class="tier-badge">Tier 3</span> alpha (TILNOTE), <em>상상을 실시간으로 렌더링하다: 구글 딥마인드의 차세대 월드 모델 Genie 4 해설</em> (2026-10-29). <a href="https://tilnote.io/pages/6ae32e3797b1a7cb498cd5b2">https://tilnote.io/pages/6ae32e3797b1a7cb498cd5b2</a></li>
+      <li id="src-7"><span class="tier-badge">Tier 1</span> Google DeepMind, <em>Genie 4: A New Generation of World Simulation</em> (2026-10-27). <a href="https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/">https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/</a></li>
+      <li id="src-8"><span class="tier-badge">Tier 3</span> AIDB Daily Papers, <em>BoxWorld: 제어는 월드 엔진에 맡기고 렌더링은 동영상 생성기에 맡긴다</em> (2026-10-26). <a href="https://ai-data-base.com/ko/paper/2610-36371">https://ai-data-base.com/ko/paper/2610-36371</a></li>
+      <li id="src-9"><span class="tier-badge">Tier 1</span> Zike Wu et al., <em>BoxWorld: Let World Engines Control and Video Generators Render</em>, arXiv:2610.36371 (2026-10-26). <a href="https://arxiv.org/abs/2610.36371">https://arxiv.org/abs/2610.36371</a></li>
+      <li id="src-10"><span class="tier-badge">Tier 1</span> Asawaree Bhide &amp; Alexander Schwarz (NVIDIA), <em>NVIDIA Cosmos 3로 피지컬 AI 추론·월드·액션 모델 개발하기</em> (2026-05-29). <a href="https://developer.nvidia.com/ko-kr/blog/develop-physical-ai-reasoning-world-and-action-models-with-nvidia-cosmos-3/">https://developer.nvidia.com/ko-kr/blog/develop-physical-ai-reasoning-world-and-action-models-with-nvidia-cosmos-3/</a></li>
+      <li id="src-11"><span class="tier-badge">Tier 1</span> Google DeepMind &amp; INSAIT, <em>Do Generative Video Models Understand Physical Principles? (Physics-IQ)</em>, arXiv:2501.09038 (2025-01-15). <a href="https://arxiv.org/abs/2501.09038">https://arxiv.org/abs/2501.09038</a></li>
+      <li id="src-12"><span class="tier-badge">Tier 1</span> Physics-IQ Authors, <em>Physics-IQ Verified</em>, arXiv:2606.18943 (2026-06-25). <a href="https://arxiv.org/abs/2606.18943">https://arxiv.org/abs/2606.18943</a></li>
+      <li id="src-13"><span class="tier-badge">Tier 1</span> Tianyi Xie et al., <em>PhysGaussian: Physics-Integrated 3D Gaussians for Generative Dynamics</em>, CVPR 2024. <a href="https://doi.org/10.1109/CVPR52733.2024.00420">https://doi.org/10.1109/CVPR52733.2024.00420</a></li>
+      <li id="src-14"><span class="tier-badge">Tier 1</span> Minchen Li et al., <em>Incremental Potential Contact: Intersection- and Inversion-free, Large-Deformation Dynamics</em>, ACM TOG (SIGGRAPH 2020). <a href="https://doi.org/10.1145/3386569.3392425">https://doi.org/10.1145/3386569.3392425</a></li>
+      <li id="src-15"><span class="tier-badge">Tier 1</span> Miles Macklin, Matthias Müller &amp; Nuttapong Chentanez, <em>XPBD: Position-Based Simulation of Compliant Constrained Dynamics</em>, MiG 2016. <a href="https://doi.org/10.1145/2994258.2994272">https://doi.org/10.1145/2994258.2994272</a></li>
+      <li id="src-16"><span class="tier-badge">Tier 1</span> Andreas Aristidou &amp; Joan Lasenby, <em>FABRIK: A Fast, Iterative Solver for the Inverse Kinematics Problem</em>, Graphical Models 73(5), 2011. <a href="https://doi.org/10.1016/j.gmod.2011.05.003">https://doi.org/10.1016/j.gmod.2011.05.003</a></li>
+      <li id="src-17"><span class="tier-badge">Tier 1</span> Chen Tessler et al. (NVIDIA), <em>MaskedMimic: Unified Physics-Based Character Control Through Masked Motion Inpainting</em>, SIGGRAPH Asia 2024. <a href="https://doi.org/10.1145/3687951">https://doi.org/10.1145/3687951</a></li>
+      <li id="src-18"><span class="tier-badge">Tier 1</span> Craig W. Reynolds, <em>Flocks, Herds, and Schools: A Distributed Behavioral Model</em>, ACM SIGGRAPH 1987. <a href="https://doi.org/10.1145/37402.37406">https://doi.org/10.1145/37402.37406</a></li>
+      <li id="src-19"><span class="tier-badge">Tier 1</span> James J. Gibson, <em>The Ecological Approach to Visual Perception</em> (1979; Classic Ed., Psychology Press, 2014). <a href="https://doi.org/10.4324/9781315740218">https://doi.org/10.4324/9781315740218</a></li>
+      <li id="src-20"><span class="tier-badge">Tier 2</span> Harvey Smith &amp; Matthias Worch, <em>What Happened Here? Environmental Storytelling</em>, GDC 2010. <a href="https://www.gdcvault.com/play/1012647/What-Happened-Here-Environmental">https://www.gdcvault.com/play/1012647/What-Happened-Here-Environmental</a></li>
+      <li id="src-21"><span class="tier-badge">Tier 1</span> Google DeepMind (@GoogleDeepMind), <em>Gemini 4 Neon Mont Blanc Freeride Ski Simulator built in Antigravity with custom shaders and zero pre-made 3D models</em> (2026-11-21). <a href="https://x.com/GoogleDeepMind/status/2123826572385833119">https://x.com/GoogleDeepMind/status/2123826572385833119</a></li>
+      <li id="src-22"><span class="tier-badge">Tier 1</span> Google AI Studio, <em>Chamonix Ski Sim (src/terrain_renderer.js — 10-Level GPU Clipmap, 16-bit Manual RG DEM, Rolling Snow Tracks, 16-Azimuth SVF AO)</em> (2026-11-21). <a href="https://aistudio.google.com/apps/bundled/chamonix_ski_sim">https://aistudio.google.com/apps/bundled/chamonix_ski_sim</a></li>
+      <li id="src-23"><span class="tier-badge">Tier 1</span> HobbyProgrammer5000, <em>Alpine Photoreal Ski Race &amp; Custom Shader Lab (26 GLSL Shaders, Hallasan/Seoraksan DEM, RGBA16F Track FBO, Voellmy Avalanche)</em> (2026-12-07). <a href="https://github.com/hobby-programmer-5000/alpine-snow-shader-lab">https://github.com/hobby-programmer-5000/alpine-snow-shader-lab</a></li>
+      <li id="src-24"><span class="tier-badge">Tier 1</span> Frank Losasso &amp; Hugues Hoppe, <em>Geometry Clipmaps: Terrain Rendering Using Nested Regular Grids</em>, ACM TOG 23(3), 2004. <a href="https://doi.org/10.1145/1015706.1015799">https://doi.org/10.1145/1015706.1015799</a></li>
+      <li id="src-25"><span class="tier-badge">Tier 1</span> Nelson L. Max, <em>Horizon Mapping: Shadows for Bump-Mapped Surfaces</em>, The Visual Computer 4(2), 1988. <a href="https://doi.org/10.1007/BF01905562">https://doi.org/10.1007/BF01905562</a></li>
+      <li id="src-26"><span class="tier-badge">Tier 1</span> Ling-Qi Yan et al., <em>Rendering Glints on High-Resolution Normal-Mapped Specular Surfaces</em>, ACM TOG 33(4), 2014. <a href="https://doi.org/10.1145/2601097.2601155">https://doi.org/10.1145/2601097.2601155</a></li>
+    </ol>
+  </section>
+
+</div>
+</body>
+</html>

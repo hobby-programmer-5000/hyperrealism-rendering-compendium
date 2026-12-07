@@ -193,3 +193,12 @@ scenes `#31–#33`). Check the matching engine section before writing code.
   stair-step spikes); bind with `gl.NEAREST` and decode 4 `texelFetch` corners manually in GLSL.
   Compute valley mist height falloff from `worldPos.y` (not `0.5 * (worldPos.y + camPos.y)`) so tall
   far-field snow peaks keep crisp contrast while low basins retain aerial mist.
+- **Generic single-shader PBR hits a hard photorealism ceiling in real-time WebGL2 (`#37` vs `Chamonix Ski Sim` / `alpine-snow-shader-lab`):**
+  Real-time browser hyperrealism requires decomposing terrain, material micro-optics, and creature-surface
+  interaction into dedicated custom GLSL passes: nested GPU geometry clipmaps (`Losasso & Hoppe 2004`)
+  with geomorphing instead of one static grid, pre-baked multi-azimuth horizon maps (`Max 1988`) plus
+  Sky-View Factor AO for cobalt shadows, multi-scale rotated sastrugi normal/cavity maps (`24m/4.5m/1m`)
+  with shadow-side micro-sculpting, triplanar cliff granite (`>42 deg`), 2-layer irrational-rotation
+  micro-facet glints (`Yan 2014`) with `mod` coordinate wrapping, rolling `RGBA16F` toroidal deformation
+  FBOs (`Barré-Brisebois 2014`) for persistent tracks/berms, and 1:1 shared snow/fog equations across
+  terrain and instanced props (`spruce.frag.glsl`) so assets never look pasted onto the world.

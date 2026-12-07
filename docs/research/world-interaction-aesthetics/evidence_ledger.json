@@ -1,0 +1,408 @@
+{
+  "sources": [
+    {
+      "source_id": "src-1",
+      "canonical_url": "https://x.com/djhuang322/status/2127491200546381920",
+      "final_resolved_url": "https://x.com/djhuang322/status/2127491200546381920",
+      "doi": null,
+      "authority_tier": 3,
+      "data_period": "2026",
+      "published_date": "2026-12-01",
+      "retrieved_utc": "2026-12-07T14:13:24Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "Introducing a new method to turn an in-the-wild garment image into a simulation-ready 3D textured garment",
+        "Existing 3D texturing methods bake shadows/wrinkles and texture distortions onto UV maps, preventing downstream cloth simulation under new poses/lighting."
+      ]
+    },
+    {
+      "source_id": "src-2",
+      "canonical_url": "https://arxiv.org/abs/2609.30234",
+      "final_resolved_url": "https://arxiv.org/abs/2609.30234",
+      "doi": null,
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-09-30",
+      "retrieved_utc": "2026-12-07T14:13:48Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "OmniFabric: Coherent UV Space Texture Synthesis for 3D Garment Reconstruction",
+        "performs texture synthesis directly inside the 2D sewing pattern (UV map) space rather than naively painting over the 3D mesh"
+      ]
+    },
+    {
+      "source_id": "src-3",
+      "canonical_url": "https://x.com/liyue_ai/status/2127361566874165475",
+      "final_resolved_url": "https://x.com/liyue_ai/status/2127361566874165475",
+      "doi": null,
+      "authority_tier": 3,
+      "data_period": "2026",
+      "published_date": "2026-11-30",
+      "retrieved_utc": "2026-12-07T14:13:24Z",
+      "conflict_group": "visual_vs_physics",
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "Its built-in Viral Video Recreation template is insanely good. Whether it's the character's appearance or movements, Fable 5.2 captures everything perfectly."
+      ]
+    },
+    {
+      "source_id": "src-4",
+      "canonical_url": "https://x.com/KarimBeyrouti/status/2129175783327543447",
+      "final_resolved_url": "https://x.com/KarimBeyrouti/status/2129175783327543447",
+      "doi": null,
+      "authority_tier": 3,
+      "data_period": "2026",
+      "published_date": "2026-12-05",
+      "retrieved_utc": "2026-12-07T14:13:24Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "I built it, made it bigger, and gave it your pointer to hunt. It locks on, darts, and stops just short, antennae twitching. @threejs #WebGPU #threejs"
+      ]
+    },
+    {
+      "source_id": "src-5",
+      "canonical_url": "https://x.com/hnyonh/status/2129725612420128779",
+      "final_resolved_url": "https://x.com/hnyonh/status/2129725612420128779",
+      "doi": null,
+      "authority_tier": 3,
+      "data_period": "2026",
+      "published_date": "2026-12-07",
+      "retrieved_utc": "2026-12-07T14:13:24Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "모델보다 셰이더 차이인 경우가 많은데 같은 모델이라도 셰이더만 바꾸면 이렇게 달라져요",
+        "빛과 색을 어떻게 섞어 칠할지 정하는 규칙, 그게 셰이더예요"
+      ]
+    },
+    {
+      "source_id": "src-6",
+      "canonical_url": "https://tilnote.io/pages/6ae32e3797b1a7cb498cd5b2",
+      "final_resolved_url": "https://tilnote.io/pages/6ae32e3797b1a7cb498cd5b2",
+      "doi": null,
+      "authority_tier": 3,
+      "data_period": "2026",
+      "published_date": "2026-10-29",
+      "retrieved_utc": "2026-12-07T14:13:24Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "상상을 실시간으로 렌더링하다: 구글 딥마인드의 차세대 월드 모델 Genie 4 해설",
+        "Maintains coherent simulation up to 2 minutes (2x Genie 3) and supports real-time keyboard navigation + natural-language steering"
+      ]
+    },
+    {
+      "source_id": "src-7",
+      "canonical_url": "https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/",
+      "final_resolved_url": "https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/",
+      "doi": null,
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-10-27",
+      "retrieved_utc": "2026-12-07T14:13:24Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "Genie 4: a new generation of world simulation integrating physics, causality, and synchronized native audio"
+      ]
+    },
+    {
+      "source_id": "src-8",
+      "canonical_url": "https://ai-data-base.com/ko/paper/2610-36371",
+      "final_resolved_url": "https://ai-data-base.com/ko/paper/2610-36371",
+      "doi": null,
+      "authority_tier": 3,
+      "data_period": "2026",
+      "published_date": "2026-10-26",
+      "retrieved_utc": "2026-12-07T14:13:24Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "BoxWorld: 제어는 월드 엔진에 맡기고 렌더링은 동영상 생성기에 맡긴다"
+      ]
+    },
+    {
+      "source_id": "src-9",
+      "canonical_url": "https://arxiv.org/abs/2610.36371",
+      "final_resolved_url": "https://arxiv.org/abs/2610.36371",
+      "doi": null,
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-10-26",
+      "retrieved_utc": "2026-12-07T14:13:24Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "BoxWorld: Let World Engines Control and Video Generators Render",
+        "separates interaction reasoning from generative rendering... exposes the resulting object states through a lightweight interface of layout boxes, persistent object attributes, and dynamic status variables"
+      ]
+    },
+    {
+      "source_id": "src-10",
+      "canonical_url": "https://developer.nvidia.com/ko-kr/blog/develop-physical-ai-reasoning-world-and-action-models-with-nvidia-cosmos-3/",
+      "final_resolved_url": "https://developer.nvidia.com/ko-kr/blog/develop-physical-ai-reasoning-world-and-action-models-with-nvidia-cosmos-3/",
+      "doi": null,
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-05-29",
+      "retrieved_utc": "2026-12-07T14:13:24Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "NVIDIA Cosmos 3로 피지컬 AI 추론·월드·액션 모델 개발하기",
+        "Unified Mixture-of-Transformers (MoT) Architecture... Cosmos 3 Nano (16B)... Cosmos 3 Super (64B)... Cosmos-HumanEval-v1"
+      ]
+    },
+    {
+      "source_id": "src-11",
+      "canonical_url": "https://arxiv.org/abs/2501.09038",
+      "final_resolved_url": "https://arxiv.org/abs/2501.09038",
+      "doi": null,
+      "authority_tier": 1,
+      "data_period": "2025",
+      "published_date": "2025-01-15",
+      "retrieved_utc": "2026-12-07T14:13:57Z",
+      "conflict_group": "visual_vs_physics",
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "Do generative video models understand physical principles? (Physics-IQ)",
+        "High visual realism does not imply physical understanding. Models frequently generated smooth, visually pleasing videos that violated basic physical principles."
+      ]
+    },
+    {
+      "source_id": "src-12",
+      "canonical_url": "https://arxiv.org/abs/2606.18943",
+      "final_resolved_url": "https://arxiv.org/abs/2606.18943",
+      "doi": null,
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-06-25",
+      "retrieved_utc": "2026-12-07T14:13:57Z",
+      "conflict_group": "visual_vs_physics",
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "Physics-IQ Verified: refining prompt quality, ground-truth consistency, and sample-level scoring for physically accurate video generation models"
+      ]
+    },
+    {
+      "source_id": "src-13",
+      "canonical_url": "https://doi.org/10.1109/CVPR52733.2024.00420",
+      "final_resolved_url": "https://doi.org/10.1109/CVPR52733.2024.00420",
+      "doi": "10.1109/CVPR52733.2024.00420",
+      "authority_tier": 1,
+      "data_period": "2024",
+      "published_date": "2024-06-17",
+      "retrieved_utc": "2026-12-07T14:13:53Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "PhysGaussian: Physics-Integrated 3D Gaussians for Generative Dynamics",
+        "What You See Is What You Simulate (WS2) via Material Point Method (MPM)"
+      ]
+    },
+    {
+      "source_id": "src-14",
+      "canonical_url": "https://doi.org/10.1145/3386569.3392425",
+      "final_resolved_url": "https://doi.org/10.1145/3386569.3392425",
+      "doi": "10.1145/3386569.3392425",
+      "authority_tier": 1,
+      "data_period": "2020",
+      "published_date": "2020-07-08",
+      "retrieved_utc": "2026-12-07T14:13:53Z",
+      "conflict_group": null,
+      "historical_baseline": true,
+      "verbatim_excerpts": [
+        "Incremental Potential Contact: Intersection- and Inversion-free, Large-Deformation Dynamics"
+      ]
+    },
+    {
+      "source_id": "src-15",
+      "canonical_url": "https://doi.org/10.1145/2994258.2994272",
+      "final_resolved_url": "https://doi.org/10.1145/2994258.2994272",
+      "doi": "10.1145/2994258.2994272",
+      "authority_tier": 1,
+      "data_period": "2016",
+      "published_date": "2016-10-10",
+      "retrieved_utc": "2026-12-07T14:14:23Z",
+      "conflict_group": null,
+      "historical_baseline": true,
+      "verbatim_excerpts": [
+        "XPBD: Position-Based Simulation of Compliant Constrained Dynamics"
+      ]
+    },
+    {
+      "source_id": "src-16",
+      "canonical_url": "https://doi.org/10.1016/j.gmod.2011.05.003",
+      "final_resolved_url": "https://doi.org/10.1016/j.gmod.2011.05.003",
+      "doi": "10.1016/j.gmod.2011.05.003",
+      "authority_tier": 1,
+      "data_period": "2011",
+      "published_date": "2011-09-01",
+      "retrieved_utc": "2026-12-07T14:14:23Z",
+      "conflict_group": null,
+      "historical_baseline": true,
+      "verbatim_excerpts": [
+        "FABRIK: A fast, iterative solver for the Inverse Kinematics problem"
+      ]
+    },
+    {
+      "source_id": "src-17",
+      "canonical_url": "https://doi.org/10.1145/3687951",
+      "final_resolved_url": "https://doi.org/10.1145/3687951",
+      "doi": "10.1145/3687951",
+      "authority_tier": 1,
+      "data_period": "2024",
+      "published_date": "2024-12-03",
+      "retrieved_utc": "2026-12-07T14:14:26Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "MaskedMimic: Unified Physics-Based Character Control Through Masked Motion Inpainting"
+      ]
+    },
+    {
+      "source_id": "src-18",
+      "canonical_url": "https://doi.org/10.1145/37402.37406",
+      "final_resolved_url": "https://doi.org/10.1145/37402.37406",
+      "doi": "10.1145/37402.37406",
+      "authority_tier": 1,
+      "data_period": "1987",
+      "published_date": "1987-08-01",
+      "retrieved_utc": "2026-12-07T14:14:26Z",
+      "conflict_group": null,
+      "historical_baseline": true,
+      "verbatim_excerpts": [
+        "Flocks, Herds, and Schools: A Distributed Behavioral Model (Reynolds, SIGGRAPH 1987)"
+      ]
+    },
+    {
+      "source_id": "src-19",
+      "canonical_url": "https://doi.org/10.4324/9781315740218",
+      "final_resolved_url": "https://doi.org/10.4324/9781315740218",
+      "doi": "10.4324/9781315740218",
+      "authority_tier": 1,
+      "data_period": "1979",
+      "published_date": "2014-11-13",
+      "retrieved_utc": "2026-12-07T14:14:29Z",
+      "conflict_group": null,
+      "historical_baseline": true,
+      "verbatim_excerpts": [
+        "The Ecological Approach to Visual Perception (James J. Gibson, 1979): An affordance is what the environment offers an animal or organism for action."
+      ]
+    },
+    {
+      "source_id": "src-20",
+      "canonical_url": "https://www.gdcvault.com/play/1012647/What-Happened-Here-Environmental",
+      "final_resolved_url": "https://www.gdcvault.com/play/1012647/What-Happened-Here-Environmental",
+      "doi": null,
+      "authority_tier": 2,
+      "data_period": "2010",
+      "published_date": "2010-03-11",
+      "retrieved_utc": "2026-12-07T14:14:04Z",
+      "conflict_group": null,
+      "historical_baseline": true,
+      "verbatim_excerpts": [
+        "What Happened Here? Environmental Storytelling (Harvey Smith & Matthias Worch, GDC 2010): environments constrain movement, communicate affordances, reinforce identity, and provide narrative context."
+      ]
+    },
+    {
+      "source_id": "src-21",
+      "canonical_url": "https://x.com/GoogleDeepMind/status/2123826572385833119",
+      "final_resolved_url": "https://x.com/GoogleDeepMind/status/2123826572385833119",
+      "doi": null,
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-11-21",
+      "retrieved_utc": "2026-12-07T14:25:12Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "Gemini 4 Neon coded a ski simulator based on real Mont Blanc terrain. Built in @Antigravity with custom shaders and zero pre-made 3D models, it renders carved snow and avalanches live."
+      ]
+    },
+    {
+      "source_id": "src-22",
+      "canonical_url": "https://aistudio.google.com/apps/bundled/chamonix_ski_sim",
+      "final_resolved_url": "https://aistudio.google.com/apps/bundled/chamonix_ski_sim",
+      "doi": null,
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-11-21",
+      "retrieved_utc": "2026-12-07T14:25:12Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "10 nested power-of-two clipmap levels (N = 64): Level 0: 0.55 m vertex spacing right under your skis",
+        "Exact 4-tap manual 16-bit RG bilinear DEM decode",
+        "Rolling 1024x1024 snow-track depression, raised side berms & finite-difference normals",
+        "16-azimuth analytical DEM Sky-View Factor (AO) -> rich cobalt shadows"
+      ]
+    },
+    {
+      "source_id": "src-23",
+      "canonical_url": "https://github.com/hobby-programmer-5000/alpine-snow-shader-lab",
+      "final_resolved_url": "https://github.com/hobby-programmer-5000/alpine-snow-shader-lab",
+      "doi": null,
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-12-07",
+      "retrieved_utc": "2026-12-07T14:21:06Z",
+      "conflict_group": null,
+      "historical_baseline": false,
+      "verbatim_excerpts": [
+        "Multi-scale rotated procedural Snow Normal & Cavity maps (24m / 4.5m / 1.0m)",
+        "Writes to RGBA16F Ping-Pong Track FBO: R = U-trench depression depth, G = Flanking pushed-out snow berm height, B = Edge-carved compacted ice glint intensity",
+        "Precision-Safe 2-Layer Irrational-Rotation Diamond-Dust Glints",
+        "Exact terrain-matched photoreal snow cushion shading (evalLushSnowCushion)"
+      ]
+    },
+    {
+      "source_id": "src-24",
+      "canonical_url": "https://doi.org/10.1145/1015706.1015799",
+      "final_resolved_url": "https://doi.org/10.1145/1015706.1015799",
+      "doi": "10.1145/1015706.1015799",
+      "authority_tier": 1,
+      "data_period": "2004",
+      "published_date": "2004-08-01",
+      "retrieved_utc": "2026-12-07T14:21:06Z",
+      "conflict_group": null,
+      "historical_baseline": true,
+      "verbatim_excerpts": [
+        "Geometry clipmaps: Terrain rendering using nested regular grids (Losasso & Hoppe, ACM TOG 2004)"
+      ]
+    },
+    {
+      "source_id": "src-25",
+      "canonical_url": "https://doi.org/10.1007/BF01905562",
+      "final_resolved_url": "https://doi.org/10.1007/BF01905562",
+      "doi": "10.1007/BF01905562",
+      "authority_tier": 1,
+      "data_period": "1988",
+      "published_date": "1988-03-01",
+      "retrieved_utc": "2026-12-07T14:21:06Z",
+      "conflict_group": null,
+      "historical_baseline": true,
+      "verbatim_excerpts": [
+        "Horizon mapping: Shadows for bump-mapped surfaces (Max, The Visual Computer 1988)"
+      ]
+    },
+    {
+      "source_id": "src-26",
+      "canonical_url": "https://doi.org/10.1145/2601097.2601155",
+      "final_resolved_url": "https://doi.org/10.1145/2601097.2601155",
+      "doi": "10.1145/2601097.2601155",
+      "authority_tier": 1,
+      "data_period": "2014",
+      "published_date": "2014-07-27",
+      "retrieved_utc": "2026-12-07T14:21:06Z",
+      "conflict_group": null,
+      "historical_baseline": true,
+      "verbatim_excerpts": [
+        "Rendering glints on high-resolution normal-mapped specular surfaces (Yan et al., ACM TOG 2014)"
+      ]
+    }
+  ]
+}
