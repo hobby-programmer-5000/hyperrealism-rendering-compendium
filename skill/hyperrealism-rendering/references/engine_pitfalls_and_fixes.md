@@ -188,11 +188,14 @@ scenes `#31–#33`). Check the matching engine section before writing code.
   which injects massive multi-pixel blur—plus `0.10–0.14 px^2` 2D Mip box filter with analytic
   opacity attenuation `sqrt(det_3d / det_f)`), `Hierarchical 3DGS` spatial chunk LOD trees, and
   `Toksvig` / `LEADR` slope-variance specular AA (`dot(dFdx(N), dFdx(N)) + dot(dFdy(N), dFdy(N))`).
-- **WebGL2 16-bit RG-packed heightmap contour stairs & valley mist washout (`#37`):** Never sample a
-  16-bit `RG`-packed height PNG with hardware `gl.LINEAR` (byte rollover `255 -> 0` creates vertical
-  stair-step spikes); bind with `gl.NEAREST` and decode 4 `texelFetch` corners manually in GLSL.
-  Compute valley mist height falloff from `worldPos.y` (not `0.5 * (worldPos.y + camPos.y)`) so tall
-  far-field snow peaks keep crisp contrast while low basins retain aerial mist.
+- **WebGL2 16-bit RG-packed heightmap contour stairs, Canvas 2D alpha premultiplication & valley mist washout (`#37`):**
+  Never sample a 16-bit `RG`-packed height PNG with hardware `gl.LINEAR` (byte rollover `255 -> 0`
+  creates vertical stair-step spikes); bind with `gl.NEAREST` and decode 4 `texelFetch` corners
+  manually in GLSL. Never read back `RGB` channels from an `RGBA` data PNG via HTML5 `<canvas>` 2D
+  `drawImage()`/`getImageData()` when `A` stores a mask (`tree_mask`): browsers premultiply `RGB * A`
+  and silently zero out elevation wherever `A == 0`. Read un-premultiplied texels via a WebGL2 FBO
+  `gl.readPixels()` call instead. Compute valley mist falloff from `worldPos.y` (not midpoint
+  `avgY`) so tall peaks stay crisp.
 - **Generic single-shader PBR hits a hard photorealism ceiling in real-time WebGL2 (`#37` vs `Chamonix Ski Sim` / `alpine-snow-shader-lab`):**
   Real-time browser hyperrealism requires decomposing terrain, material micro-optics, and creature-surface
   interaction into dedicated custom GLSL passes: nested GPU geometry clipmaps (`Losasso & Hoppe 2004`)
