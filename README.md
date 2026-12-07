@@ -1,14 +1,15 @@
 # Hyperrealism Rendering Compendium
 
-Physically based hyperrealism study guide, 43 empirically audited A/B rendering studies (`#01` to `#20`
+Physically based hyperrealism study guide, 48 empirically audited A/B rendering studies (`#01` to `#20`
 Core Physics Compendium spanning `380 nm` thin-film interference to `100,000+ km` planetary rings,
 `#21` to `#30` Hyper3D Real-Time Porting-Pitfall Lab, `#31` to `#35` Living Ecosystems, Multi-Object
 Still Life & World-Grade Far-Field Anti-Collapse, `#36` to `#37` CUDA 2DGS/Mip-Splatting & 7-Layer
 Custom GLSL Alpine World, `#38` to `#40` PhysGaussian MLS-MPM+3DGS, Differentiable 2DGS Training &
-Live WebGL2 FABRIK Creature+XPBD, and `#41` to `#43` X Field-Study Applied Lab: Procedural Commuter
-Station, Kubelka–Munk Spectral Optics & 5-Pass WebGL2 Crisp Refraction/GTAO), 14 CUDA physics
-animations, 6 live WebGL2 browser studies, 2 WCAG AAA verified research reports, and a reusable
-`hyperrealism-rendering` agent skill.
+Live WebGL2 FABRIK Creature+XPBD, `#41` to `#43` X Field-Study Applied Lab, and `#44` to `#48` Wave 13
+Grand Finale: WebGL2 Boids Schooling & Predator Shark, Sub-1ms 3D VXGI + Smoke Alpha Shadows,
+Procedural Ruin & Rusty Rebar OptiX, 31-Wavelength Bragg Structural Color & Acoustic Faraday Cymatics),
+16 CUDA physics animations, 7 live WebGL2 browser studies, 2 WCAG AAA verified research reports, and a
+reusable `hyperrealism-rendering` agent skill.
 
 ![Study #16 Glacial Ice and Study #20 Orbital Aurora Preview](docs/studies/plates/study16_ab_comparison.png)
 
@@ -20,8 +21,8 @@ GitHub Pages serves the `docs/` tree as separate category portals under one doma
 | :--- | :--- |
 | [`/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/) | Main compendium portal linking all sections |
 | [`/guide/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/guide/) | Master Study Guide (48 verified primary sources, WCAG AAA static HTML) |
-| [`/webgl/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/webgl/) | Interactive Real-Time WebGL2 Sextet (`#01`–`#03`, `#37` 7-Layer Alpine World, `#40` FABRIK Centipede + XPBD Cloth, `#43` 5-Pass Crisp Refraction + `0.5x` Fast GTAO) |
-| [`/studies/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/studies/) | Full 43-Study `2x2` A/B verification gallery and 14 CUDA MP4 animations |
+| [`/webgl/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/webgl/) | Interactive Real-Time WebGL2 Septet (`#01`–`#03`, `#37` 7-Layer Alpine World, `#40` FABRIK Centipede + XPBD Cloth, `#43` 5-Pass Crisp Refraction + `0.5x` Fast GTAO, `#44` 360 Boids Sardines + Spine-Skinned Reef Shark) |
+| [`/studies/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/studies/) | Full 48-Study `2x2` A/B verification gallery and 16 CUDA MP4 animations |
 | [`/research/world-interaction-aesthetics/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/research/world-interaction-aesthetics/) | Verified Research Compendium I: World Interaction & Aesthetic Judgment (26 sources, 10 DOIs, WCAG AAA) |
 | [`/research/x-blender-threejs-photorealism/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/research/x-blender-threejs-photorealism/) | Verified Research Compendium II: X `'blender'` & `'threejs'` Photorealism Field Study (21 sources, 6 adopted skill rules, WCAG AAA) |
 | [`/skill/`](https://hobby-programmer-5000.github.io/hyperrealism-rendering-compendium/skill/) | `hyperrealism-rendering` agent skill installation and CLI reference |
@@ -33,11 +34,11 @@ hyperrealism-rendering-compendium/
 ├── docs/                                # GitHub Pages root
 │   ├── index.html                       # Main portal
 │   ├── guide/index.html                 # 48-source Master Study Guide
-│   ├── webgl/                           # Live interactive WebGL2 studies (#01-#03, #37, #40, #43)
-│   ├── studies/                         # 43-Study gallery, 2x2 plates, and 14 MP4 videos
+│   ├── webgl/                           # Live interactive WebGL2 studies (#01-#03, #37, #40, #43, #44)
+│   ├── studies/                         # 48-Study gallery, 2x2 plates, and 16 MP4 videos
 │   ├── research/                        # Verified WCAG AAA HTML research compendiums
 │   └── skill/index.html                 # Skill documentation page
-├── studies/                             # 38 RTX 4090 Python scripts (Mitsuba, Taichi, PyTorch CUDA, Blender OptiX)
+├── studies/                             # 42 RTX 4090 Python scripts (Mitsuba, Taichi, PyTorch CUDA, Blender OptiX)
 ├── skill/hyperrealism-rendering/        # Reusable Antigravity skill + uv CLI + references
 ├── CONTRIBUTORS.md                      # Explicit human and AI role division
 ├── LICENSE                              # Dual-license index
@@ -45,7 +46,7 @@ hyperrealism-rendering-compendium/
 └── LICENSE-CC-BY-4.0                    # CC BY 4.0 (guide, rendered plates, videos)
 ```
 
-## Forty-Three-Study Coverage (`#01` to `#43`)
+## Forty-Eight-Study Coverage (`#01` to `#48`)
 
 | Wave | Studies | Scales & Domains | Engines |
 | :--- | :---: | :--- | :--- |
@@ -61,6 +62,7 @@ hyperrealism-rendering-compendium/
 | Wave 10 (2DGS + Live World) | `#36` to `#37` | PyTorch CUDA 2DGS oriented surfels + CVPR 2024 Mip-Splatting (`32K` surfels, `-7.8%` shimmer, zero floaters, +MP4), live 60 FPS WebGL2 7-Layer Custom GLSL Alpine World (`Max 1988` horizon+SVF, sastrugi, triplanar granite, glints, `RGBA16F` ski FBO, `2,400` snow spruces) | PyTorch 2.8 CUDA, Interactive WebGL2 |
 | Wave 11 (Coupled Worlds Finale) | `#38` to `#40` | PhysGaussian MLS-MPM + 3DGS splat covariance transport (`0.960` arch smash + `4x` zoom + MP4), differentiable 2DGS multi-view Adam training (`111 -> 13` floaters, `-88.3%`, +MP4), live 60 FPS WebGL2 36-leg FABRIK hunting centipede + `2,400` bending grass + live `24x16` XPBD cloth curtain | PyTorch 2.8 CUDA, Interactive WebGL2 |
 | Wave 12 (X Field-Study Applied) | `#41` to `#43` | Procedural commuter train station + bitmap signage split + true 95 km/h 3D motion blur + wet night flare (`32.3s` OptiX), dual-surface corneal refraction + Kubelka–Munk iris + `3.57x` crisp FBO (+MP4), live 5-pass WebGL2 crisp refraction + `0.5x` Fast GTAO + obstacle shoreline waves | Blender 4.2 OptiX, PyTorch 2.8 CUDA, Interactive WebGL2 |
+| Wave 13 (Grand Finale) | `#44` to `#48` | Live 60 FPS WebGL2 360 Boids sardines + 14-bone spine-skinned Blacktip Reef Shark + 900 kelp & Snell god-rays, sub-1ms (`0.84ms`) 3D VXGI + env-map fallback & smoke-transparent alpha shadow maps (+MP4), procedural concrete destruction + 84 rusty rebar rods + backlit dust OptiX, 31-wl CIE 1931 Bragg Morpho/Abalone/Black Opal (`4x` zoom), acoustic Faraday cymatics mercury & dish caustics (+MP4) | Interactive WebGL2, PyTorch 2.8 CUDA, Blender 4.2 OptiX |
 
 ## Installing the `hyperrealism-rendering` Skill
 

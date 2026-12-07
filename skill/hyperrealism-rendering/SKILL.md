@@ -125,12 +125,14 @@ uv run --with pillow "~/.gemini/config/skills/hyperrealism-rendering/scripts/hyp
   for D3D11 FXC, WebGL/Three.js/WebGPU porting (`#21–#30`), Blender 4.2 Cycles OptiX, Taichi 1.7 CUDA,
   PyTorch CUDA, Mitsuba 3, and Windows PowerShell 5.1.
 - [references/twenty_study_recipe_catalog.md](./references/twenty_study_recipe_catalog.md):
-  Compact lookup of all 43 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
+  Compact lookup of all 48 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
   + `#31–#35` ecosystems, still life, and far-field anti-collapse worlds + `#36–#37` PyTorch CUDA
   2DGS/Mip-Splatting and 7-layer custom GLSL Alpine world + `#38–#40` PhysGaussian MLS-MPM+3DGS,
   differentiable 2DGS training, and interactive WebGL2 FABRIK creature + XPBD cloth + `#41–#43`
   X field-study applied Blender OptiX procedural train station, CUDA Kubelka–Munk/crisp refraction
-  optics, and 5-pass WebGL2 crisp FBO + 0.5x Fast GTAO shoreline studio).
+  optics, and 5-pass WebGL2 crisp FBO + 0.5x Fast GTAO shoreline studio + `#44–#48` WebGL2 3D Boids
+  schooling & predator avoidance, sub-1ms 3D VXGI + smoke-transparent shadows, procedural concrete
+  fracture + rusty rebar OptiX, 31-wavelength Bragg structural color, and acoustic Faraday cymatics).
 
 ## Common Mistakes
 

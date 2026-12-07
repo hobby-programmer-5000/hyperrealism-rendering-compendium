@@ -241,3 +241,21 @@ scenes `#31–#33`). Check the matching engine section before writing code.
     to Blender 5.0 Eevee `Repeat` nodes or custom WebGL2/WebGPU `for`-loop fragment shaders.
   - *Hybrid GI & shadow maps:* Pair sub-1ms coarse VXGI cone tracing with environment-map fallback on
     voxel ray misses, and use TSL alpha-modulated shadow maps for semi-transparent smoke or foliage.
+
+## 10. Living Ecosystems, VXGI Timing, Structural Color & Cymatics Traps (`#44–#48`)
+
+- **Segmented sphere chains for marine/organic creatures (`#44`):** Stacking scaled spheres along a spine
+  reads as a beaded caterpillar instead of a sleek organism. Loft one continuous fuselage + hydrofoil fin
+  mesh and skin vertices along a uniform bone-spine array (`uSpinePos[14]`, `uSpineFwd[14]`) in the vertex
+  shader for smooth sinusoidal undulation with zero segment seams.
+- **Cold CUDA JIT contaminating sub-1ms VXGI build telemetry (`#45`):** Timing PyTorch 3D voxelization +
+  `avg_pool3d` mipmap generation on the very first call captures `15–20 ms` of one-time kernel launch
+  overhead instead of the true `< 1 ms` (`0.84 ms`) steady-state continue-mode build cost. Always run one
+  warmup voxel build followed by `torch.cuda.synchronize()` before timing frames.
+- **Camera `right = cross(fwd, up)` horizontal sign flip on `4x` ROI crops (`#47`):** When a camera looks
+  along `+Z` with `+Y` up, `cross(+Z, +Y) = -X`, placing negative-`X` subjects on the RIGHT half of the
+  image. Visually confirm subject pixel coordinates before computing `4x` inset crop rectangles.
+- **Origin radial-spoke singularity in circular Faraday standing waves (`#48`):** Multiplying radial
+  cosines directly by `cos(m * atan2(z, x))` creates a pinched star discontinuity at `r -> 0`. Enforce
+  physical Bessel `J_m(k*r)` behavior near the center by multiplying azimuthal harmonics by an origin
+  envelope (`clamp(r / r0, 0, 1)^2.2`) blended with a smooth axisymmetric `J_0` dome.

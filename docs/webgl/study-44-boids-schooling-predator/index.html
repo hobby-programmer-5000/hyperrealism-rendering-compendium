@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Study #44 — Living ↔ Living: 3D Boids 360-Fish Bait Ball &amp; Predator Reef Shark (WebGL2)</title>
+<style>
+  :root {
+    --bg: #020c16;
+    --panel: rgba(5, 16, 28, 0.82);
+    --border: rgba(88, 224, 255, 0.24);
+    --text: #eaf5ff;
+    --muted: #8cb2cf;
+    --cyan: #58e5ff;
+    --amber: #f6c453;
+    --green: #69e2a8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+  #hud {
+    position: fixed; top: 14px; left: 14px; width: 342px; padding: 14px 16px;
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 36px rgba(0,0,0,0.52);
+    z-index: 10; font-size: 12px; line-height: 1.45; user-select: none;
+  }
+  #hud.hidden { display: none; }
+  .title { font-size: 13px; font-weight: 700; color: #f6fbff; display: flex; justify-content: space-between; align-items: center; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(88,229,255,0.16); color: var(--cyan); border: 1px solid rgba(88,229,255,0.34); }
+  .subtitle { color: var(--muted); font-size: 11px; margin-top: 3px; margin-bottom: 10px; }
+  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 9px; }
+  .mode-btn {
+    background: rgba(255,255,255,0.05); color: #cbd8e8; border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 7px; padding: 6px 4px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .mode-btn.active { background: linear-gradient(135deg, rgba(88,229,255,0.28), rgba(105,226,168,0.24)); color: #fff; border-color: var(--cyan); }
+  #modeDesc { margin-bottom: 9px; padding: 6px 9px; border-radius: 7px; background: rgba(88,229,255,0.08); border-left: 2.5px solid var(--cyan); font-size: 11px; color: #dbe9f9; }
+  .telemetry {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;
+    padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.07);
+    font-family: "JetBrains Mono", "Consolas", monospace; font-size: 11px;
+  }
+  .metric-label { color: var(--muted); font-size: 10px; display: block; }
+  .metric-val { color: #f1f7ff; font-weight: 700; }
+  .metric-val.cyan { color: var(--cyan); }
+  .metric-val.green { color: var(--green); }
+  .metric-val.amber { color: var(--amber); }
+  .hint { margin-top: 8px; color: var(--muted); font-size: 10.5px; }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+<div id="hud">
+  <div class="title">
+    <span>Study #44 · Living ↔ Living</span>
+    <span class="badge" id="fpsBadge">60 FPS</span>
+  </div>
+  <div class="subtitle">360 Boids Silver Sardines + Spine-Skinned Blacktip Reef Shark + 900 Kelp + Caustics</div>
+  <div class="modes">
+    <button class="mode-btn" data-mode="0">A · Random</button>
+    <button class="mode-btn" data-mode="1">B · Boids</button>
+    <button class="mode-btn" data-mode="2">C · Optics</button>
+    <button class="mode-btn" data-mode="3">D · Hero</button>
+  </div>
+  <div id="modeDesc">Mode C: Full Living ↔ Living Boids Schooling + Predator Avoidance Void + Iridescent Scales + Swaying Kelp + Floor Caustics.</div>
+  <div class="telemetry">
+    <div><span class="metric-label">SCHOOL COHESION</span><span class="metric-val cyan" id="valPol">0.84</span></div>
+    <div><span class="metric-label">EVADING FISH</span><span class="metric-val amber" id="valEvade">0 / 360</span></div>
+    <div><span class="metric-label">PREDATOR SPEED</span><span class="metric-val green" id="valShark">3.2 m/s</span></div>
+    <div><span class="metric-label">KELP + PLANKTON</span><span class="metric-val cyan">900 + 500</span></div>
+  </div>
+  <div class="hint">Move cursor to steer Reef Shark · Right-drag orbit · Scroll zoom · Keys 1–4</div>
+</div>
+
+<script>
+"use strict";
+
+// ============================================================================
+// Study #44 v2: Living Organism <-> Living Organism (3D Boids + Reef Shark)
+//   - 360 Hardware-Instanced Silver Sardines (Reynolds Separation/Alignment/Cohesion
+//     + Predator Avoidance Void + Carangiform Tail Undulation + Guanine Iridescence)
+//   - Continuous Smooth Lofted & 14-Bone Spine-Skinned Blacktip Reef Shark
+//     (streamlined torpedo fuselage, swept dorsal/pectoral/pelvic/heterocercal tail fins,
+//      gill slits, predator eye, dark fin tips, animated dorsal caustics)
+//   - 900 Swaying Underwater Kelp Blades + 500 Sunlit Plankton Motes
+//   - Sculpted Sandy Reef Seabed with High-Contrast Animated Caustics
+//   - Beer-Lambert Water Depth Absorption + Volumetric Snell's Window God-Rays
+//   - Single-Pass AgX (Zero Double-Gamma, Strict GLSL ES 3.00 lo < hi smoothstep)
+// ============================================================================
+
+const params = new URLSearchParams(window.location.search);
+const SHOW_HUD = params.get("hud") !== "0";
+let MODE = parseInt(params.get("mode") ?? "2", 10);
+if (Number.isNaN(MODE) || MODE < 0 || MODE > 3) MODE = 2;
+if (!SHOW_HUD) document.getElementById("hud").classList.add("hidden");
+
+const canvas = document.getElementById("glcanvas");
+const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, depth: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+if (!gl) throw new Error("WebGL2 unavailable");
+
+let rngS = 442026;
+function rand() { rngS = (rngS * 1664525 + 1013904223) >>> 0; return rngS / 4294967296; }
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+function mix(a, b, t) { return a + (b - a) * t; }
+
+function mat4Perspective(fovy, aspect, near, far) {
+  const f = 1.0 / Math.tan(fovy * 0.5), nf = 1.0 / (near - far);
+  const m = new Float32Array(16);
+  m[0] = f / aspect; m[5] = f; m[10] = (far + near) * nf; m[11] = -1.0; m[14] = 2.0 * far * near * nf;
+  return m;
+}
+function mat4LookAt(eye, ctr, up) {
+  let zx = eye[0]-ctr[0], zy = eye[1]-ctr[1], zz = eye[2]-ctr[2];
+  let zl = Math.hypot(zx, zy, zz) || 1; zx/=zl; zy/=zl; zz/=zl;
+  let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+  let xl = Math.hypot(xx, xy, xz) || 1; xx/=xl; xy/=xl; xz/=xl;
+  let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+  return new Float32Array([
+    xx, yx, zx, 0,  xy, yy, zy, 0,  xz, yz, zz, 0,
+    -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+  ]);
+}
+function mat4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+    o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+  return o;
+}
+
+// ============================================================================
+// 1. 360 3D Boids Silver Sardines + 14-Bone Spine Predator Blacktip Reef Shark
+// ============================================================================
+const NUM_FISH = 360;
+const fishPos = new Float32Array(NUM_FISH * 3);
+const fishVel = new Float32Array(NUM_FISH * 3);
+const fishMeta = new Float32Array(NUM_FISH * 2); // phase, size
+const fishInst = new Float32Array(NUM_FISH * 12); // pos(3), scale(1), vel(3), phase(1), flash(1), pad(3)
+
+const SHARK_SEGS = 14;
+const sharkSpine = [];
+const spinePosBuf = new Float32Array(SHARK_SEGS * 3);
+const spineFwdBuf = new Float32Array(SHARK_SEGS * 3);
+const sharkTarget = { x: 0.0, y: 1.9, z: 0.0, manual: false };
+let simTime = 0.0;
+let evadingCount = 0;
+let polarization = 0.0;
+
+function reefHeight(x, z) {
+  const sand = -0.32 + 0.28 * Math.sin(x * 0.34 + 0.5) * Math.cos(z * 0.32 - 0.4) + 0.11 * Math.sin(x * 1.15 - z * 0.85);
+  const ripples = 0.032 * Math.sin(x * 4.4 + z * 1.8) * Math.cos(z * 0.9);
+  return sand + ripples;
+}
+
+function initEcosystem() {
+  for (let i = 0; i < NUM_FISH; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = 0.95 + Math.sqrt(rand()) * 2.35;
+    const h = 0.95 + rand() * 2.25;
+    fishPos[i*3+0] = Math.cos(a) * rad;
+    fishPos[i*3+1] = h;
+    fishPos[i*3+2] = Math.sin(a) * rad;
+    const spd = 2.0 + rand() * 0.6;
+    fishVel[i*3+0] = -Math.sin(a) * spd;
+    fishVel[i*3+1] = (rand() - 0.5) * 0.38;
+    fishVel[i*3+2] =  Math.cos(a) * spd;
+    fishMeta[i*2+0] = rand() * Math.PI * 2;
+    fishMeta[i*2+1] = 0.82 + rand() * 0.34;
+  }
+  sharkSpine.length = 0;
+  for (let i = 0; i < SHARK_SEGS; i++) {
+    sharkSpine.push({ x: -2.3 - i * 0.21, y: 1.95, z: -0.35, yaw: 0.12, pitch: 0.0 });
+  }
+}
+
+function stepEcosystem(dt, flockingOn) {
+  const sh = sharkSpine[0];
+  if (!sharkTarget.manual) {
+    const ph = simTime * 0.66;
+    sharkTarget.x = 2.45 * Math.sin(ph);
+    sharkTarget.y = 1.92 + 0.48 * Math.sin(ph * 1.4);
+    sharkTarget.z = 1.70 * Math.sin(ph * 2.0) * 0.62;
+  }
+  const sdx = sharkTarget.x - sh.x, sdy = sharkTarget.y - sh.y, sdz = sharkTarget.z - sh.z;
+  const sharkSpd = 3.15;
+  const desiredYaw = Math.atan2(sdz, sdx);
+  let yDiff = desiredYaw - sh.yaw;
+  while (yDiff > Math.PI) yDiff -= Math.PI * 2;
+  while (yDiff < -Math.PI) yDiff += Math.PI * 2;
+  sh.yaw += clamp(yDiff, -3.1 * dt, 3.1 * dt);
+  sh.pitch = mix(sh.pitch, clamp(Math.atan2(sdy, Math.hypot(sdx, sdz) + 0.01), -0.42, 0.42), clamp(3.8 * dt, 0, 1));
+  const wag = Math.sin(simTime * 6.8) * 0.065;
+  sh.x += Math.cos(sh.yaw + wag) * Math.cos(sh.pitch) * sharkSpd * dt;
+  sh.y = clamp(sh.y + Math.sin(sh.pitch) * sharkSpd * dt, 0.82, 3.7);
+  sh.z += Math.sin(sh.yaw + wag) * Math.cos(sh.pitch) * sharkSpd * dt;
+
+  // Smooth articulated spine chain with sinusoidal propulsion wave
+  for (let i = 1; i < SHARK_SEGS; i++) {
+    const prev = sharkSpine[i - 1], cur = sharkSpine[i];
+    const dx = prev.x - cur.x, dy = prev.y - cur.y, dz = prev.z - cur.z;
+    const d = Math.hypot(dx, dy, dz) || 1e-4;
+    const sp = 0.215;
+    const tFrac = i / (SHARK_SEGS - 1);
+    const tailWag = Math.sin(simTime * 7.2 - i * 0.46) * 0.022 * tFrac * tFrac;
+    const nx = dx / d, ny = dy / d, nz = dz / d;
+    cur.x = prev.x - nx * sp - nz * tailWag;
+    cur.y = prev.y - ny * sp;
+    cur.z = prev.z - nz * sp + nx * tailWag;
+    cur.yaw = Math.atan2(nz, nx);
+    cur.pitch = Math.asin(clamp(ny, -0.95, 0.95));
+  }
+
+  for (let i = 0; i < SHARK_SEGS; i++) {
+    const s = sharkSpine[i];
+    spinePosBuf[i*3+0] = s.x;
+    spinePosBuf[i*3+1] = s.y;
+    spinePosBuf[i*3+2] = s.z;
+    let fx, fy, fz;
+    if (i === 0) {
+      fx = Math.cos(s.yaw) * Math.cos(s.pitch);
+      fy = Math.sin(s.pitch);
+      fz = Math.sin(s.yaw) * Math.cos(s.pitch);
+    } else {
+      const p = sharkSpine[i - 1];
+      fx = p.x - s.x; fy = p.y - s.y; fz = p.z - s.z;
+    }
+    const fl = Math.hypot(fx, fy, fz) || 1;
+    spineFwdBuf[i*3+0] = fx / fl;
+    spineFwdBuf[i*3+1] = fy / fl;
+    spineFwdBuf[i*3+2] = fz / fl;
+  }
+
+  // Update 360 Boids silver sardines
+  let evade = 0;
+  let sumVx = 0, sumVy = 0, sumVz = 0;
+  const sMid = sharkSpine[4];
+
+  for (let i = 0; i < NUM_FISH; i++) {
+    const ix = i * 3;
+    let px = fishPos[ix], py = fishPos[ix+1], pz = fishPos[ix+2];
+    let vx = fishVel[ix], vy = fishVel[ix+1], vz = fishVel[ix+2];
+    let flash = 0.0;
+
+    if (!flockingOn) {
+      const ang = fishMeta[i*2+0] + simTime * 0.55;
+      vx = mix(vx, Math.cos(ang) * 1.4, dt * 1.2);
+      vy = mix(vy, Math.sin(ang * 1.3) * 0.35, dt * 1.2);
+      vz = mix(vz, Math.sin(ang) * 1.4, dt * 1.2);
+    } else {
+      let sepX = 0, sepY = 0, sepZ = 0;
+      let aliX = 0, aliY = 0, aliZ = 0;
+      let cohX = 0, cohY = 0, cohZ = 0;
+      let nCount = 0;
+
+      for (let j = 0; j < NUM_FISH; j += 2) {
+        if (j === i) continue;
+        const jx = j * 3;
+        const dx = px - fishPos[jx], dy = py - fishPos[jx+1], dz = pz - fishPos[jx+2];
+        const d2 = dx*dx + dy*dy + dz*dz;
+        if (d2 < 1.40 && d2 > 1e-5) {
+          if (d2 < 0.25) {
+            const invD = 1.0 / (d2 + 0.02);
+            sepX += dx * invD; sepY += dy * invD; sepZ += dz * invD;
+          }
+          aliX += fishVel[jx]; aliY += fishVel[jx+1]; aliZ += fishVel[jx+2];
+          cohX += fishPos[jx]; cohY += fishPos[jx+1]; cohZ += fishPos[jx+2];
+          nCount++;
+        }
+      }
+
+      let ax = 0, ay = 0, az = 0;
+      if (nCount > 0) {
+        ax += sepX * 1.90 + (aliX / nCount - vx) * 1.70 + (cohX / nCount - px) * 1.20;
+        ay += sepY * 1.90 + (aliY / nCount - vy) * 1.70 + (cohY / nCount - py) * 1.20;
+        az += sepZ * 1.90 + (aliZ / nCount - vz) * 1.70 + (cohZ / nCount - pz) * 1.20;
+      }
+
+      // Bait-ball orbital vortex cohesion
+      const hdx = -px, hdy = 2.02 - py, hdz = -pz;
+      const hd = Math.hypot(hdx, hdz) + 0.01;
+      ax += hdx * 0.64 - (pz / hd) * 0.76;
+      ay += hdy * 1.12;
+      az += hdz * 0.64 + (px / hd) * 0.76;
+
+      // Predator avoidance void around shark head & torso!
+      const pdx = px - sh.x, pdy = py - sh.y, pdz = pz - sh.z;
+      const pd2 = pdx*pdx + pdy*pdy + pdz*pdz;
+      const avoidR = 1.85;
+      if (pd2 < avoidR * avoidR) {
+        const pd = Math.sqrt(pd2) + 0.01;
+        const urgency = 1.0 - pd / avoidR;
+        const burst = urgency * urgency * 30.0;
+        ax += (pdx / pd) * burst;
+        ay += (pdy / pd) * burst;
+        az += (pdz / pd) * burst;
+        flash = urgency;
+        evade++;
+      } else {
+        const mdx = px - sMid.x, mdy = py - sMid.y, mdz = pz - sMid.z;
+        const md2 = mdx*mdx + mdy*mdy + mdz*mdz;
+        if (md2 < 1.35 * 1.35) {
+          const md = Math.sqrt(md2) + 0.01;
+          const u2 = 1.0 - md / 1.35;
+          ax += (mdx / md) * u2 * u2 * 16.0;
+          ay += (mdy / md) * u2 * u2 * 16.0;
+          az += (mdz / md) * u2 * u2 * 16.0;
+          flash = Math.max(flash, u2 * 0.7);
+        }
+      }
+
+      vx += ax * dt; vy += ay * dt; vz += az * dt;
+      const spd = Math.hypot(vx, vy, vz) || 1;
+      const targetSpd = clamp(spd, 1.68, 3.95 + flash * 1.55);
+      vx = (vx / spd) * targetSpd;
+      vy = (vy / spd) * targetSpd;
+      vz = (vz / spd) * targetSpd;
+    }
+
+    px += vx * dt; py += vy * dt; pz += vz * dt;
+    const rHor = Math.hypot(px, pz);
+    if (rHor > 4.75) { px *= 4.75 / rHor; pz *= 4.75 / rHor; }
+    py = clamp(py, reefHeight(px, pz) + 0.45, 4.10);
+
+    fishPos[ix] = px; fishPos[ix+1] = py; fishPos[ix+2] = pz;
+    fishVel[ix] = vx; fishVel[ix+1] = vy; fishVel[ix+2] = vz;
+
+    const sp = Math.hypot(vx, vy, vz) || 1;
+    sumVx += vx / sp; sumVy += vy / sp; sumVz += vz / sp;
+
+    const o = i * 12;
+    fishInst[o+0] = px; fishInst[o+1] = py; fishInst[o+2] = pz; fishInst[o+3] = fishMeta[i*2+1];
+    fishInst[o+4] = vx / sp; fishInst[o+5] = vy / sp; fishInst[o+6] = vz / sp;
+    fishInst[o+7] = fishMeta[i*2+0];
+    fishInst[o+8] = flash; fishInst[o+9] = 0; fishInst[o+10] = 0; fishInst[o+11] = 0;
+  }
+
+  evadingCount = evade;
+  polarization = Math.hypot(sumVx, sumVy, sumVz) / NUM_FISH;
+}
+
+// ============================================================================
+// 2. WebGL2 Shaders (Single-Pass AgX, Strict lo < hi smoothstep, Beer-Lambert)
+// ============================================================================
+function compileSh(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function createProg(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileSh(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compileSh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+
+const COMMON_GLSL = `#version 300 es
+precision highp float;
+
+vec3 agxApprox(vec3 x) {
+  vec3 x2 = x * x, x4 = x2 * x2;
+  return 15.5*x4*x2 - 40.14*x4*x + 31.96*x4 - 6.868*x2*x + 0.4298*x2 + 0.1191*x - 0.00232;
+}
+vec3 agxTonemap(vec3 val, float punch) {
+  const mat3 m1 = mat3(
+    0.84247906, 0.04232824, 0.04237565,
+    0.07843360, 0.87846864, 0.07843360,
+    0.07922375, 0.07916613, 0.87914297
+  );
+  const mat3 m2 = mat3(
+    1.19687900, -0.05289685, -0.05297164,
+    -0.09802088, 1.15190313, -0.09804345,
+    -0.09902974, -0.09896118, 1.15107367
+  );
+  val = max(val, vec3(1e-5));
+  val = clamp(log2(m1 * val), -12.47393, 4.026069);
+  val = (val + 12.47393) / (4.026069 + 12.47393);
+  val = clamp(m2 * agxApprox(val), 0.0, 1.0);
+  // Single-pass AgX display sRGB output (zero duplicate gamma!)
+  float luma = dot(val, vec3(0.2126, 0.7152, 0.0722));
+  val = mix(vec3(luma), val, 1.14 + 0.18 * punch);
+  return pow(clamp(val, 0.0, 1.0), vec3(1.06 + 0.14 * punch));
+}
+
+// Sharp animated Voronoi-like dual-wave marine caustics network
+float evalCaustic(vec2 xz, float t) {
+  vec2 p = xz * 1.45;
+  float w1 = sin(p.x * 2.4 + p.y * 1.9 + t * 1.8) + cos(p.y * 2.8 - p.x * 1.7 - t * 1.4);
+  float w2 = sin(p.x * 4.1 - p.y * 3.6 - t * 2.3) + cos(p.x * 2.1 + p.y * 4.3 + t * 1.6);
+  float ridge1 = 1.0 - clamp(abs(w1) * 0.55, 0.0, 1.0);
+  float ridge2 = 1.0 - clamp(abs(w2) * 0.55, 0.0, 1.0);
+  return pow(ridge1, 4.0) * 0.75 + pow(ridge2, 5.0) * 0.65;
+}
+
+// Beer-Lambert marine optical absorption + deep pelagic turquoise fog + volumetric sun shafts!
+vec3 applyUnderwaterOptics(vec3 col, vec3 pos, vec3 camPos, float opticsOn, float hero, float t) {
+  float d = length(pos - camPos);
+  vec3 waterFog = hero > 0.5 ? vec3(0.006, 0.058, 0.118) : (opticsOn > 0.5 ? vec3(0.012, 0.105, 0.175) : vec3(0.06, 0.09, 0.125));
+  if (opticsOn < 0.5) {
+    float f = 1.0 - exp(-d * 0.065);
+    return mix(col, waterFog, clamp(f, 0.0, 0.85));
+  }
+  vec3 att = exp(-d * vec3(0.30, 0.105, 0.068));
+  vec3 outC = col * att + waterFog * (1.0 - att);
+  if (hero > 0.5) {
+    // Diagonal sunlit god-ray curtains piercing down from Snell's window
+    float rayCoord = pos.x * 1.25 - pos.y * 0.42 + pos.z * 0.35;
+    float s1 = pow(0.5 + 0.5 * sin(rayCoord * 2.2 + t * 0.55), 5.0);
+    float s2 = pow(0.5 + 0.5 * cos(rayCoord * 3.9 - t * 0.38), 6.0);
+    float yBoost = smoothstep(-0.2, 4.0, pos.y);
+    outC += vec3(0.14, 0.52, 0.62) * (s1 * 0.75 + s2 * 0.55) * yBoost * (1.0 - exp(-d * 0.25)) * 0.72;
+  }
+  return outC;
+}
+`;
+
+// --- Backdrop Dome with Deep Pelagic Blue + Bright Snell's Window & Dramatic God-Rays ---
+const bgVS = `#version 300 es
+precision highp float;
+out vec2 vUV;
+void main() {
+  vec2 p = vec2((gl_VertexID == 1) ? 3.0 : -1.0, (gl_VertexID == 2) ? 3.0 : -1.0);
+  vUV = p * 0.5 + 0.5;
+  gl_Position = vec4(p, 0.9999, 1.0);
+}
+`;
+const bgFS = COMMON_GLSL + `
+in vec2 vUV;
+uniform float uOptics;
+uniform float uHero;
+uniform float uTime;
+out vec4 fragColor;
+void main() {
+  vec3 bot = uHero > 0.5 ? vec3(0.002, 0.022, 0.056) : (uOptics > 0.5 ? vec3(0.008, 0.052, 0.102) : vec3(0.045, 0.068, 0.095));
+  vec3 top = uHero > 0.5 ? vec3(0.018, 0.165, 0.265) : (uOptics > 0.5 ? vec3(0.028, 0.205, 0.310) : vec3(0.095, 0.135, 0.175));
+  vec3 col = mix(bot, top, pow(vUV.y, 1.35));
+  if (uOptics > 0.5) {
+    // Snell's window bright overhead sunburst + sharp diagonal crepuscular god-ray shafts!
+    float sx = vUV.x - 0.58;
+    float sy = vUV.y - 0.99;
+    float snellCore = exp(-(sx*sx*9.0 + sy*sy*28.0));
+    float snellHalo = exp(-(sx*sx*2.4 + sy*sy*7.5));
+    // Perspective-converging diagonal beams radiating from (0.58, 1.18)
+    vec2 fromSun = vec2(vUV.x - 0.58, vUV.y - 1.18);
+    float ang = atan(fromSun.x, -fromSun.y);
+    float rDist = length(fromSun);
+    float beam1 = pow(0.5 + 0.5 * sin(ang * 24.0 + uTime * 0.55), 5.0);
+    float beam2 = pow(0.5 + 0.5 * cos(ang * 39.0 - uTime * 0.42 + 1.1), 6.0);
+    float beam3 = pow(0.5 + 0.5 * sin(ang * 13.0 + uTime * 0.28), 3.0);
+    float shaftMask = (1.0 - smoothstep(0.10, 1.15, rDist)) * smoothstep(0.06, 0.92, vUV.y);
+    float heroGain = uHero > 0.5 ? 1.0 : 0.34;
+    col += vec3(0.55, 0.96, 1.00) * snellCore * (uHero > 0.5 ? 2.4 : 0.75);
+    col += vec3(0.12, 0.48, 0.62) * snellHalo * (uHero > 0.5 ? 1.05 : 0.48);
+    col += vec3(0.18, 0.68, 0.78) * (beam1 * 0.70 + beam2 * 0.55 + beam3 * 0.35) * shaftMask * heroGain * 1.45;
+  }
+  fragColor = vec4(agxTonemap(col, uHero), 1.0);
+}
+`;
+
+// --- Reef Floor with High-Contrast Animated Caustic Web ---
+const reefVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+uniform mat4 uVP;
+out vec3 vPos;
+out vec3 vNorm;
+void main() { vPos = aPos; vNorm = aNorm; gl_Position = uVP * vec4(aPos, 1.0); }
+`;
+const reefFS = COMMON_GLSL + `
+in vec3 vPos;
+in vec3 vNorm;
+uniform vec3 uCamPos;
+uniform float uOptics;
+uniform float uHero;
+uniform float uTime;
+out vec4 fragColor;
+void main() {
+  vec3 N = normalize(vNorm);
+  vec3 L = normalize(vec3(0.32, 0.92, 0.22));
+  float ndl = max(dot(N, L), 0.0);
+  float patchN = 0.5 + 0.5 * sin(vPos.x * 1.8 + 0.4) * cos(vPos.z * 1.7 - 0.3);
+  vec3 sand = mix(vec3(0.12, 0.16, 0.15), vec3(0.34, 0.32, 0.24), patchN);
+  vec3 col = sand * (0.20 + 0.85 * ndl);
+  if (uOptics > 0.5) {
+    float c = evalCaustic(vPos.xz, uTime);
+    col += vec3(0.38, 0.95, 1.00) * c * (uHero > 0.5 ? 1.85 : 1.15);
+  }
+  col = applyUnderwaterOptics(col, vPos, uCamPos, uOptics, uHero, uTime);
+  fragColor = vec4(agxTonemap(col, uHero), 1.0);
+}
+`;
+
+// --- 360 Hardware-Instanced Silver Sardines (Smooth Fusiform + Guanine Scale Glint) ---
+const fishVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;  // Fish mesh along +X (nose=+0.20, tail=-0.24)
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec4 aPosScale; // xyz, scale
+layout(location=3) in vec4 aVelPhase; // dir xyz, phase
+layout(location=4) in vec4 aFlash;    // x = predator panic flash
+uniform mat4 uVP;
+uniform float uTime;
+uniform float uOptics;
+out vec3 vPos;
+out vec3 vNorm;
+out vec3 vLocal;
+out float vFlash;
+void main() {
+  vec3 fwd = normalize(aVelPhase.xyz);
+  vec3 refUp = abs(fwd.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+  vec3 right = normalize(cross(fwd, refUp));
+  vec3 up = cross(right, fwd);
+
+  // Sinusoidal carangiform tail-fin swimming undulation (strict lo < hi smoothstep!)
+  vec3 lp = aPos;
+  float tailWeight = 1.0 - smoothstep(-0.24, 0.08, lp.x);
+  float wiggle = sin(uTime * (13.0 + 7.5 * aFlash.x) + aVelPhase.w + lp.x * 16.0) * 0.044 * tailWeight;
+  lp.z += wiggle;
+  lp *= aPosScale.w;
+
+  vec3 wp = aPosScale.xyz + fwd * lp.x + up * lp.y + right * lp.z;
+  vec3 wn = normalize(fwd * aNorm.x + up * aNorm.y + right * aNorm.z);
+  vPos = wp;
+  vNorm = wn;
+  vLocal = aPos;
+  vFlash = aFlash.x;
+  gl_Position = uVP * vec4(wp, 1.0);
+}
+`;
+const fishFS = COMMON_GLSL + `
+in vec3 vPos;
+in vec3 vNorm;
+in vec3 vLocal;
+in float vFlash;
+uniform vec3 uCamPos;
+uniform float uOptics;
+uniform float uHero;
+uniform float uTime;
+out vec4 fragColor;
+void main() {
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(uCamPos - vPos);
+  vec3 L = normalize(vec3(0.32, 0.92, 0.22));
+  vec3 H = normalize(L + V);
+  float ndl = max(dot(N, L), 0.0);
+  float ndv = max(dot(N, V), 0.0);
+
+  // Counter-shaded Atlantic sardine: deep indigo-teal back, gleaming silver-chrome flanks, dark eye!
+  float dorsal = smoothstep(-0.015, 0.036, vLocal.y);
+  vec3 belly = vec3(0.84, 0.91, 0.96);
+  vec3 back  = vec3(0.04, 0.18, 0.34);
+  vec3 alb = mix(belly, back, dorsal);
+  // Subtle lateral stripe & fish eye near nose (+0.135, +0.010)
+  float eyeD = length(vLocal.xy - vec2(0.132, 0.011));
+  float eyeMask = 1.0 - smoothstep(0.008, 0.015, eyeD);
+  alb = mix(alb, vec3(0.02, 0.03, 0.05), eyeMask);
+
+  vec3 col;
+  if (uOptics < 0.5) {
+    col = alb * (0.28 + 0.82 * ndl);
+  } else {
+    // Anisotropic guanine-crystal iridescent scale shimmer + mirror-chrome flash!
+    float scalePat = 0.88 + 0.12 * sin(vLocal.x * 165.0) * sin(vLocal.y * 220.0);
+    float fres = 0.25 + 0.75 * pow(1.0 - ndv, 3.0);
+    float spec = pow(max(dot(N, H), 0.0), 86.0) * (3.4 + 2.8 * vFlash);
+    vec3 irid = mix(vec3(0.52, 0.96, 1.00), vec3(1.00, 0.92, 0.65), pow(1.0 - ndv, 2.2));
+    float caust = evalCaustic(vPos.xz * 1.4, uTime) * 0.55;
+    // Metallic flank reflection of bright overhead Snell's window!
+    vec3 R = reflect(-V, N);
+    float skyRefl = smoothstep(0.05, 0.95, R.y) * (1.0 - dorsal * 0.65);
+    col = alb * scalePat * (0.22 + 1.05 * ndl + caust) + irid * (spec + fres * 0.72 + skyRefl * 0.85);
+  }
+  col = applyUnderwaterOptics(col, vPos, uCamPos, uOptics, uHero, uTime);
+  fragColor = vec4(agxTonemap(col, uHero), 1.0);
+}
+`;
+
+// --- Smooth Continuous 14-Bone Spine-Skinned Blacktip Reef Shark ---
+const sharkVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;  // Local shark coords: x in [-1.68 (tail) .. +1.22 (snout)]
+layout(location=1) in vec3 aNorm;
+layout(location=2) in float aFinTag; // 0 = body, 1 = fin, 2 = blacktip edge
+uniform mat4 uVP;
+uniform vec3 uSpinePos[14];
+uniform vec3 uSpineFwd[14];
+out vec3 vPos;
+out vec3 vNorm;
+out vec3 vLocal;
+out float vFinTag;
+void main() {
+  // Map longitudinal x (+1.22 snout -> -1.68 tail) smoothly onto the 14-bone spine!
+  float u = clamp((1.22 - aPos.x) / 2.86, 0.0, 1.0) * 13.0;
+  int i0 = int(floor(u));
+  int i1 = min(i0 + 1, 13);
+  float f = u - float(i0);
+  vec3 center = mix(uSpinePos[i0], uSpinePos[i1], f);
+  vec3 fwd = normalize(mix(uSpineFwd[i0], uSpineFwd[i1], f));
+  vec3 refUp = abs(fwd.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+  vec3 right = normalize(cross(fwd, refUp));
+  vec3 up = cross(right, fwd);
+
+  // Preserve snout overhang ahead of bone 0 and tail sweep behind bone 13
+  float extraFwd = max(aPos.x - 1.22, 0.0) + min(aPos.x + 1.64, 0.0);
+  vec3 wp = center + fwd * extraFwd + up * aPos.y + right * aPos.z;
+  vec3 wn = normalize(fwd * aNorm.x + up * aNorm.y + right * aNorm.z);
+  vPos = wp;
+  vNorm = wn;
+  vLocal = aPos;
+  vFinTag = aFinTag;
+  gl_Position = uVP * vec4(wp, 1.0);
+}
+`;
+const sharkFS = COMMON_GLSL + `
+in vec3 vPos;
+in vec3 vNorm;
+in vec3 vLocal;
+in float vFinTag;
+uniform vec3 uCamPos;
+uniform float uOptics;
+uniform float uHero;
+uniform float uTime;
+out vec4 fragColor;
+void main() {
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(uCamPos - vPos);
+  vec3 L = normalize(vec3(0.32, 0.92, 0.22));
+  vec3 H = normalize(L + V);
+  float ndl = max(dot(N, L), 0.0);
+  float ndv = max(dot(N, V), 0.0);
+
+  // Authentic Blacktip Reef Shark countershading: slate-oceanic dorsal, ivory-cream ventral belly!
+  float dorsal = smoothstep(-0.07, 0.08, vLocal.y);
+  vec3 belly = vec3(0.66, 0.72, 0.74);
+  vec3 back  = vec3(0.065, 0.125, 0.185);
+  vec3 alb = mix(belly, back, dorsal);
+
+  // Distinctive black fin tips (vFinTag > 1.2)
+  float tipMask = smoothstep(1.1, 1.9, vFinTag);
+  alb = mix(alb, vec3(0.018, 0.025, 0.035), tipMask * 0.92);
+
+  // Five anatomical gill slits along lateral flank (x in [0.46..0.68], y in [-0.05..0.07])
+  if (vFinTag < 0.5 && vLocal.x > 0.44 && vLocal.x < 0.72 && vLocal.y > -0.06 && vLocal.y < 0.08 && abs(vLocal.z) > 0.14) {
+    float g = sin((vLocal.x - 0.44) * 112.0);
+    float slit = smoothstep(0.72, 0.96, g) * (1.0 - smoothstep(0.04, 0.08, abs(vLocal.y - 0.01)));
+    alb *= (1.0 - slit * 0.65);
+  }
+  // Glossy black predator eye near (+0.93, +0.022, +-0.105)
+  float eyeD = length(vec2(vLocal.x - 0.93, vLocal.y - 0.022));
+  float eyeMask = (1.0 - smoothstep(0.024, 0.036, eyeD)) * step(0.08, abs(vLocal.z));
+  alb = mix(alb, vec3(0.01, 0.012, 0.018), eyeMask);
+
+  // Dermal denticle micro-sheen + overhead animated caustics across shark's dorsal ridge
+  float fres = 0.06 + 0.34 * pow(1.0 - ndv, 4.0);
+  float spec = pow(max(dot(N, H), 0.0), 54.0) * (0.72 + eyeMask * 2.2);
+  float caust = (uOptics > 0.5) ? evalCaustic(vPos.xz * 1.25, uTime) * 0.85 * max(N.y, 0.0) : 0.0;
+  vec3 col = alb * (0.20 + 0.96 * ndl + caust) + vec3(0.45, 0.82, 0.92) * (spec + fres * 0.35);
+  col = applyUnderwaterOptics(col, vPos, uCamPos, uOptics, uHero, uTime);
+  fragColor = vec4(agxTonemap(col, uHero), 1.0);
+}
+`;
+
+// --- 900 Swaying Underwater Kelp Blades ---
+const kelpVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 aV;     // x in [-1..1], y in [0..1]
+layout(location=1) in vec4 aBase;  // xyz, height
+layout(location=2) in vec4 aMeta;  // yaw, width, phase, pad
+uniform mat4 uVP;
+uniform float uTime;
+out vec3 vPos;
+out float vT;
+void main() {
+  float t = aV.y;
+  float h = aBase.w;
+  float sway = sin(uTime * 1.65 + aMeta.z + t * 3.2) * 0.28 * t * t;
+  float swayZ = cos(uTime * 1.25 + aMeta.z * 1.3 + t * 2.5) * 0.18 * t * t;
+  vec2 side = vec2(cos(aMeta.x), sin(aMeta.x)) * aV.x * aMeta.y * (1.0 - t * 0.72);
+  vec3 wp = aBase.xyz + vec3(side.x + sway, h * t, side.y + swayZ);
+  vPos = wp;
+  vT = t;
+  gl_Position = uVP * vec4(wp, 1.0);
+}
+`;
+const kelpFS = COMMON_GLSL + `
+in vec3 vPos;
+in float vT;
+uniform vec3 uCamPos;
+uniform float uOptics;
+uniform float uHero;
+uniform float uTime;
+out vec4 fragColor;
+void main() {
+  vec3 col = mix(vec3(0.018, 0.068, 0.038), vec3(0.11, 0.30, 0.14), vT);
+  if (uOptics > 0.5) col += vec3(0.14, 0.42, 0.24) * evalCaustic(vPos.xz, uTime) * vT;
+  col = applyUnderwaterOptics(col, vPos, uCamPos, uOptics, uHero, uTime);
+  fragColor = vec4(agxTonemap(col, uHero), 1.0);
+}
+`;
+
+// --- 500 Sunlit Drifting Marine Snow / Plankton Motes ---
+const moteVS = `#version 300 es
+precision highp float;
+layout(location=0) in vec4 aSeed; // xyz base, phase
+uniform mat4 uVP;
+uniform float uTime;
+out float vGlow;
+void main() {
+  vec3 p = aSeed.xyz;
+  p.x += sin(uTime * 0.42 + aSeed.w) * 0.35;
+  p.y += cos(uTime * 0.31 + aSeed.w * 1.7) * 0.22;
+  p.z += sin(uTime * 0.37 + aSeed.w * 0.8) * 0.35;
+  gl_Position = uVP * vec4(p, 1.0);
+  gl_PointSize = clamp(16.0 / max(gl_Position.w, 1.0), 1.4, 4.2);
+  vGlow = 0.45 + 0.55 * sin(uTime * 1.9 + aSeed.w * 3.1);
+}
+`;
+const moteFS = `#version 300 es
+precision highp float;
+in float vGlow;
+uniform float uHero;
+out vec4 fragColor;
+void main() {
+  float d = length(gl_PointCoord - vec2(0.5));
+  if (d > 0.5) discard;
+  float a = (1.0 - smoothstep(0.05, 0.5, d)) * (uHero > 0.5 ? 0.62 : 0.32) * vGlow;
+  fragColor = vec4(0.68, 0.96, 1.00, a);
+}
+`;
+
+const progBg = createProg(bgVS, bgFS);
+const progReef = createProg(reefVS, reefFS);
+const progFish = createProg(fishVS, fishFS);
+const progShark = createProg(sharkVS, sharkFS);
+const progKelp = createProg(kelpVS, kelpFS);
+const progMote = createProg(moteVS, moteFS);
+const emptyVao = gl.createVertexArray();
+
+// Build Sculpted Reef Floor Mesh
+const reefMesh = (function() {
+  const N = 84, half = 12.0;
+  const v = new Float32Array((N+1)*(N+1)*6), idx = new Uint32Array(N*N*6);
+  let vi = 0;
+  for (let r = 0; r <= N; r++) {
+    const z = mix(-half, half, r / N);
+    for (let c = 0; c <= N; c++) {
+      const x = mix(-half, half, c / N);
+      const y = reefHeight(x, z), e = 0.08;
+      const hx = reefHeight(x+e, z) - reefHeight(x-e, z), hz = reefHeight(x, z+e) - reefHeight(x, z-e);
+      const nl = Math.hypot(-hx, 2*e, -hz) || 1;
+      v[vi++]=x; v[vi++]=y; v[vi++]=z; v[vi++]=-hx/nl; v[vi++]=2*e/nl; v[vi++]=-hz/nl;
+    }
+  }
+  let ii = 0;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const a = r*(N+1)+c, b = a+1, d = a+N+1, e = d+1;
+    idx[ii++]=a; idx[ii++]=d; idx[ii++]=b; idx[ii++]=b; idx[ii++]=d; idx[ii++]=e;
+  }
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+  const eb = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length };
+})();
+
+// Build Smooth Streamlined 3D Sardine Mesh (11 longitudinal stations x 12 radial rings + forked tail!)
+const fishMesh = (function() {
+  const verts = [], idx = [];
+  const rings = [
+    [ 0.20, 0.002, 0.002], [ 0.16, 0.025, 0.015], [ 0.10, 0.044, 0.025],
+    [ 0.03, 0.052, 0.028], [-0.04, 0.044, 0.023], [-0.10, 0.028, 0.014],
+    [-0.15, 0.014, 0.007], [-0.19, 0.032, 0.004], [-0.24, 0.062, 0.003]
+  ];
+  const seg = 12;
+  for (let r = 0; r < rings.length; r++) {
+    const [x, ry, rz] = rings[r];
+    for (let s = 0; s <= seg; s++) {
+      const a = (s / seg) * Math.PI * 2;
+      const ny = Math.sin(a), nz = Math.cos(a);
+      const sx = r < 2 ? 0.35 : (r > 6 ? -0.15 : 0.05);
+      const nl = Math.hypot(sx, ny / Math.max(ry, 0.01), nz / Math.max(rz, 0.01)) || 1;
+      verts.push(x, ny * ry, nz * rz, sx / nl, (ny / Math.max(ry, 0.01)) / nl, (nz / Math.max(rz, 0.01)) / nl);
+    }
+  }
+  for (let r = 0; r < rings.length - 1; r++) for (let s = 0; s < seg; s++) {
+    const a = r*(seg+1)+s, b = a+1, c = a+seg+1, d = c+1;
+    idx.push(a, c, b, b, c, d);
+  }
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+  const eb = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, fishInst.byteLength, gl.DYNAMIC_DRAW);
+  for (let k = 0; k < 3; k++) { gl.enableVertexAttribArray(2+k); gl.vertexAttribPointer(2+k, 4, gl.FLOAT, false, 48, k*16); gl.vertexAttribDivisor(2+k, 1); }
+  gl.bindVertexArray(null);
+  return { vao, idxCount: idx.length, ib };
+})();
+
+// Build Unified Smooth Lofted Blacktip Reef Shark Mesh (Fuselage + Swept Dorsal/Pectoral/Pelvic/Caudal Fins!)
+const sharkMesh = (function() {
+  const verts = []; // 7 floats/vert: x, y, z, nx, ny, nz, finTag
+  const idx = [];
+  function pushV(x, y, z, nx, ny, nz, tag) {
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    verts.push(x, y, z, nx/nl, ny/nl, nz/nl, tag);
+    return (verts.length / 7) - 1;
+  }
+  function pushTri(a, b, c) { idx.push(a, b, c); }
+
+  // 1. Streamlined Torpedo Fuselage (28 rings x 20 radial segments)
+  const bodyStations = [
+    [ 1.24, 0.004, 0.005,  0.005],
+    [ 1.16, 0.048, 0.072,  0.008],
+    [ 1.04, 0.088, 0.125,  0.012],
+    [ 0.90, 0.122, 0.165,  0.015],
+    [ 0.74, 0.154, 0.195,  0.016],
+    [ 0.56, 0.184, 0.215,  0.015],
+    [ 0.36, 0.205, 0.222,  0.012],
+    [ 0.14, 0.212, 0.215,  0.010],
+    [-0.08, 0.198, 0.192,  0.008],
+    [-0.30, 0.172, 0.162,  0.005],
+    [-0.52, 0.142, 0.128,  0.003],
+    [-0.74, 0.110, 0.095,  0.002],
+    [-0.94, 0.082, 0.068,  0.000],
+    [-1.12, 0.058, 0.044,  0.000],
+    [-1.26, 0.032, 0.022,  0.000]
+  ];
+  const rSeg = 20;
+  for (let i = 0; i < bodyStations.length; i++) {
+    const [x, ry, rz, yOff] = bodyStations[i];
+    for (let s = 0; s <= rSeg; s++) {
+      const a = (s / rSeg) * Math.PI * 2;
+      const sa = Math.sin(a), ca = Math.cos(a);
+      // Slightly flatter ventral belly (sa < 0) and sleek dorsal ridge
+      const yScale = sa < 0 ? 0.78 : 1.05;
+      const py = yOff + sa * ry * yScale;
+      const pz = ca * rz;
+      const sx = i < 3 ? 0.35 : (i > 10 ? -0.18 : 0.02);
+      pushV(x, py, pz, sx, sa / Math.max(ry, 0.015), ca / Math.max(rz, 0.015), 0.0);
+    }
+  }
+  for (let i = 0; i < bodyStations.length - 1; i++) {
+    for (let s = 0; s < rSeg; s++) {
+      const a = i*(rSeg+1)+s, b = a+1, c = a+rSeg+1, d = c+1;
+      pushTri(a, c, b); pushTri(b, c, d);
+    }
+  }
+
+  // Helper to extrude a clean double-sided 3D hydrofoil fin from 2D silhouette points + thickness
+  function addVerticalFin(profile, halfThick) {
+    // profile: array of [x, y, tag] in CCW order around fin perimeter; index 0 is root-front, centroid is smooth peak
+    let cx = 0, cy = 0;
+    for (const p of profile) { cx += p[0]; cy += p[1]; }
+    cx /= profile.length; cy /= profile.length;
+    const cL = pushV(cx, cy,  halfThick, 0, 0,  1, 1.0);
+    const cR = pushV(cx, cy, -halfThick, 0, 0, -1, 1.0);
+    const ringL = [], ringR = [];
+    for (const [x, y, tag] of profile) {
+      ringL.push(pushV(x, y,  halfThick * 0.22, 0.05, 0.1,  1, tag));
+      ringR.push(pushV(x, y, -halfThick * 0.22, 0.05, 0.1, -1, tag));
+    }
+    const n = profile.length;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      pushTri(cL, ringL[i], ringL[j]);
+      pushTri(cR, ringR[j], ringR[i]);
+      pushTri(ringL[i], ringR[i], ringL[j]);
+      pushTri(ringL[j], ringR[i], ringR[j]);
+    }
+  }
+
+  // 2. Iconic Swept Triangular Primary Dorsal Fin (with black tip tag = 2.0!)
+  addVerticalFin([
+    [ 0.34, 0.17, 1.0], [ 0.16, 0.38, 1.2], [-0.04, 0.56, 2.0],
+    [-0.14, 0.53, 2.0], [-0.08, 0.34, 1.1], [-0.18, 0.16, 1.0]
+  ], 0.036);
+
+  // 3. Second Small Dorsal Fin
+  addVerticalFin([
+    [-0.68, 0.09, 1.0], [-0.82, 0.22, 1.8], [-0.90, 0.20, 1.8], [-0.86, 0.07, 1.0]
+  ], 0.018);
+
+  // 4. Swept Crescent Heterocercal Caudal Tail Fin (tall swept upper lobe + lower keel lobe!)
+  addVerticalFin([
+    [-1.08,  0.04, 1.0], [-1.36,  0.34, 1.3], [-1.64,  0.58, 2.0],
+    [-1.68,  0.51, 2.0], [-1.42,  0.15, 1.2], [-1.34,  0.01, 1.0],
+    [-1.48, -0.26, 2.0], [-1.40, -0.32, 2.0], [-1.14, -0.05, 1.0]
+  ], 0.024);
+
+  // 5. Twin Swept Wing-like Pectoral Hydrofoil Fins (left + right!)
+  function addPectoralFin(sideSign) {
+    const pts = [
+      [ 0.56, -0.04, sideSign * 0.17, 1.0],
+      [ 0.36, -0.08, sideSign * 0.48, 1.2],
+      [ 0.04, -0.14, sideSign * 0.76, 2.0],
+      [-0.08, -0.13, sideSign * 0.72, 2.0],
+      [ 0.08, -0.08, sideSign * 0.38, 1.1],
+      [ 0.12, -0.05, sideSign * 0.16, 1.0]
+    ];
+    let cx = 0, cy = 0, cz = 0;
+    for (const p of pts) { cx += p[0]; cy += p[1]; cz += p[2]; }
+    cx /= pts.length; cy /= pts.length; cz /= pts.length;
+    const cT = pushV(cx, cy + 0.026, cz, 0,  1, 0, 1.0);
+    const cB = pushV(cx, cy - 0.020, cz, 0, -1, 0, 1.0);
+    const rT = [], rB = [];
+    for (const [x, y, z, tag] of pts) {
+      rT.push(pushV(x, y + 0.007, z, 0,  1, sideSign * 0.15, tag));
+      rB.push(pushV(x, y - 0.007, z, 0, -1, sideSign * 0.15, tag));
+    }
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      if (sideSign > 0) {
+        pushTri(cT, rT[j], rT[i]); pushTri(cB, rB[i], rB[j]);
+        pushTri(rT[i], rT[j], rB[i]); pushTri(rT[j], rB[j], rB[i]);
+      } else {
+        pushTri(cT, rT[i], rT[j]); pushTri(cB, rB[j], rB[i]);
+        pushTri(rT[i], rB[i], rT[j]); pushTri(rT[j], rB[i], rB[j]);
+      }
+    }
+  }
+  addPectoralFin( 1.0);
+  addPectoralFin(-1.0);
+
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
+  const eb = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, idxCount: idx.length };
+})();
+
+// Build 900 Swaying Underwater Kelp Blades
+const NUM_KELP = 900;
+const kelpMesh = (function() {
+  const segs = 6, v = [];
+  for (let i = 0; i < segs; i++) {
+    const t0 = i / segs, t1 = (i + 1) / segs;
+    v.push(-1, t0, 1, t0, -1, t1, 1, t0, 1, t1, -1, t1);
+  }
+  const inst = new Float32Array(NUM_KELP * 8);
+  for (let i = 0; i < NUM_KELP; i++) {
+    const a = rand() * Math.PI * 2, rad = 1.65 + Math.sqrt(rand()) * 7.2;
+    const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+    inst[i*8+0] = x; inst[i*8+1] = reefHeight(x, z) - 0.05; inst[i*8+2] = z;
+    inst[i*8+3] = 0.85 + rand() * 1.48;
+    inst[i*8+4] = rand() * Math.PI * 2; inst[i*8+5] = 0.045 + rand() * 0.036;
+    inst[i*8+6] = rand() * Math.PI * 2; inst[i*8+7] = 0;
+  }
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, inst, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribDivisor(1, 1);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, 16); gl.vertexAttribDivisor(2, 1);
+  gl.bindVertexArray(null);
+  return { vao, vertCount: v.length / 2 };
+})();
+
+// Build 500 Sunlit Plankton / Marine Snow Motes
+const NUM_MOTES = 500;
+const moteMesh = (function() {
+  const data = new Float32Array(NUM_MOTES * 4);
+  for (let i = 0; i < NUM_MOTES; i++) {
+    data[i*4+0] = (rand() - 0.5) * 11.0;
+    data[i*4+1] = 0.3 + rand() * 4.5;
+    data[i*4+2] = (rand() - 0.5) * 11.0;
+    data[i*4+3] = rand() * Math.PI * 2;
+  }
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+  gl.bindVertexArray(null);
+  return { vao };
+})();
+
+const MODE_DESCS = [
+  "Mode A (Uncoupled Random): Independent drifting fish with zero Boids schooling, zero predator evasion, and flat grey water.",
+  "Mode B (3D Boids + Predator Void): Living ↔ Living schooling coherence + dynamic predator avoidance void around the hunting Reef Shark.",
+  "Mode C (Full Underwater Optics): + Anisotropic silver guanine scale flashes + 900 swaying kelp blades + 500 plankton motes + floor caustics.",
+  "Mode D (Sunlit Bait-Ball Hero): Deep pelagic blue + diagonal Snell's Window volumetric god-rays piercing the 360-fish tornado + AgX Punchy."
+];
+function setMode(m) {
+  MODE = m;
+  document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.mode, 10) === MODE));
+  document.getElementById("modeDesc").textContent = MODE_DESCS[MODE];
+}
+document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => setMode(parseInt(b.dataset.mode, 10))));
+window.addEventListener("keydown", e => { if (e.key >= "1" && e.key <= "4") setMode(parseInt(e.key, 10) - 1); });
+
+const cam = { yaw: -0.62, pitch: 0.12, dist: 6.2 };
+let dragging = false, lx = 0, ly = 0;
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("mousedown", e => { if (e.button === 2 || e.shiftKey) { dragging = true; lx = e.clientX; ly = e.clientY; } });
+window.addEventListener("mouseup", () => { dragging = false; });
+canvas.addEventListener("wheel", e => { cam.dist = clamp(cam.dist + e.deltaY * 0.004, 3.2, 11.5); }, { passive: true });
+canvas.addEventListener("mousemove", e => {
+  if (dragging) {
+    cam.yaw += (e.clientX - lx) * 0.006;
+    cam.pitch = clamp(cam.pitch + (e.clientY - ly) * 0.005, -0.25, 0.85);
+    lx = e.clientX; ly = e.clientY;
+    return;
+  }
+  if (!SHOW_HUD) return;
+  const r = canvas.getBoundingClientRect();
+  sharkTarget.x = (((e.clientX - r.left) / r.width) * 2 - 1) * 3.8;
+  sharkTarget.y = clamp((1 - (e.clientY - r.top) / r.height) * 3.6 + 0.5, 0.8, 3.8);
+  sharkTarget.z = 0.0;
+  sharkTarget.manual = true;
+});
+
+initEcosystem();
+setMode(MODE);
+for (let s = 0; s < 205; s++) {
+  simTime += 1.0 / 60.0;
+  stepEcosystem(1.0 / 60.0, MODE >= 1);
+}
+
+let lastT = performance.now(), fps = 60.0;
+function render(now) {
+  const dt = SHOW_HUD ? clamp((now - lastT) * 0.001, 0.004, 0.033) : (1.0 / 60.0);
+  lastT = now;
+  fps = fps * 0.92 + (1.0 / Math.max(dt, 0.001)) * 0.08;
+  if (SHOW_HUD) { simTime += dt; stepEcosystem(dt, MODE >= 1); }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.floor(window.innerWidth * dpr), h = Math.floor(window.innerHeight * dpr);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+
+  gl.viewport(0, 0, w, h);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+
+  const opticsOn = MODE >= 2 ? 1.0 : 0.0;
+  const hero = MODE === 3 ? 1.0 : 0.0;
+
+  // Pass 0: Underwater Snell's Window & Dramatic God-Ray Backdrop
+  gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(progBg);
+  gl.uniform1f(gl.getUniformLocation(progBg, "uOptics"), opticsOn);
+  gl.uniform1f(gl.getUniformLocation(progBg, "uHero"), hero);
+  gl.uniform1f(gl.getUniformLocation(progBg, "uTime"), simTime);
+  gl.bindVertexArray(emptyVao);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+
+  const tgt = [0.0, 1.85, 0.0];
+  const eye = [
+    tgt[0] + Math.cos(cam.pitch) * Math.cos(cam.yaw) * cam.dist,
+    tgt[1] + Math.sin(cam.pitch) * cam.dist,
+    tgt[2] + Math.cos(cam.pitch) * Math.sin(cam.yaw) * cam.dist
+  ];
+  const vp = mat4Mul(mat4Perspective(44 * Math.PI / 180, w / Math.max(1, h), 0.1, 45.0), mat4LookAt(eye, tgt, [0, 1, 0]));
+
+  // Pass 1: Coral Reef Floor with High-Contrast Animated Caustics
+  gl.useProgram(progReef);
+  gl.uniformMatrix4fv(gl.getUniformLocation(progReef, "uVP"), false, vp);
+  gl.uniform3fv(gl.getUniformLocation(progReef, "uCamPos"), eye);
+  gl.uniform1f(gl.getUniformLocation(progReef, "uOptics"), opticsOn);
+  gl.uniform1f(gl.getUniformLocation(progReef, "uHero"), hero);
+  gl.uniform1f(gl.getUniformLocation(progReef, "uTime"), simTime);
+  gl.bindVertexArray(reefMesh.vao);
+  gl.drawElements(gl.TRIANGLES, reefMesh.count, gl.UNSIGNED_INT, 0);
+
+  // Pass 2: 900 Swaying Kelp Blades (in Modes C & D)
+  if (MODE >= 2) {
+    gl.useProgram(progKelp);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progKelp, "uVP"), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(progKelp, "uCamPos"), eye);
+    gl.uniform1f(gl.getUniformLocation(progKelp, "uOptics"), opticsOn);
+    gl.uniform1f(gl.getUniformLocation(progKelp, "uHero"), hero);
+    gl.uniform1f(gl.getUniformLocation(progKelp, "uTime"), simTime);
+    gl.bindVertexArray(kelpMesh.vao);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, kelpMesh.vertCount, NUM_KELP);
+  }
+
+  // Pass 3: Smooth Spine-Skinned Blacktip Reef Shark
+  gl.useProgram(progShark);
+  gl.uniformMatrix4fv(gl.getUniformLocation(progShark, "uVP"), false, vp);
+  gl.uniform3fv(gl.getUniformLocation(progShark, "uSpinePos"), spinePosBuf);
+  gl.uniform3fv(gl.getUniformLocation(progShark, "uSpineFwd"), spineFwdBuf);
+  gl.uniform3fv(gl.getUniformLocation(progShark, "uCamPos"), eye);
+  gl.uniform1f(gl.getUniformLocation(progShark, "uOptics"), opticsOn);
+  gl.uniform1f(gl.getUniformLocation(progShark, "uHero"), hero);
+  gl.uniform1f(gl.getUniformLocation(progShark, "uTime"), simTime);
+  gl.bindVertexArray(sharkMesh.vao);
+  gl.drawElements(gl.TRIANGLES, sharkMesh.idxCount, gl.UNSIGNED_SHORT, 0);
+
+  // Pass 4: 360 Hardware-Instanced Silver Sardines
+  gl.useProgram(progFish);
+  gl.uniformMatrix4fv(gl.getUniformLocation(progFish, "uVP"), false, vp);
+  gl.uniform3fv(gl.getUniformLocation(progFish, "uCamPos"), eye);
+  gl.uniform1f(gl.getUniformLocation(progFish, "uOptics"), opticsOn);
+  gl.uniform1f(gl.getUniformLocation(progFish, "uHero"), hero);
+  gl.uniform1f(gl.getUniformLocation(progFish, "uTime"), simTime);
+  gl.bindVertexArray(fishMesh.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, fishMesh.ib);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, fishInst);
+  gl.drawElementsInstanced(gl.TRIANGLES, fishMesh.idxCount, gl.UNSIGNED_SHORT, 0, NUM_FISH);
+
+  // Pass 5: 500 Sunlit Plankton / Marine Snow Motes (Additive Alpha in Modes C & D)
+  if (MODE >= 2) {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.depthMask(false);
+    gl.useProgram(progMote);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progMote, "uVP"), false, vp);
+    gl.uniform1f(gl.getUniformLocation(progMote, "uTime"), simTime);
+    gl.uniform1f(gl.getUniformLocation(progMote, "uHero"), hero);
+    gl.bindVertexArray(moteMesh.vao);
+    gl.drawArrays(gl.POINTS, 0, NUM_MOTES);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
+
+  if (SHOW_HUD) {
+    document.getElementById("fpsBadge").textContent = Math.round(fps) + " FPS";
+    document.getElementById("valPol").textContent = polarization.toFixed(2);
+    document.getElementById("valEvade").textContent = evadingCount + " / " + NUM_FISH;
+  }
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
