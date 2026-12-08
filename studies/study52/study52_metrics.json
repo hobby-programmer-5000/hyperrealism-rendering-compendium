@@ -1,0 +1,73 @@
+{
+  "study": "Study 52: Flash-Cache Control Variate & ToF ReSTIR Path-Length Gauge",
+  "flash_cache_verification": {
+    "rho_gt": [
+      0.74,
+      0.48,
+      0.34
+    ],
+    "vanilla_mc_4spp": {
+      "grad_bias_l2": 0.009394,
+      "grad_variance": 0.07947,
+      "final_rho": [
+        0.98,
+        0.4955,
+        0.3244
+      ],
+      "final_albedo_mae": 0.09036
+    },
+    "direct_biased_cache": {
+      "grad_bias_l2": 0.096841,
+      "grad_variance": 0.000493,
+      "final_rho": [
+        0.8854,
+        0.5746,
+        0.4052
+      ],
+      "final_albedo_mae": 0.10173
+    },
+    "flash_cache_control_variate": {
+      "grad_bias_l2": 0.009967,
+      "grad_variance": 0.004796,
+      "final_rho": [
+        0.7923,
+        0.4982,
+        0.3456
+      ],
+      "final_albedo_mae": 0.02537,
+      "variance_reduction_factor_vs_mc": 16.57
+    },
+    "honest_section6_thin_occluder_stress": {
+      "mc_grad_variance": 0.045192,
+      "flash_cv_grad_variance": 0.050381,
+      "flash_cv_grad_bias_l2": 0.005998,
+      "variance_change_pct_when_cache_misses_thin_feature": 11.48
+    },
+    "rho_curves": {
+      "mc_mae_end": 0.09036,
+      "biased_mae_end": 0.10173,
+      "cv_mae_end": 0.02537
+    }
+  },
+  "tof_restir_verification": {
+    "naive_restir_gate_valid_pct": 20.55,
+    "naive_restir_gate_violation_pct": 79.45,
+    "tof_gauge_gate_valid_pct": 94.25,
+    "tof_gauge_bijective_accepted_pct": 94.05,
+    "naive_single_gradient_bijective_pass_pct": 15.58,
+    "naive_single_gradient_mean_reversibility_err": 0.005046,
+    "naive_single_gradient_max_reversibility_err": 0.545646,
+    "avg_gradient_gauge_median_reversibility_err": 2.01e-15,
+    "avg_gradient_gauge_accepted_max_reversibility_err": 9.97e-11,
+    "avg_gradient_gauge_mean_newton_iters": 3.59,
+    "transient_image_mse_naive": 0.023158,
+    "transient_image_mse_tof_gauge": 0.00192,
+    "transient_mse_reduction_factor": 12.06,
+    "honest_section45_histogram_efficiency_vs_B_bins": {
+      "1": 1.0,
+      "8": 0.3553,
+      "32": 0.1107,
+      "128": 0.0295
+    }
+  }
+}

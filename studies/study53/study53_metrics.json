@@ -1,0 +1,194 @@
+{
+  "study": "Study 53: Material Lab (Multi-Bounce Smith, Spherical Particulate, MaterialClusterGS & hpBRDF Audit)",
+  "position_free_smith_2109_14398": {
+    "cos_i": 0.5,
+    "roughness_sweep": [
+      {
+        "alpha": 0.1,
+        "single_bounce_furnace_energy": 0.9698,
+        "two_bounce_furnace_energy": 0.9838,
+        "position_free_full_energy": 1.0,
+        "energy_loss_single_bounce_pct": 3.02,
+        "two_bounce_recovery_pct_of_loss": 46.23,
+        "gold_single_rgb": [
+          0.9698,
+          0.7504,
+          0.3472
+        ],
+        "gold_kulla_conty_rgb": [
+          1.0009,
+          0.7691,
+          0.3514
+        ],
+        "gold_position_free_rgb": [
+          1.0,
+          0.7682,
+          0.3522
+        ],
+        "gold_rb_saturation_single": 2.793,
+        "gold_rb_saturation_kulla_conty": 2.849,
+        "gold_rb_saturation_position_free": 2.839
+      },
+      {
+        "alpha": 0.3,
+        "single_bounce_furnace_energy": 0.8193,
+        "two_bounce_furnace_energy": 0.8944,
+        "position_free_full_energy": 1.0,
+        "energy_loss_single_bounce_pct": 18.07,
+        "two_bounce_recovery_pct_of_loss": 41.57,
+        "gold_single_rgb": [
+          0.8193,
+          0.632,
+          0.2879
+        ],
+        "gold_kulla_conty_rgb": [
+          1.0399,
+          0.759,
+          0.314
+        ],
+        "gold_position_free_rgb": [
+          1.0,
+          0.7277,
+          0.3073
+        ],
+        "gold_rb_saturation_single": 2.846,
+        "gold_rb_saturation_kulla_conty": 3.311,
+        "gold_rb_saturation_position_free": 3.254
+      },
+      {
+        "alpha": 0.5,
+        "single_bounce_furnace_energy": 0.6841,
+        "two_bounce_furnace_energy": 0.8105,
+        "position_free_full_energy": 1.0,
+        "energy_loss_single_bounce_pct": 31.59,
+        "two_bounce_recovery_pct_of_loss": 40.02,
+        "gold_single_rgb": [
+          0.6841,
+          0.5263,
+          0.2364
+        ],
+        "gold_kulla_conty_rgb": [
+          1.1458,
+          0.7792,
+          0.2847
+        ],
+        "gold_position_free_rgb": [
+          1.0,
+          0.6821,
+          0.2635
+        ],
+        "gold_rb_saturation_single": 2.894,
+        "gold_rb_saturation_kulla_conty": 4.025,
+        "gold_rb_saturation_position_free": 3.796
+      },
+      {
+        "alpha": 0.7,
+        "single_bounce_furnace_energy": 0.5657,
+        "two_bounce_furnace_energy": 0.7243,
+        "position_free_full_energy": 0.999,
+        "energy_loss_single_bounce_pct": 43.43,
+        "two_bounce_recovery_pct_of_loss": 36.52,
+        "gold_single_rgb": [
+          0.5657,
+          0.4346,
+          0.1936
+        ],
+        "gold_kulla_conty_rgb": [
+          1.3317,
+          0.8296,
+          0.2633
+        ],
+        "gold_position_free_rgb": [
+          0.999,
+          0.6324,
+          0.2245
+        ],
+        "gold_rb_saturation_single": 2.922,
+        "gold_rb_saturation_kulla_conty": 5.057,
+        "gold_rb_saturation_position_free": 4.451
+      },
+      {
+        "alpha": 0.9,
+        "single_bounce_furnace_energy": 0.4578,
+        "two_bounce_furnace_energy": 0.637,
+        "position_free_full_energy": 0.995,
+        "energy_loss_single_bounce_pct": 54.22,
+        "two_bounce_recovery_pct_of_loss": 33.05,
+        "gold_single_rgb": [
+          0.4578,
+          0.3514,
+          0.1559
+        ],
+        "gold_kulla_conty_rgb": [
+          1.6312,
+          0.9121,
+          0.2465
+        ],
+        "gold_position_free_rgb": [
+          0.995,
+          0.5797,
+          0.1885
+        ],
+        "gold_rb_saturation_single": 2.937,
+        "gold_rb_saturation_kulla_conty": 6.617,
+        "gold_rb_saturation_position_free": 5.279
+      },
+      {
+        "alpha": 1.0,
+        "single_bounce_furnace_energy": 0.4077,
+        "two_bounce_furnace_energy": 0.5927,
+        "position_free_full_energy": 0.9913,
+        "energy_loss_single_bounce_pct": 59.23,
+        "two_bounce_recovery_pct_of_loss": 31.24,
+        "gold_single_rgb": [
+          0.4077,
+          0.3128,
+          0.1385
+        ],
+        "gold_kulla_conty_rgb": [
+          1.8393,
+          0.966,
+          0.2394
+        ],
+        "gold_position_free_rgb": [
+          0.9913,
+          0.5526,
+          0.1716
+        ],
+        "gold_rb_saturation_single": 2.943,
+        "gold_rb_saturation_kulla_conty": 7.684,
+        "gold_rb_saturation_position_free": 5.778
+      }
+    ]
+  },
+  "spherical_lambertian_2103_01618": {
+    "phase_integral_4pi": 1.0,
+    "mean_cosine_g_measured": -0.444444,
+    "mean_cosine_g_theory": -0.444444,
+    "legendre_3term_max_rel_err_pct": 0.781,
+    "retro_to_forward_ratio_lambert": 1.0,
+    "retro_to_forward_ratio_oren_nayar": 1.401,
+    "retro_to_forward_ratio_spherical_lambertian": 2.035,
+    "opposition_backscatter_gain_vs_oren_nayar_pct": 45.33
+  },
+  "material_cluster_gs_2606_09018": {
+    "piecewise_uniform_per_splat_albedo_mae": 0.09108,
+    "piecewise_uniform_cluster_gs_albedo_mae": 0.05249,
+    "piecewise_uniform_mae_reduction_pct": 42.36,
+    "merged_palette_size_K": 8,
+    "honest_section7_highfreq_wood_per_splat_mae": 0.01205,
+    "honest_section7_highfreq_wood_cluster_gs_mae": 0.04916,
+    "honest_section7_wood_error_increase_pct": 308.05,
+    "honest_section7_wood_merged_K": 8
+  },
+  "hpbrdf_2509_13779_feasibility_audit": {
+    "spectral_range_nm": "414-950 nm (68 bands, 8 nm step)",
+    "raw_table_size_gb_per_material": 13.0,
+    "neural_mlp_size_kb": 146.0,
+    "compression_ratio": 93366.4,
+    "materials_in_dataset": 14,
+    "capture_hours_per_material": "13-35 h (+10 h table build)",
+    "physical_validity_pct": 94.5,
+    "practical_verdict": "Research/Scientific Engine Only (Mitsuba 3 spectral-polarized); not drop-in for RGB WebGL2/3DGS."
+  }
+}

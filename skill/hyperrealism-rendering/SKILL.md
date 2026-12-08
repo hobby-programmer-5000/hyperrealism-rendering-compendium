@@ -155,7 +155,7 @@ edge discipline) and returns a `0-100` score plus targeted art-direction diagnos
   for D3D11 FXC, WebGL/Three.js/WebGPU porting (`#21–#30`), Blender 4.2 Cycles OptiX, Taichi 1.7 CUDA,
   PyTorch CUDA, Mitsuba 3, and Windows PowerShell 5.1.
 - [references/twenty_study_recipe_catalog.md](./references/twenty_study_recipe_catalog.md):
-  Compact lookup of all 50 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
+  Compact lookup of all 53 empirical studies (`#01–#20` core physics + `#21–#30` Hyper3D porting lab
   + `#31–#35` ecosystems, still life, and far-field anti-collapse worlds + `#36–#37` PyTorch CUDA
   2DGS/Mip-Splatting and 7-layer custom GLSL Alpine world + `#38–#40` PhysGaussian MLS-MPM+3DGS,
   differentiable 2DGS training, and interactive WebGL2 FABRIK creature + XPBD cloth + `#41–#43`
@@ -163,8 +163,14 @@ edge discipline) and returns a `0-100` score plus targeted art-direction diagnos
   optics, and 5-pass WebGL2 crisp FBO + 0.5x Fast GTAO shoreline studio + `#44–#48` WebGL2 3D Boids
   schooling & predator avoidance, sub-1ms 3D VXGI + smoke-transparent shadows, procedural concrete
   fracture + rusty rebar OptiX, 31-wavelength Bragg structural color, and acoustic Faraday cymatics
-  + `#49–#50` Aesthetic Intelligence Benchmark: Anti-Tech-Demo Restraint OptiX & closed-loop
-  `critique`-guided convergence CUDA).
+  + `#49–#50` Aesthetic Intelligence Benchmark + `#51–#53` empirically verified 2014–2026 literature
+  frontiers: SSS-Splat WoS-SDF & Visibility Oracle, Flash-Cache CV & ToF ReSTIR gauge, and Material
+  Lab multi-bounce Smith, spherical particulate matte, and MaterialClusterGS).
+- [references/literature_frontiers_2026.md](./references/literature_frontiers_2026.md):
+  Empirically audited 2014–2026 `cs.GR` synthesis (97 arXiv papers + `#51–#53` local benchmarks)
+  with Production-Ready Now vs Conditional vs Research-Only deployment tiers and verified boundary
+  caveats (thin-slab single-scatter share, Flash Cache thin-occluder variance rise, ToF `O(B)` cost,
+  MaterialClusterGS high-frequency texture over-smoothing, and `hpBRDF` Mitsuba 3 scoping).
 
 ## Common Mistakes
 
@@ -207,3 +213,11 @@ edge discipline) and returns a `0-100` score plus targeted art-direction diagnos
     onto a scene just because the engine supports them. Preserve ~70% low-frequency Areas of Rest,
     establish grayscale value hierarchy first, and suppress any effect whose removal does not hurt
     the scene's story, depth, or physical truth.
+11. **Applying frontier papers blindly outside their verified validity envelope.** Route thin/back-lit
+    SSS to a `κ(τ)` + SDF Walk-on-Spheres + single-scatter hybrid (`arXiv:2606.29387`, because bare
+    Dipole gives `T=0` while WoS alone misses `44.35%` front-lit single-scatter at `τ=0.25`); use
+    `MaterialClusterGS` (`2606.09018`) on piecewise-uniform 2DGS scenes but raise residual budgets on
+    high-frequency woven/wood textures; guard `Flash Cache` control variates (`2409.05867`) against
+    uncorrelated thin occluders; keep `VisibilitySplat` (`2610.19847`) for offline 3DGS relighting
+    (`0.83 s/img` A6000) and `68-band hpBRDF` (`2509.13779`) inside Mitsuba 3 spectral-polarimetric
+    pipelines rather than RGB WebGL2.

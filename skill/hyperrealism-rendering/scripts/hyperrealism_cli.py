@@ -403,7 +403,7 @@ def cmd_capture_web(args: argparse.Namespace) -> None:
         queries = ["hud=0"]
 
     results = []
-    with tempfile.TemporaryDirectory(prefix="hyperrealism_chrome_") as tmp_profile:
+    with tempfile.TemporaryDirectory(prefix="hyperrealism_chrome_", ignore_cleanup_errors=True) as tmp_profile:
         for idx, q in enumerate(queries):
             url = html_path.as_uri() + (f"?{q}" if q else "")
             png_path = out_dir / f"panel_{idx:02d}.png"

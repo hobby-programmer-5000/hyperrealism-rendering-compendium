@@ -1,0 +1,126 @@
+{
+  "topic": "Empirical Feasibility and Efficacy Validation of 2014-2026 Computer Graphics Literature Frontiers (SSS Walk-on-Spheres, Flash Cache Control Variate, ToF ReSTIR Gauge, Position-Free Multi-Bounce Smith, Spherical Particulate BRDF, MaterialClusterGS, VisibilitySplat, and 68-Band hpBRDF)",
+  "compiled_utc": "2026-12-08T07:32:00Z",
+  "sources": [
+    {
+      "id": "src-1",
+      "url": "https://arxiv.org/abs/2606.29387",
+      "title": "Alpay & Basaran (2026) — Dipole Diffusion Error in Thin Geometry: Optical Thickness Laws for Grid-Free Subsurface Scattering (arXiv:2606.29387)",
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-06-30",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Establishes universal optical-thickness scaling laws: finite-slab dipole albedo error decays at round-trip rate C*exp(-2*tau) and back-lit transmittance decays at exp(-tau) (bare dipole predicts zero). Proposes zero-solver kappa(tau) scaling and grid-free SDF Walk-on-Spheres using screened-Poisson kernel kappa*R/sinh(kappa*R), while honestly noting WoS wins 1/4 raw-error cases overall because near-field single scattering dominates front-lit curved geometry."
+    },
+    {
+      "id": "src-2",
+      "url": "https://arxiv.org/abs/1403.8105",
+      "title": "d'Eon (2014) — A Rigorous Asymptotic and Moment-Preserving Diffusion Approximation for Generalized Linear Boltzmann Transport in One and Two Dimensions (arXiv:1403.8105)",
+      "authority_tier": 1,
+      "data_period": "2014",
+      "published_date": "2014-03-31",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Demonstrates that classical diffusion breaks down in low-optical-depth and transparent regimes where non-physical radiative fluxes arise, motivating exact radiative transport or moment-preserving asymptotics."
+    },
+    {
+      "id": "src-3",
+      "url": "https://arxiv.org/abs/2610.19847",
+      "title": "Kluge & Staadt (2026) — VisibilitySplat: Ray-Traced Occlusion for Relighting with 3D Gaussian Splatting (arXiv:2610.19847)",
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-10-14",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Augments rasterized 3DGS with a BVH point-based sparse visibility oracle using order-independent commutative multiplicative transmittance T = prod(1 - delta_i). Improves albedo disentanglement and relighting on masked single-object synthetic benchmarks, while honestly reporting 0.83 s/image (436 ms visibility pass) on an RTX A6000 and no indirect bounce or metallic F0 support."
+    },
+    {
+      "id": "src-4",
+      "url": "https://arxiv.org/abs/2409.05867",
+      "title": "Attal, Verbin, Mildenhall, Hedman, Barron, O'Toole & Srinivasan (2024) — Flash Cache: Reducing Bias in Radiance Cache Based Inverse Rendering (arXiv:2409.05867)",
+      "authority_tier": 1,
+      "data_period": "2024",
+      "published_date": "2024-09-09",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Reframes a fast radiance cache as an unbiased Monte Carlo control variate paired with vMF occlusion-aware importance sampling, removing gradient bias in inverse rendering while acknowledging in Section 6 that variance can increase when the fast cache misses thin near-field occluders."
+    },
+    {
+      "id": "src-5",
+      "url": "https://arxiv.org/abs/2106.12372",
+      "title": "Muller, Rousselle, Keller & Novak (2021) — Real-time Neural Radiance Caching for Path Tracing (arXiv:2106.12372)",
+      "authority_tier": 1,
+      "data_period": "2021",
+      "published_date": "2021-06-23",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Introduces real-time neural radiance caching that dramatically lowers forward path-tracing variance at interactive rates while accepting small residual forward bias unsuitable for uncompensated inverse-rendering gradients."
+    },
+    {
+      "id": "src-6",
+      "url": "https://arxiv.org/abs/2605.11536",
+      "title": "Kim, Jarosz & Pediredla (2026) — ToF ReSTIR: Time-of-Flight Rendering with Spatio-temporal Reservoir Resampling (arXiv:2605.11536)",
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-05-12",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Shows that naive steady-state ReSTIR reuse violates narrow optical path-length gates and that single-gradient shifts fail reversibility. Introduces a bijective average-gradient gauge solved by 2D Newton iteration on a single reconnection vertex, while documenting O(B) histogram scaling degradation and non-extension to mixed specular-ToF manifolds."
+    },
+    {
+      "id": "src-7",
+      "url": "https://arxiv.org/abs/2109.14398",
+      "title": "Wang, Deng, Holzschuch & Yan (2021) — Position-free Multiple-bounce Computations for Smith Microfacet BSDFs (arXiv:2109.14398)",
+      "authority_tier": 1,
+      "data_period": "2021",
+      "published_date": "2021-09-29",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Models multiple-bounce microfacet reflection as a position-free directional Markov walk with exit probability G1, passing the White Furnace test at alpha=1.0, preserving per-bounce Fresnel chromatic saturation on rough metals without Kulla-Conty hue shift, and recovering the bulk of missing energy within 2 bounces."
+    },
+    {
+      "id": "src-8",
+      "url": "https://arxiv.org/abs/2103.01618",
+      "title": "d'Eon (2021) — An Analytic BRDF for Materials with Spherical Lambertian Scatterers (arXiv:2103.01618)",
+      "authority_tier": 1,
+      "data_period": "2021",
+      "published_date": "2021-03-02",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Derives an analytic volumetric BRDF for porous granular materials from the Lambertian-sphere phase function (mean cosine g = -4/9), exhibiting strong opposition back-scattering and deep chromatic saturation that height-field Oren-Nayar cannot reproduce on sparse granular media."
+    },
+    {
+      "id": "src-9",
+      "url": "https://arxiv.org/abs/2606.09018",
+      "title": "Zhang et al. (2026) — MaterialClusterGS: Palette-Based Material Decomposition and Physically-Based Relighting with 2DGS (arXiv:2606.09018)",
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-06-10",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Replaces unconstrained per-Gaussian BRDFs with a compact global K-cluster material palette (K=8 with eps_merge=0.08) plus sparse top-16% per-splat refinement, curbing shadow baking on piecewise-uniform objects while honestly acknowledging over-smoothing on complex high-frequency textures like wood grain and fabric weave."
+    },
+    {
+      "id": "src-10",
+      "url": "https://arxiv.org/abs/2509.13779",
+      "title": "Moon, Maeda, Shin, Hwang, Kim & Kim (2025) — Hyperspectral Polarimetric BRDFs of Real-world Materials (arXiv:2509.13779)",
+      "authority_tier": 1,
+      "data_period": "2025",
+      "published_date": "2025-09-17",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Acquires 68-band (414-950 nm) full 4x4 Mueller-matrix hpBRDF tables for 14 real-world spherical materials (13 GB raw per material, 13-35 h capture, 94.50% physical validity) and compresses them to 146 kB via a 4x256 implicit neural MLP for Mitsuba 3 spectral-polarimetric rendering."
+    },
+    {
+      "id": "src-11",
+      "url": "https://arxiv.org/abs/2408.12282",
+      "title": "Dihlmann, Majumdar, Engelhardt, Braun & Lensch (2024) — Subsurface Scattering for Gaussian Splatting (SSS-GS, arXiv:2408.12282)",
+      "authority_tier": 1,
+      "data_period": "2024",
+      "published_date": "2024-08-22",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Extends 3D Gaussian Splatting to translucent objects by coupling an explicit surface reflection representation with an implicit volumetric subsurface scattering field, while excluding refractive caustics."
+    },
+    {
+      "id": "src-12",
+      "url": "https://arxiv.org/abs/2606.09606",
+      "title": "PTIR-GS / Path-Traced Inverse Rendering for 3D Gaussian Splatting (arXiv:2606.09606)",
+      "authority_tier": 1,
+      "data_period": "2026",
+      "published_date": "2026-06-11",
+      "retrieved_utc": "2026-12-08T07:32:00Z",
+      "excerpt": "Identifies geometric and radiometric inconsistency between local affine splatting projection and secondary path-traced rays, motivating splatting-free path-traced Gaussian inverse rendering for inter-reflections."
+    }
+  ]
+}

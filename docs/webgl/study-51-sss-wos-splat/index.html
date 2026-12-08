@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:;" />
+<title>Study 51 — SSS-Splat: Thin-Geometry Optical Thickness Law &amp; SDF Walk-on-Spheres (WebGL2)</title>
+<style>
+  :root {
+    --bg: #050709;
+    --panel: rgba(9, 13, 17, 0.86);
+    --border: rgba(114, 218, 162, 0.24);
+    --text: #eef5f1;
+    --muted: #93aba0;
+    --accent: #66dc9b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  #hud {
+    position: fixed; top: 14px; left: 14px; max-width: 392px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; backdrop-filter: blur(8px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.62); z-index: 10;
+  }
+  #hud.hidden { display: none; }
+  h1 { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  .sub { font-size: 11px; color: var(--muted); line-height: 1.45; margin-bottom: 10px; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  button.mode-btn {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text); font-size: 11px; padding: 6px 8px; border-radius: 6px;
+    cursor: pointer; text-align: left;
+  }
+  button.mode-btn.active { background: rgba(102,220,155,0.22); border-color: var(--accent); color: #ffffff; font-weight: 600; }
+  .ctrl { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; gap: 8px; }
+  .ctrl input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .readout { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: #cfe2d7; line-height: 1.45; }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+<div id="hud">
+  <h1>Study 51 · SSS-Splat &amp; WoS-SDF</h1>
+  <p class="sub">Carved Imperial Celadon-Jade Lotus Blade (thin rim &tau; &approx; 0.30 &rarr; thick dorsal spine &tau; &approx; 3.4) under a single motivated 3200K back-rim spot. Drag to orbit.</p>
+  <div class="modes">
+    <button class="mode-btn" data-mode="0">A. Opaque 3DGS PBR</button>
+    <button class="mode-btn" data-mode="1">B. Bare Dipole (T=0)</button>
+    <button class="mode-btn" data-mode="2">C. &kappa;(&tau;) + WoS + VisOracle</button>
+    <button class="mode-btn" data-mode="3">D. Stage-0 Hero Master</button>
+  </div>
+  <div class="ctrl">
+    <label for="tauScale">Optical Depth &tau;</label>
+    <input id="tauScale" type="range" min="0.4" max="2.2" step="0.05" value="1.0" />
+    <span id="tauVal">1.00×</span>
+  </div>
+  <div class="ctrl">
+    <label for="rimAngle">Back-Rim Azimuth</label>
+    <input id="rimAngle" type="range" min="-1.2" max="1.2" step="0.02" value="0.28" />
+    <span id="rimVal">0.28</span>
+  </div>
+  <div class="readout" id="modeDesc"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const params = new URLSearchParams(window.location.search);
+  let mode = Math.max(0, Math.min(3, parseInt(params.get("mode") || "3", 10) || 0));
+  const hideHud = params.get("hud") === "0";
+  const fixedTime = params.has("t") ? parseFloat(params.get("t")) : null;
+
+  if (hideHud) document.getElementById("hud").classList.add("hidden");
+
+  const MODE_TEXT = [
+    "Mode A (Opaque 3DGS): Surface-only PBR. Zero subsurface scattering — thin carved jade rim reads as dead opaque plastic.",
+    "Mode B (Bare Dipole, Jensen 2001): Semi-infinite R_inf inflates thin front-lit edges (+C*exp(-2*tau)) while transmitting ZERO back-lit radiance (T = 0).",
+    "Mode C (kappa(tau) + SDF WoS + VisibilitySplat): Closed-form finite-slab kappa(tau) removes dipole over-glow; screened-Poisson WoS illuminates thin edges (tau < 1.0) while thick rib stays deep jade.",
+    "Mode D (Stage-0 Art-Directed Master): Hybrid WoS-SSS + near-field single-scatter + Deakins single motivated 3200K back-rim + emerald/amber gamut mask + velvet basalt negative space + AgX."
+  ];
+
+  const canvas = document.getElementById("glcanvas");
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true });
+  if (!gl) {
+    document.body.textContent = "WebGL2 is required for Study 51.";
+    return;
+  }
+
+  const VS = `#version 300 es
+  in vec2 aPos;
+  out vec2 vUv;
+  void main() {
+    vUv = aPos * 0.5 + 0.5;
+    gl_Position = vec4(aPos, 0.0, 1.0);
+  }`;
+
+  const FS = `#version 300 es
+  precision highp float;
+
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform vec2 uRes;
+  uniform float uTime;
+  uniform int uMode;
+  uniform float uTauScale;
+  uniform float uRimAngle;
+  uniform vec2 uOrbit;
+
+  const float PI = 3.14159265359;
+
+  float hash13(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  float vnoise(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(hash13(i + vec3(0.0,0.0,0.0)), hash13(i + vec3(1.0,0.0,0.0)), f.x),
+          mix(hash13(i + vec3(0.0,1.0,0.0)), hash13(i + vec3(1.0,1.0,0.0)), f.x), f.y),
+      mix(mix(hash13(i + vec3(0.0,0.0,1.0)), hash13(i + vec3(1.0,0.0,1.0)), f.x),
+          mix(hash13(i + vec3(0.0,1.0,1.0)), hash13(i + vec3(1.0,1.0,1.0)), f.x), f.y),
+      f.z
+    );
+  }
+
+  float fbm(vec3 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += a * vnoise(p);
+      p = p * 2.06 + vec3(11.3, 7.1, 5.9);
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  float smin(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+  }
+
+  float sdCapsule(vec3 p, vec3 a, vec3 b, float ra, float rb) {
+    vec3 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+    return length(pa - ba * h) - mix(ra, rb, h);
+  }
+
+  mat2 rot2(float a) {
+    float c = cos(a), s = sin(a);
+    return mat2(c, -s, s, c);
+  }
+
+  // Smooth, artifact-free Carved Imperial Jade Botanical Leaf + Companion Petal
+  // Razor-thin translucent margins (half-thick ~0.018) grading into thick carved central spine (half-thick ~0.16)
+  float sdJadeSculpture(vec3 p) {
+    // Main gracefully arched jade blade (shifted slightly left of center for golden-ratio balance)
+    vec3 q = p - vec3(-0.10, 0.52, 0.02);
+    q.xz = rot2(-0.18) * q.xz;
+    q.yz = rot2(0.08) * q.yz;
+    // Gentle sculptural S-arch
+    q.z -= 0.14 * sin(q.y * 2.1 + 0.3) + 0.16 * q.x * q.x;
+
+    // Smooth teardrop ellipsoid flattened into a variable-thickness botanical blade
+    vec3 pe = vec3(q.x / (0.62 * (1.0 - 0.28 * clamp(q.y, -0.5, 0.7))), q.y / 0.74, q.z / 0.095);
+    float dEllip = (length(pe) - 1.0) * 0.088;
+
+    // Carve thin concave bevels along left/right wings so edges are razor-thin while spine stays thick!
+    float rNorm = clamp(length(vec2(q.x / 0.62, q.y / 0.74)), 0.0, 1.2);
+    float spine = exp(-(q.x * q.x) / 0.028) * (1.0 - smoothstep(0.32, 0.76, q.y));
+    float thinCarve = 0.044 * smoothstep(0.22, 0.92, rNorm) * (1.0 - 0.78 * spine);
+    // Subtle carved botanical radial flutes
+    float flutes = 0.008 * cos((q.y * 12.0 - abs(q.x) * 11.0)) * (1.0 - smoothstep(0.55, 0.95, rNorm));
+    float dBlade = dEllip + thinCarve + flutes;
+
+    // Thick carved dorsal spine & sculpted jade pedestal foot
+    float dSpine = sdCapsule(q, vec3(0.0, -0.56, 0.02), vec3(0.0, 0.42, 0.01), 0.12, 0.022);
+    vec3 pb = p - vec3(-0.08, -0.02, 0.03);
+    float dBase = length(vec3(pb.x * 1.1, pb.y * 2.1, pb.z * 1.2)) - 0.24;
+
+    float dMain = smin(dBlade, dSpine, 0.075);
+    dMain = smin(dMain, dBase, 0.09);
+
+    // Smooth companion thin jade petal nested to the lower right (clean smooth ellipsoid — zero spikes!)
+    vec3 q2 = p - vec3(0.46, 0.30, 0.16);
+    q2.xz = rot2(0.48) * q2.xz;
+    q2.xy = rot2(-0.34) * q2.xy;
+    q2.z -= 0.10 * q2.x * q2.x;
+    vec3 pe2 = vec3(q2.x / 0.30, q2.y / 0.42, q2.z / 0.055);
+    float dPetal = (length(pe2) - 1.0) * 0.052 + 0.018 * smoothstep(0.25, 0.92, length(q2.xy / vec2(0.30, 0.42)));
+    float dStem2 = sdCapsule(q2, vec3(0.0, -0.34, 0.0), vec3(0.0, 0.18, 0.0), 0.058, 0.015);
+    dPetal = smin(dPetal, dStem2, 0.045);
+
+    return smin(dMain, dPetal, 0.06);
+  }
+
+  // Dark carved volcanic basalt gallery plinth
+  float sdBasalt(vec3 p) {
+    vec3 q = p - vec3(0.0, -0.44, 0.0);
+    vec3 b = vec3(2.8, 0.34, 2.2);
+    vec3 d = abs(q) - b;
+    float box = length(max(d, 0.0)) + min(max(d.x, max(d.y, d.z)), 0.0) - 0.025;
+    float grain = (fbm(p * 6.5) - 0.5) * 0.005;
+    return box + grain;
+  }
+
+  // matId: 1 = Celadon Jade, 2 = Dark Volcanic Basalt, 3 = Dewdrop Meniscus
+  vec2 mapScene(vec3 p) {
+    float dJ = sdJadeSculpture(p);
+    float dB = sdBasalt(p);
+    float dDrop = length(p - vec3(-0.32, 0.46, 0.11)) - 0.036;
+    vec2 res = vec2(dJ, 1.0);
+    if (dB < res.x) res = vec2(dB, 2.0);
+    if (dDrop < res.x) res = vec2(dDrop, 3.0);
+    return res;
+  }
+
+  vec3 calcNormal(vec3 p) {
+    const float e = 0.0014;
+    vec2 k = vec2(1.0, -1.0);
+    return normalize(
+      k.xyy * mapScene(p + k.xyy * e).x +
+      k.yyx * mapScene(p + k.yyx * e).x +
+      k.yxy * mapScene(p + k.yxy * e).x +
+      k.xxx * mapScene(p + k.xxx * e).x
+    );
+  }
+
+  // VisibilitySplat-style Commutative Multiplicative Sparse Transmittance Oracle
+  float sparseVisibilityOracle(vec3 ro, vec3 rd, float tMax) {
+    float T = 1.0;
+    float t = 0.025;
+    for (int i = 0; i < 28; i++) {
+      vec3 p = ro + rd * t;
+      float d = mapScene(p).x;
+      float sigma = 0.028;
+      float delta = 0.78 * exp(-max(d, 0.0) * max(d, 0.0) / (2.0 * sigma * sigma));
+      if (d < 0.0) delta = 0.94;
+      T *= (1.0 - delta * clamp(0.22 + t * 0.25, 0.0, 0.94));
+      if (T < 0.01) return 0.0;
+      t += clamp(abs(d) * 0.8 + 0.022, 0.022, 0.16);
+      if (t > tMax) break;
+    }
+    return clamp(T, 0.0, 1.0);
+  }
+
+  // Continuous sub-stepped SDF optical chord thickness along direction dir (zero contour banding!)
+  float measureJadeThickness(vec3 p, vec3 dir) {
+    float insideDist = 0.0;
+    float stepLen = 0.020;
+    float prevD = -0.004;
+    for (int i = 1; i <= 20; i++) {
+      vec3 q = p + dir * (float(i) * stepLen);
+      float d = sdJadeSculpture(q);
+      if (d < 0.0) {
+        insideDist += stepLen;
+        prevD = d;
+      } else if (insideDist > 0.001) {
+        // Exact linear zero-crossing interpolation eliminates discrete marching contour rings!
+        float frac = clamp(-prevD / max(d - prevD, 1e-4), 0.0, 1.0);
+        insideDist += frac * stepLen;
+        break;
+      }
+    }
+    return max(insideDist, 0.018);
+  }
+
+  // Screened-Poisson Walk-on-Spheres (WoS) Kernel over SDF: P_bar(R) = (kappa*R) / sinh(kappa*R)
+  vec3 evalWoSTransmission(vec3 p, vec3 n, vec3 lDir, vec3 sigmaA, vec3 ellD) {
+    vec3 kappa = 1.0 / max(ellD, vec3(0.02));
+    vec3 accum = vec3(0.0);
+    for (int w = 0; w < 3; w++) {
+      float fw = float(w);
+      float wt = (w == 0) ? 0.50 : ((w == 1) ? 0.28 : 0.22);
+      vec3 jitter = vec3(
+        sin(fw * 2.4 + p.y * 8.0),
+        cos(fw * 3.1 + p.x * 6.0),
+        sin(fw * 1.7 + p.z * 7.0)
+      ) * 0.05;
+      vec3 probeDir = normalize(lDir + jitter * 0.3 - n * 0.14);
+      float tChord = measureJadeThickness(p - n * 0.010, probeDir) * uTauScale;
+      vec3 kR = clamp(kappa * (tChord * 0.72 + 0.022), vec3(0.01), vec3(12.0));
+      vec3 sinhKR = 0.5 * (exp(kR) - exp(-kR));
+      vec3 pBar = kR / max(sinhKR, vec3(0.001));
+      // Strong spectral Beer-Lambert absorption so thick dorsal rib stays deep dark jade!
+      vec3 beer = exp(-sigmaA * tChord * 6.8);
+      accum += wt * pBar * beer;
+    }
+    return accum;
+  }
+
+  float D_GGX(float NoH, float a) {
+    float a2 = a * a;
+    float d = (NoH * NoH) * (a2 - 1.0) + 1.0;
+    return a2 / (PI * d * d + 1e-6);
+  }
+
+  float V_SmithGGX(float NoV, float NoL, float a) {
+    float a2 = a * a;
+    float gv = NoL * sqrt(NoV * NoV * (1.0 - a2) + a2);
+    float gl = NoV * sqrt(NoL * NoL * (1.0 - a2) + a2);
+    return 0.5 / (gv + gl + 1e-5);
+  }
+
+  vec3 F_Schlick(float VoH, vec3 f0) {
+    return f0 + (1.0 - f0) * pow(clamp(1.0 - VoH, 0.0, 1.0), 5.0);
+  }
+
+  // Calibrated Single-Pass AgX Filmic Tonemapper (true deep blacks, zero double-gamma washout)
+  vec3 agxDefaultContrastApprox(vec3 x) {
+    vec3 x2 = x * x;
+    vec3 x4 = x2 * x2;
+    return + 15.5     * x4 * x2
+           - 40.14    * x4 * x
+           + 31.96    * x4
+           - 6.868    * x2 * x
+           + 0.4298   * x2
+           + 0.1191   * x
+           - 0.00232;
+  }
+
+  vec3 agxTonemap(vec3 val) {
+    const mat3 agx_mat = mat3(
+      0.842479062253094,  0.0423282422610123, 0.0423756549057051,
+      0.0784335999999992, 0.878468636469772,  0.0784336,
+      0.0792237451477643, 0.0791661274605434, 0.879142973793104
+    );
+    const mat3 agx_mat_inv = mat3(
+       1.19687900512017,   -0.0528968517574562, -0.0529716355144438,
+      -0.0980208811401368,  1.15190312990417,   -0.0980434501171241,
+      -0.0990297440797205, -0.0989611768448433,  1.15107367264116
+    );
+    val = max(val, vec3(1e-6));
+    val = agx_mat * val;
+    val = clamp(log2(val), -12.47393, 4.026069);
+    val = (val - (-12.47393)) / (4.026069 - (-12.47393));
+    val = agxDefaultContrastApprox(val);
+    val = agx_mat_inv * val;
+    // Punchy filmic look (gentle toe compression in sRGB space so dark gallery shadows stay velvet-deep!)
+    val = clamp(val, 0.0, 1.0);
+    val = pow(val, vec3(1.18));
+    vec3 luma = vec3(dot(val, vec3(0.2126, 0.7152, 0.0722)));
+    val = mix(luma, val, 1.15);
+    return clamp(val, 0.0, 1.0);
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+
+    // Generous museum framing so the full lotus blade breathes inside calm dark studio rest
+    float yaw = uOrbit.x + 0.04 * sin(uTime * 0.25);
+    float pitch = clamp(uOrbit.y, -0.18, 0.65);
+    float dist = 3.55;
+    vec3 target = vec3(0.06, 0.44, 0.02);
+    vec3 ro = target + vec3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * dist;
+
+    vec3 ww = normalize(target - ro);
+    vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
+    vec3 vv = cross(uu, ww);
+    vec3 rd = normalize(uu * uv.x + vv * uv.y + ww * 1.92);
+
+    // Deakins single motivated 3200K warm back-rim spotlight + whisper-subtle cool slate key fill
+    float rimAz = uRimAngle;
+    vec3 lBackPos = vec3(sin(rimAz) * 2.0, 1.35, -1.75 * cos(rimAz));
+    vec3 lBackDir = normalize(lBackPos - target);
+    vec3 lBackCol = vec3(1.0, 0.74, 0.42) * 3.4;
+
+    vec3 lFillDir = normalize(vec3(-0.72, 0.68, 0.72));
+    vec3 lFillCol = vec3(0.54, 0.70, 0.90) * 0.34;
+
+    // Velvet-dark photographic cyclorama (true dark gallery negative space)
+    float bgGrad = smoothstep(-0.5, 0.7, uv.y);
+    vec3 bgCol = mix(vec3(0.0014, 0.0018, 0.0022), vec3(0.0042, 0.0056, 0.0068), bgGrad);
+    float backGlow = pow(max(dot(rd, lBackDir), 0.0), 18.0);
+    bgCol += vec3(1.0, 0.68, 0.34) * backGlow * (uMode >= 2 ? 0.14 : 0.05);
+
+    float t = 0.0;
+    float matId = -1.0;
+    for (int i = 0; i < 105; i++) {
+      vec3 p = ro + rd * t;
+      vec2 h = mapScene(p);
+      if (h.x < 0.0009) {
+        matId = h.y;
+        break;
+      }
+      t += h.x * 0.85;
+      if (t > 10.0) break;
+    }
+
+    vec3 col = bgCol;
+
+    if (matId > 0.5) {
+      vec3 p = ro + rd * t;
+      vec3 n = calcNormal(p);
+      vec3 v = -rd;
+      float NoV = max(dot(n, v), 0.001);
+
+      float ao = 1.0;
+      for (int k = 1; k <= 4; k++) {
+        float stepD = 0.045 * float(k);
+        ao -= (stepD - mapScene(p + n * stepD).x) * (0.45 / float(k));
+      }
+      ao = clamp(ao, 0.14, 1.0);
+
+      if (matId < 1.5) {
+        // --- IMPERIAL CELADON JADE ---
+        float jadeNoise = fbm(p * 6.5 + vec3(0.0, 1.4, 0.0));
+        float fineVein = smoothstep(0.46, 0.74, fbm(p * 14.0 + vec3(jadeNoise * 1.1)));
+        vec3 baseAlbedo = mix(vec3(0.045, 0.21, 0.13), vec3(0.11, 0.34, 0.21), jadeNoise);
+        baseAlbedo = mix(baseAlbedo, vec3(0.22, 0.48, 0.30), fineVein * 0.35);
+
+        vec3 f0 = vec3(0.062); // Jadeite IOR 1.66
+        float rough = mix(0.09, 0.21, jadeNoise);
+        float NoL_back = max(dot(n, lBackDir), 0.0);
+        float NoL_fill = max(dot(n, lFillDir), 0.0);
+
+        float visBack = (uMode >= 2) ? sparseVisibilityOracle(p + n * 0.015, lBackDir, 3.2) : 1.0;
+        float visFill = (uMode >= 2) ? sparseVisibilityOracle(p + n * 0.015, lFillDir, 2.5) : 1.0;
+
+        vec3 hBack = normalize(v + lBackDir);
+        vec3 specBack = D_GGX(max(dot(n, hBack), 0.0), rough)
+                      * V_SmithGGX(NoV, NoL_back, rough)
+                      * F_Schlick(max(dot(v, hBack), 0.0), f0)
+                      * NoL_back * lBackCol * visBack;
+
+        vec3 hFill = normalize(v + lFillDir);
+        vec3 specFill = D_GGX(max(dot(n, hFill), 0.0), rough)
+                      * V_SmithGGX(NoV, NoL_fill, rough)
+                      * F_Schlick(max(dot(v, hFill), 0.0), f0)
+                      * NoL_fill * lFillCol * visFill;
+
+        vec3 reflDir = reflect(-v, n);
+        float skyFres = F_Schlick(NoV, f0).x;
+        vec3 envRefl = mix(vec3(0.004, 0.006, 0.008), vec3(0.06, 0.09, 0.11), smoothstep(-0.1, 0.85, reflDir.y)) * skyFres * ao;
+
+        // Local optical thickness tau = T / ell_d (thin rim ~0.3 -> thick spine ~3.4)
+        float chordN = measureJadeThickness(p - n * 0.010, -n) * uTauScale;
+        vec3 ellD = vec3(0.048, 0.125, 0.072);
+        vec3 sigmaA = vec3(3.4, 0.58, 1.95);
+        vec3 tauN = chordN / ellD;
+
+        vec3 diffuseAndSSS = vec3(0.0);
+
+        if (uMode == 0) {
+          // MODE A: Opaque 3DGS Surface PBR (zero SSS)
+          vec3 diff = (baseAlbedo / PI) * (NoL_back * lBackCol + NoL_fill * lFillCol);
+          vec3 amb = baseAlbedo * vec3(0.018, 0.026, 0.022) * ao;
+          diffuseAndSSS = diff + amb;
+        } else if (uMode == 1) {
+          // MODE B: Bare Semi-Infinite Dipole Diffusion (arXiv:2606.29387 failure!)
+          // Unphysically inflates front-lit thin margins (+C*exp(-2*tau)) while back-lit T = 0!
+          vec3 dipoleOverBright = 1.0 + 1.95 * exp(-2.0 * tauN);
+          float wrapFill = clamp((dot(n, lFillDir) + 0.35) / 1.35, 0.0, 1.0);
+          vec3 frontDiff = (baseAlbedo / PI) * dipoleOverBright * (wrapFill * lFillCol * 1.9 + NoL_back * lBackCol * 0.45);
+          vec3 amb = baseAlbedo * dipoleOverBright * vec3(0.022, 0.032, 0.028) * ao;
+          diffuseAndSSS = frontDiff + amb;
+        } else {
+          // MODE C & D: Closed-Form kappa(tau) + SDF Walk-on-Spheres Back-Lit Transmission + Single-Scatter!
+          vec3 kappaTau = clamp(1.0 - 0.62 * exp(-2.0 * tauN), vec3(0.28), vec3(1.0));
+          vec3 frontDiff = (baseAlbedo / PI) * kappaTau * (NoL_back * lBackCol * visBack + NoL_fill * lFillCol * visFill);
+
+          // Graded WoS Back-Lit Transmission: thick dorsal rib stays rich dark jade; thin edges glow emerald-gold!
+          vec3 wosTrans = evalWoSTransmission(p, n, lBackDir, sigmaA, ellD);
+          float cosTheta = dot(-v, lBackDir);
+          float g = 0.65;
+          float hgPhase = (1.0 - g * g) / (4.0 * PI * pow(max(1.0 + g * g - 2.0 * g * cosTheta, 0.09), 1.5));
+          float backFacing = smoothstep(-0.35, 0.85, -dot(n, lBackDir) + 0.38);
+          vec3 singleScatter = exp(-sigmaA * chordN * 4.4) * (0.14 + 0.38 * hgPhase);
+
+          // Emerald-to-warm-gold spectral transition along thin translucent bevels
+          vec3 transTint = mix(vec3(0.08, 0.68, 0.30), vec3(0.68, 0.92, 0.34), exp(-tauN.g * 0.95));
+          float heroGain = (uMode == 3) ? 0.92 : 0.72;
+          vec3 transRadiance = lBackCol * transTint * (wosTrans * 0.85 + singleScatter * 0.28) * backFacing * heroGain;
+
+          vec3 fillSSS = baseAlbedo * kappaTau * vec3(0.014, 0.024, 0.020) * ao;
+          diffuseAndSSS = frontDiff + transRadiance + fillSSS;
+        }
+
+        col = diffuseAndSSS + specBack + specFill + envRefl;
+
+      } else if (matId < 2.5) {
+        // --- DARK VOLCANIC BASALT STUDIO PLINTH (True Dark Gallery Rest) ---
+        float grain = fbm(p * 11.0);
+        float micro = fbm(p * 32.0);
+        vec3 basaltAlb = mix(vec3(0.008, 0.010, 0.012), vec3(0.020, 0.023, 0.027), grain * 0.7 + micro * 0.3);
+        float rough = mix(0.36, 0.68, grain);
+        vec3 f0 = vec3(0.04);
+
+        float NoL_back = max(dot(n, lBackDir), 0.0);
+        float NoL_fill = max(dot(n, lFillDir), 0.0);
+
+        float visBack = (uMode >= 2) ? sparseVisibilityOracle(p + n * 0.018, lBackDir, 3.4) : 1.0;
+        float visFill = (uMode >= 2) ? sparseVisibilityOracle(p + n * 0.018, lFillDir, 2.5) : 1.0;
+
+        vec3 hBack = normalize(v + lBackDir);
+        vec3 specBack = D_GGX(max(dot(n, hBack), 0.0), rough)
+                      * V_SmithGGX(NoV, NoL_back, rough)
+                      * F_Schlick(max(dot(v, hBack), 0.0), f0)
+                      * NoL_back * lBackCol * visBack;
+
+        vec3 hFill = normalize(v + lFillDir);
+        vec3 specFill = D_GGX(max(dot(n, hFill), 0.0), rough)
+                      * V_SmithGGX(NoV, NoL_fill, rough)
+                      * F_Schlick(max(dot(v, hFill), 0.0), f0)
+                      * NoL_fill * lFillCol * visFill;
+
+        // Subtle luminous emerald caustic spilled forward through translucent jade onto basalt
+        float underJade = exp(-dot(p.xz - vec2(0.02, 0.24), p.xz - vec2(0.02, 0.24)) * 2.2);
+        vec3 jadeBounce = (uMode >= 2)
+          ? vec3(0.06, 0.38, 0.18) * underJade * (1.0 - visBack * 0.8) * (uMode == 3 ? 0.38 : 0.26)
+          : vec3(0.0);
+
+        vec3 diff = (basaltAlb / PI) * (NoL_back * lBackCol * visBack + NoL_fill * lFillCol * visFill);
+        vec3 amb = basaltAlb * vec3(0.06, 0.08, 0.10) * ao;
+        col = diff + specBack + specFill + amb + jadeBounce;
+      } else {
+        // --- DEWDROP MENISCUS (IOR 1.333) ---
+        vec3 f0 = vec3(0.02);
+        vec3 hBack = normalize(v + lBackDir);
+        vec3 hFill = normalize(v + lFillDir);
+        float NoL_b = max(dot(n, lBackDir), 0.0);
+        float NoL_f = max(dot(n, lFillDir), 0.0);
+        vec3 spec = D_GGX(max(dot(n, hBack), 0.0), 0.025) * V_SmithGGX(NoV, NoL_b, 0.025) * F_Schlick(max(dot(v, hBack), 0.0), f0) * NoL_b * lBackCol
+                  + D_GGX(max(dot(n, hFill), 0.0), 0.025) * V_SmithGGX(NoV, NoL_f, 0.025) * F_Schlick(max(dot(v, hFill), 0.0), f0) * NoL_f * lFillCol;
+        float fres = F_Schlick(NoV, f0).x;
+        vec3 refrGlow = (uMode >= 2) ? vec3(0.14, 0.56, 0.28) * (1.0 - fres) * 0.45 : vec3(0.04, 0.12, 0.08) * (1.0 - fres);
+        col = refrGlow + spec + vec3(0.24, 0.32, 0.38) * fres * 0.35;
+      }
+
+      if (uMode == 3) {
+        float fog = 1.0 - exp(-t * t * 0.014);
+        col = mix(col, bgCol, fog * 0.42);
+      }
+    }
+
+    float vig = 1.0 - smoothstep(0.50, 1.32, length(uv));
+    col *= mix(0.58, 1.0, vig);
+
+    vec3 outCol = agxTonemap(col * 1.15);
+    fragColor = vec4(outCol, 1.0);
+  }`;
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(s) || "Shader compile error");
+    }
+    return s;
+  }
+
+  let prog;
+  try {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(prog) || "Program link error");
+    }
+    gl.useProgram(prog);
+  } catch (err) {
+    document.title = "SHADER_ERR: " + String(err.message || err);
+    document.body.style.color = "#ff6666";
+    document.body.style.padding = "20px";
+    document.body.textContent = "WebGL2 Error: " + String(err.message || err);
+    return;
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const locPos = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(locPos);
+  gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes = gl.getUniformLocation(prog, "uRes");
+  const uTime = gl.getUniformLocation(prog, "uTime");
+  const uMode = gl.getUniformLocation(prog, "uMode");
+  const uTauScale = gl.getUniformLocation(prog, "uTauScale");
+  const uRimAngle = gl.getUniformLocation(prog, "uRimAngle");
+  const uOrbit = gl.getUniformLocation(prog, "uOrbit");
+
+  let tauScale = 1.0;
+  let rimAngle = 0.28;
+  let orbit = [0.22, 0.18];
+  let dragging = false, lastX = 0, lastY = 0;
+
+  canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener("pointerup", () => { dragging = false; });
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    orbit[0] -= (e.clientX - lastX) * 0.006;
+    orbit[1] = Math.max(-0.15, Math.min(0.62, orbit[1] + (e.clientY - lastY) * 0.005));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+
+  const modeBtns = Array.from(document.querySelectorAll(".mode-btn"));
+  const modeDesc = document.getElementById("modeDesc");
+  function setMode(m) {
+    mode = m;
+    modeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.mode, 10) === m));
+    modeDesc.textContent = MODE_TEXT[m];
+  }
+  modeBtns.forEach((b) => b.addEventListener("click", () => setMode(parseInt(b.dataset.mode, 10))));
+  setMode(mode);
+
+  const tauSlider = document.getElementById("tauScale");
+  const tauVal = document.getElementById("tauVal");
+  tauSlider.addEventListener("input", () => {
+    tauScale = parseFloat(tauSlider.value);
+    tauVal.textContent = tauScale.toFixed(2) + "×";
+  });
+
+  const rimSlider = document.getElementById("rimAngle");
+  const rimVal = document.getElementById("rimVal");
+  rimSlider.addEventListener("input", () => {
+    rimAngle = parseFloat(rimSlider.value);
+    rimVal.textContent = rimAngle.toFixed(2);
+  });
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  const start = performance.now();
+  function frame(now) {
+    resize();
+    const t = fixedTime !== null ? fixedTime : (now - start) * 0.001;
+    gl.useProgram(prog);
+    gl.bindVertexArray(vao);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, t);
+    gl.uniform1i(uMode, mode);
+    gl.uniform1f(uTauScale, tauScale);
+    gl.uniform1f(uRimAngle, rimAngle);
+    gl.uniform2f(uOrbit, orbit[0], orbit[1]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(frame);
+  }
+  frame(start);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
